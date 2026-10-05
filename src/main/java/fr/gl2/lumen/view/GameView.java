@@ -1,0 +1,533 @@
+package fr.gl2.lumen.view;
+
+import fr.gl2.lumen.model.*;
+
+import javax.swing.JPanel;
+import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.util.Random;
+
+/**
+ * Rendering only. The controller owns input; the model owns state and rules.
+ */
+public final class GameView extends JPanel {
+    public static final int WIDTH = 960, HEIGHT = 640;
+    private static final Color BG = new Color(13, 14, 24), INK = new Color(240, 234, 248),
+            MUTED = new Color(162, 151, 182), GOLD = new Color(246, 203, 112), TEAL = new Color(112, 218, 191),
+            PURPLE = new Color(164, 125, 201), PANEL = new Color(22, 21, 35);
+    private final GameModel model;
+    private final Assets assets = new Assets();
+    private final BufferedImage[] backgrounds = new BufferedImage[World.ROOMS.size()];
+    private final Font mono = new Font(Font.MONOSPACED, Font.PLAIN, 15);
+    private boolean sound = true;
+
+    public GameView(GameModel model) {
+        this.model = model;
+        setPreferredSize(new Dimension(WIDTH, HEIGHT));
+        setMinimumSize(new Dimension(720, 480));
+        setBackground(BG);
+        setFocusable(true);
+        getAccessibleContext().setAccessibleName("Lumen adventure game");
+        getAccessibleContext().setAccessibleDescription("Arrow keys: move; E: interact; I: bag; Escape: pause; M: sound.");
+        for (int i = 0; i < backgrounds.length; i++) backgrounds[i] = makeRoom(i);
+    }
+
+    public void sound(boolean enabled) {
+        sound = enabled;
+    }
+
+    public Point logicalPoint(int px, int py) {
+        double s = Math.min(getWidth() / (double) WIDTH, getHeight() / (double) HEIGHT);
+        int ox = (int) ((getWidth() - WIDTH * s) / 2), oy = (int) ((getHeight() - HEIGHT * s) / 2);
+        return new Point((int) ((px - ox) / s), (int) ((py - oy) / s));
+    }
+
+    @Override
+    protected void paintComponent(Graphics graphics) {
+        super.paintComponent(graphics);
+        Graphics2D g = (Graphics2D) graphics.create();
+        double scale = Math.min(getWidth() / (double) WIDTH, getHeight() / (double) HEIGHT);
+        g.translate((getWidth() - WIDTH * scale) / 2, (getHeight() - HEIGHT * scale) / 2);
+        g.scale(scale, scale);
+        render(g);
+        g.dispose();
+    }
+
+    public BufferedImage snapshot() {
+        BufferedImage im = new BufferedImage(WIDTH, HEIGHT, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = im.createGraphics();
+        render(g);
+        g.dispose();
+        return im;
+    }
+
+    private void render(Graphics2D g) {
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        g.setColor(BG);
+        g.fillRect(0, 0, WIDTH, HEIGHT);
+        GameModel.Mode mode = model.mode();
+        if (mode == GameModel.Mode.TITLE) {
+            title(g);
+            return;
+        }
+        if (mode == GameModel.Mode.VICTORY) {
+            ending(g, true);
+            return;
+        }
+        if (mode == GameModel.Mode.DEFEAT) {
+            ending(g, false);
+            return;
+        }
+        GameModel.Mode underlying = model.underlyingMode();
+        boolean battleScene=switch(underlying){case CHOICE,TARGET,ACT_MENU,ITEM_MENU,MERCY_MENU,STRIKE,RESULT,DODGE->true;default->false;};
+        if(battleScene)battle(g);else explore(g);
+        if (mode == GameModel.Mode.DIALOGUE) dialogue(g);
+        if (mode == GameModel.Mode.INVENTORY) inventory(g);
+        if (mode == GameModel.Mode.PAUSE) pause(g);
+        if (!model.toast().isEmpty()) toast(g);
+    }
+
+    private void title(Graphics2D g) {
+        g.setColor(Color.BLACK);
+        g.fillRect(0, 0, 960, 640);
+        g.drawImage(assets.castle, 160, 246, 640, 316, null);
+        g.setColor(new Color(13, 14, 24, 180));
+        g.fillRect(0, 300, 960, 340);
+        text(g, "A LITTLE ADVENTURE", 480, 74, 12, MUTED, true);
+        text(g, "L U M E N", 480, 190, 76, INK, true);
+        text(g, "B E N E A T H   T H E   S I L E N C E", 480, 231, 16, GOLD, true);
+        g.setColor(new Color(230, 203, 139, 90));
+        g.drawLine(357, 266, 603, 266);
+        g.drawImage(assets.player[0][0], 460, 290, 40, 60, null);
+        text(g, "There is a light in the darkness.", 480, 382, 18, INK, true);
+        text(g, "How you reach it is up to you.", 480, 410, 14, MUTED, true);
+        button(g, 310, 446, 340, 50, "BEGIN YOUR JOURNEY", true, GOLD);
+        if (model.canContinue()) button(g, 310, 510, 340, 36, "CONTINUE SAVED GAME", false, TEAL);
+        text(g, "ENTER  begin     •     M  sound: " + (sound ? "on" : "off"), 480, 577, 12, MUTED, true);
+        text(g, "An independent fan demo featuring UNDERTALE sprites", 480, 616, 11, new Color(111, 102, 132), true);
+        g.setColor(GOLD);
+        g.fillRect(475, 26, 10, 3);
+    }
+
+    private BufferedImage makeRoom(int room) {
+        BufferedImage image = new BufferedImage(480, 240, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = image.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+        for (int y = 0; y < 240; y += 20)
+            for (int x = 0; x < 480; x += 20)
+                g.drawImage(y < 40 || x == 0 || x == 460 ? assets.brick : assets.floor, x, y, null);
+        g.drawImage(assets.pillar, 60, 18, null);
+        g.drawImage(assets.plant, 382, 18, null);
+        if (room == 0) {
+            for (int y = 78; y < 150; y += 24)
+                for (int x = 130; x < 230; x += 36) g.drawImage(assets.flowers, x, y, 38, 25, null);
+            for (int i = 0; i < 4; i++) g.drawImage(assets.leaves, 35 + i * 15, 190 + i % 2 * 8, null);
+        } else if (room == 2) {
+            g.drawImage(assets.pond, 240, 48, null);
+            for (int i = 0; i < 5; i++) g.drawImage(assets.flowers, 300 + i % 3 * 24, 147 + i / 3 * 20, 38, 25, null);
+        } else if (room == 4 || room == 12) {
+            g.drawImage(assets.platform, 159, 85, null);
+            for (int i = 0; i < 6; i++) g.drawImage(assets.flowers, 75 + i * 52, 179 + i % 2 * 10, 38, 25, null);
+        } else if (room == 5) {
+            g.drawImage(assets.bed, 55, 100, null); g.drawImage(assets.table, 285, 80, null);
+        } else if (room == 6) {
+            g.drawImage(assets.piano, 215, 45, null);
+        } else if (room == 7) {
+            g.drawImage(assets.table, 120, 65, null);
+            g.drawImage(assets.bookshelf, 305, 43, null);
+        } else if (room == 9) {
+            for (int x = 105; x < 380; x += 85) g.drawImage(assets.bookshelf, x, 41, null);
+            g.drawImage(assets.table, 219, 148, null);
+        } else if (room == 11) {
+            g.drawImage(assets.platform, 159, 85, null);
+        }
+        for (World.Prop p : World.ROOMS.get(room).props())
+            if (p.kind() == World.Kind.DOOR) {
+                int x = (int)p.x(), y = (int)p.y();
+                if (y < 40) g.drawImage(assets.door, x - 20, -20, null);
+                else if (y > 200) g.drawImage(assets.arch, x - 26, 215, 52, 42, null);
+                else g.drawImage(assets.door, x - 20, y - 45, null);
+            }
+        g.dispose(); return image;
+    }
+
+    private void explore(Graphics2D g) {
+        header(g, model.room().name(), model.room().subtitle());
+        g.drawImage(backgrounds[model.room().id()], 0, 88, 960, 480, null);
+        Graphics2D world = (Graphics2D) g.create();
+        world.translate(0, 88);
+        world.scale(2, 2);
+        var props = model.room().props().stream()
+                .filter(p -> model.visible(p) && p.kind() != World.Kind.DOOR)
+                .sorted(java.util.Comparator.comparingDouble(World.Prop::y)).toList();
+        boolean playerDrawn = false;
+        for (World.Prop p : props) {
+            if (!playerDrawn && model.y() < p.y()) {
+                drawPlayer(world);
+                playerDrawn = true;
+            }
+            prop(world, p);
+        }
+        if (!playerDrawn) drawPlayer(world);
+        World.Prop near = model.nearby();
+        if (near != null) {
+            int px = (int) near.x(), py = (int) near.y();
+            if (near.kind() != World.Kind.DOOR) {
+                world.setColor(new Color(0, 0, 0, 150));
+                world.fillRect(px - 6, py - 43, 12, 12);
+                world.setFont(new Font(Font.MONOSPACED, Font.BOLD, 9));
+                world.setColor(GOLD);
+                world.drawString("E", px - 3, py - 34);
+            }
+        }
+        world.dispose();
+        if (near != null) context(g, near.name());
+        footer(g, "WASD / ARROWS  move", "E  interact", "I  bag", "ESC  pause");
+        if (model.mode() == GameModel.Mode.EXPLORE) {
+            String goal = model.room().objective();
+            if (model.room().id() == 1 && model.key()) goal = "You have the key. Open the sealed door to the north.";
+            if (model.room().id() == 3 && model.resolved()) goal = "Head north into the Starlit Atrium.";
+            text(g, goal, 28, 612, 13, MUTED, false);
+        }
+    }
+
+    private void drawPlayer(Graphics2D g) {
+        int frame = model.walking() ? (int) (model.walkTime() * 8) % 4 : 0;
+        g.drawImage(assets.player[model.direction()][frame], (int) model.x() - 10, (int) model.y() - 29, 20, 30, null);
+    }
+
+    private void prop(Graphics2D g, World.Prop p) {
+        int x = (int)p.x(), y = (int)p.y();
+        BufferedImage sprite = switch (p.kind()) {
+            case TORIEL -> assets.torielIdle;
+            case STAR -> assets.saveStars[(int)(model.time() * 4) % 2];
+            case SIGN -> assets.sign;
+            case KEY -> assets.item(GameModel.Item.BRASS_KEY);
+            case TEA -> assets.item(GameModel.Item.STAR_TEA);
+            case GUARDIAN -> assets.character("Froggit");
+            case TREASURE -> assets.chest;
+            case NORI, ECHO, MILO, IRIS -> assets.character(p.name());
+            case COOKIE -> assets.item(GameModel.Item.BISCUIT);
+            case GEAR -> assets.item(GameModel.Item.GEAR);
+            case LENS -> assets.item(GameModel.Item.LENS);
+            case BOOK -> assets.item(GameModel.Item.JOURNAL);
+            case BELL_SUN, BELL_MOON, BELL_STAR -> assets.chimes[(int)(model.time()*4) % 4];
+            case LAMP_LEFT, LAMP_MIDDLE, LAMP_RIGHT -> {
+                int bit = p.kind()==World.Kind.LAMP_LEFT?1:p.kind()==World.Kind.LAMP_MIDDLE?2:4;
+                yield (model.journey().lanterns & bit)==0?assets.flames[0]:assets.flames[1+(int)(model.time()*5)%2];
+            }
+            case MIRROR_A, MIRROR_B, MIRROR_C -> assets.mirror;
+            case ENGINE -> assets.telescope;
+            default -> null;
+        };
+        if (sprite != null) g.drawImage(sprite, x - sprite.getWidth()/2, y - sprite.getHeight(), null);
+        if (p.kind()==World.Kind.BELL_SUN || p.kind()==World.Kind.BELL_MOON || p.kind()==World.Kind.BELL_STAR)
+            text(g, p.kind()==World.Kind.BELL_SUN?"SUN":p.kind()==World.Kind.BELL_MOON?"MOON":"STAR", x, y+13, 8, INK, true);
+        if (p.kind()==World.Kind.MIRROR_A || p.kind()==World.Kind.MIRROR_B || p.kind()==World.Kind.MIRROR_C) {
+            Journey j=model.journey();
+            int angle=p.kind()==World.Kind.MIRROR_A?j.mirrorA:p.kind()==World.Kind.MIRROR_B?j.mirrorB:j.mirrorC;
+            g.drawImage(assets.arrows[angle],x-6,y-24,12,12,null);
+            text(g,new String[]{"UP","RIGHT","DOWN","LEFT"}[angle],x,y+14,7,INK,true);
+        }
+    }
+
+    private void header(Graphics2D g, String title, String subtitle) {
+        g.setColor(PANEL);
+        g.fillRect(0, 0, 960, 88);
+        g.setColor(new Color(60, 48, 77));
+        g.drawLine(0, 87, 960, 87);
+        text(g, "LUMEN", 28, 29, 15, GOLD, false);
+        text(g, title, 28, 59, 22, INK, false);
+        text(g, subtitle, 280, 29, 12, MUTED, false);
+        text(g, "HP", 678, 31, 11, MUTED, false);
+        g.setColor(new Color(65, 44, 62));
+        g.fillRect(715, 21, 120, 8);
+        g.setColor(GOLD);
+        g.fillRect(715, 21, (int) (120 * model.hp() / (double) GameModel.MAX_HP), 8);
+        text(g, model.hp() + " / " + GameModel.MAX_HP, 848, 31, 12, INK, false);
+        String items = (model.key() ? "KEY  " : "") + (model.tea() > 0 ? "TEA ×" + model.tea() : "BAG");
+        text(g, items, 680, 61, 12, MUTED, false);
+        for (int i = 0; i < World.ROOMS.size(); i++) {
+            g.setColor(i == model.room().id() ? GOLD : new Color(72, 58, 91));
+            g.fillRect(858 + i * 6, 53, 4, 4);
+        }
+    }
+
+    private void context(Graphics2D g, String label) {
+        int w = 280;
+        g.setColor(new Color(12, 13, 22, 230));
+        g.fillRoundRect((WIDTH - w) / 2, 513, w, 34, 6, 6);
+        text(g, "[ E ]  " + label, 480, 535, 13, GOLD, true);
+    }
+
+    private void footer(Graphics2D g, String... parts) {
+        g.setColor(PANEL);
+        g.fillRect(0, 568, 960, 72);
+        g.setColor(new Color(57, 45, 71));
+        g.drawLine(0, 568, 960, 568);
+        String line = String.join("    ·    ", parts);
+        text(g, line, 28, 591, 11, new Color(154, 144, 174), false);
+        text(g, "M  SOUND " + (sound ? "ON" : "OFF"), 887, 591, 11, MUTED, true);
+    }
+
+    private void dialogue(Graphics2D g) {
+        String content = model.dialogue();
+        panel(g, 42, 396, 876, 158);
+        g.setColor(GOLD);
+        g.fillRect(42, 396, 3, 158);
+        int textX = 72;
+        if (model.speaker().equals("Toriel")) {
+            g.drawImage(assets.torielIdle, 68, 414, 48, 90, null);
+            textX = 143;
+        } else if (model.speaker().equals("Froggit")) {
+            g.drawImage(assets.frog, 62, 419, 82, 82, null);
+            textX = 164;
+        }
+        else if(assets.character(model.speaker())!=null){g.drawImage(assets.character(model.speaker()),69,414,56,76,null);textX=143;}
+        text(g, model.speaker().toUpperCase(java.util.Locale.ROOT), textX, 427, 12, GOLD, false);
+        int count = model.revealedCharacters();
+        wrap(g, content.substring(0, count), textX, 456, 886 - textX, 17, 25, INK);
+        text(g, (model.page() + 1) + " / " + model.pageCount() + "    E / ENTER  next", 773, 533, 11, MUTED, true);
+    }
+
+    private void battle(Graphics2D g) {
+        Color white=new Color(244,244,244), orange=new Color(239,148,48), red=new Color(255,55,65);
+        g.setColor(Color.BLACK);g.fillRect(0,0,WIDTH,HEIGHT);
+        GameModel.Mode mode=model.underlyingMode();
+        g.drawImage(assets.battleBackdrop,80,10,800,280,null);
+        text(g,"FROGGIT",480,49,17,white,true);
+        text(g,model.kindness()>=2?"READY TO SPARE":"ENCOUNTER",480,76,11,model.kindness()>=2?GOLD:MUTED,true);
+        int shake=mode==GameModel.Mode.RESULT&&model.strikeResult()&&model.lastDamage()>0&&model.resultTime()<.45?(int)(Math.sin(model.resultTime()*65)*6):0;
+        g.drawImage(assets.frog,428+shake,113,104,105,null);
+        if(mode==GameModel.Mode.RESULT&&model.strikeResult()) {
+            text(g,model.lastDamage()==0?"MISS":""+model.lastDamage(),480,122-(int)(model.resultTime()*18),28,model.lastDamage()==0?white:red,true);
+            g.setColor(new Color(85,25,28));g.fillRect(405,236,150,9);
+            g.setColor(new Color(91,214,105));g.fillRect(405,236,150*model.bossHp()/65,9);
+        }
+        String message=mode==GameModel.Mode.TARGET?"Choose a target.":mode==GameModel.Mode.ACT_MENU?"How will you approach Froggit?":mode==GameModel.Mode.ITEM_MENU?"Choose an item.":mode==GameModel.Mode.MERCY_MENU?"Show mercy, or leave the encounter.":model.battleMessage();
+        wrapCentered(g,"* "+message,480,288,810,16,white);
+        boolean defense=mode==GameModel.Mode.DODGE;
+        int bx=defense?270:160,by=defense?348:330,bw=defense?GameModel.ARENA_W:640,bh=defense?GameModel.ARENA_H:176;
+        g.setColor(Color.BLACK);g.fillRect(bx,by,bw,bh);g.setColor(white);g.setStroke(new BasicStroke(3));g.drawRect(bx,by,bw,bh);g.setStroke(new BasicStroke(1));
+        if(mode==GameModel.Mode.STRIKE || mode==GameModel.Mode.RESULT&&model.strikeResult()) {
+            int tx=180,ty=350,tw=600,th=137;
+            g.drawImage(assets.target,tx,ty,tw,th,null);
+            double position=mode==GameModel.Mode.STRIKE?model.strikePosition():model.stoppedStrikePosition();
+            int cursor=tx+(int)(tw*position);
+            g.drawImage(assets.strikeCursor,cursor-7,ty,14,th,null);
+            text(g,mode==GameModel.Mode.STRIKE?"Z / E / ENTER  stop":model.lastDamage()==0?"MISS":"HIT CONFIRMED",480,321,12,white,true);
+        }else if(defense) {
+            Graphics2D arena=(Graphics2D)g.create();arena.clipRect(272,350,GameModel.ARENA_W-4,GameModel.ARENA_H-4);
+            for(GameModel.Bullet bullet:model.bullets()){
+                int x=270+(int)bullet.x,y=348+(int)bullet.y;
+                arena.drawImage(assets.projectile,x-bullet.radius,y-bullet.radius,bullet.radius*2,bullet.radius*2,null);
+            }
+            if(model.invincible()==0||(int)(model.time()*12)%2==0)heart(arena,270+(int)model.heartX(),348+(int)model.heartY(),7,red);
+            arena.dispose();
+            text(g,"ARROWS / WASD  dodge    SHIFT  slow",480,505,10,MUTED,true);
+        }else if(mode==GameModel.Mode.TARGET||mode==GameModel.Mode.ACT_MENU||mode==GameModel.Mode.ITEM_MENU||mode==GameModel.Mode.MERCY_MENU) {
+            java.util.List<String> options=model.battleOptions();
+            for(int i=0;i<options.size();i++){
+                int y=383+i*40;
+                boolean selected=i==model.submenuSelection();
+                if(selected)heart(g,205,y-6,6,red);
+                Color color=(mode==GameModel.Mode.MERCY_MENU||mode==GameModel.Mode.TARGET)&&i==0&&model.kindness()>=2?GOLD:white;
+                text(g,"* "+options.get(i),232,y,20,color,false);
+            }
+        }else {
+            wrap(g,"* "+(mode==GameModel.Mode.RESULT?model.battleMessage():"Froggit watches you. What will you do?"),188,378,580,19,30,white);
+        }
+        text(g,"LUMEN  LV 1",60,543,19,white,false);text(g,"HP",337,543,16,white,false);
+        g.setColor(new Color(157,32,40));g.fillRect(379,527,120,18);g.setColor(new Color(255,230,52));g.fillRect(379,527,120*model.hp()/GameModel.MAX_HP,18);
+        text(g,model.hp()+" / "+GameModel.MAX_HP,518,543,18,white,false);
+        for(int i=0;i<4;i++) {
+            int x=60+i*226;
+            g.drawImage(assets.battleButtons[i],x,565,166,66,null);
+            if(model.selection()==i) heart(g,x+24,596,8,red);
+        }
+    }
+
+    public int inventorySlotAt(Point point) {
+        for (int slot = 0; slot < GameModel.BAG_SLOTS; slot++)
+            if (bagSlot(slot).contains(point)) return slot;
+        return -1;
+    }
+
+    private Rectangle bagSlot(int slot) {
+        return new Rectangle(154 + slot % GameModel.BAG_COLUMNS * 86,
+                218 + slot / GameModel.BAG_COLUMNS * 86, 72, 72);
+    }
+
+    private void inventory(Graphics2D g) {
+        dim(g);
+        panel(g, 120, 100, 720, 448);
+        g.drawImage(assets.bagIcon,154,123,38,52,null);
+        text(g, "YOUR BAG", 208, 155, 25, INK, false);
+        text(g, "Little hopes you carry with you.", 154, 190, 13, MUTED, false);
+        int occupied = model.occupiedPockets();
+        text(g, occupied + " / " + GameModel.BAG_SLOTS + " POCKETS", 728, 155, 12, MUTED, true);
+        for (int slot = 0; slot < GameModel.BAG_SLOTS; slot++) {
+            Rectangle r = bagSlot(slot);
+            boolean selected = slot == model.bagSelection();
+            GameModel.Item item = model.inventoryItem(slot);
+            g.setColor(selected ? new Color(49, 39, 57) : new Color(17, 17, 28));
+            g.fillRect(r.x, r.y, r.width, r.height);
+            g.setColor(selected ? GOLD : new Color(66, 53, 82));
+            g.drawRect(r.x, r.y, r.width - 1, r.height - 1);
+            if (selected) g.drawRect(r.x + 2, r.y + 2, r.width - 5, r.height - 5);
+            text(g, "" + (slot + 1), r.x + 7, r.y + 14, 10, selected ? GOLD : MUTED, false);
+            if (item != GameModel.Item.EMPTY) {
+                itemIcon(g, item, r.x + 36, r.y + 39, 2);
+                text(g, "×1", r.x + 50, r.y + 63, 10, INK, false);
+            }
+        }
+        GameModel.Item item = model.inventoryItem(model.bagSelection());
+        g.setColor(new Color(13, 14, 24)); g.fillRect(620, 208, 112, 112);
+        g.setColor(new Color(66, 53, 82)); g.drawRect(620, 208, 111, 111);
+        String name, description, action;
+        if (item == GameModel.Item.BRASS_KEY) {
+            itemIcon(g, item, 676, 264, 4);
+            name = "BRASS KEY";
+            description = "A small key from the ruins. Opens the sealed door in the Whispering Hall.";
+            action = "USED AT THE DOOR";
+        } else if (item == GameModel.Item.STAR_TEA) {
+            itemIcon(g, item, 676, 264, 4);
+            name = "STAR TEA";
+            description = "A little warmth for the road. Restores 12 HP. One use.";
+            action = "E / ENTER  DRINK TEA";
+        } else if(item != GameModel.Item.EMPTY) {
+            itemIcon(g,item,676,264,4);
+            name=switch(item){case BISCUIT->"BUTTERSCOTCH PIE";case GEAR->"CLOCKWORK GEAR";case LENS->"STAR CRYSTAL";case JOURNAL->"TRAVEL JOURNAL";default->"ITEM";};
+            description=switch(item){case BISCUIT->"A slice of butterscotch pie. Restores 8 HP. One use.";case GEAR->"Rabbit Kid's brass gear. Repairs the observatory telescope.";case LENS->"Woshua's borrowed constellation. Fits the observatory telescope.";case JOURNAL->"Napstablook's notes on bells, lanterns, mirrors, and the missing telescope pieces.";default->"";};
+            action=item==GameModel.Item.BISCUIT?"E / ENTER  EAT PIE":item==GameModel.Item.JOURNAL?"E / ENTER  READ NOTES":"USED AT THE TELESCOPE";
+        } else {
+            text(g, "·", 676, 279, 36, MUTED, true);
+            name = "EMPTY POCKET";
+            description = "Items you collect appear in these pockets. Select one to see it up close.";
+            action = "NO ITEM SELECTED";
+        }
+        text(g, name, 676, 348, 16, item == GameModel.Item.STAR_TEA ? TEAL : GOLD, true);
+        wrap(g, description, 548, 377, 256, 12, 19, MUTED);
+        g.setColor(new Color(66, 53, 82)); g.drawLine(154, 429, 804, 429);
+        text(g, "HP  " + model.hp() + " / " + GameModel.MAX_HP, 154, 464, 15, GOLD, false);
+        button(g, 548, 446, 256, 42, action, item == GameModel.Item.STAR_TEA || item == GameModel.Item.BISCUIT || item == GameModel.Item.JOURNAL, TEAL);
+        text(g, "ARROWS / WASD  select", 154, 493, 11, MUTED, false);
+        text(g, "CLICK  preview · DOUBLE-CLICK  use", 154, 516, 11, MUTED, false);
+        text(g, "I / ESC  close", 728, 523, 12, MUTED, true);
+    }
+
+    private void itemIcon(Graphics2D g, GameModel.Item item, int x, int y, int scale) {
+        BufferedImage sprite = assets.item(item);
+        if (sprite == null) return;
+        double zoom=20.0/Math.max(sprite.getWidth(),sprite.getHeight())*scale;
+        int w=(int)(sprite.getWidth()*zoom),h=(int)(sprite.getHeight()*zoom);
+        g.drawImage(sprite,x-w/2,y-h/2,w,h,null);
+    }
+
+    private void pause(Graphics2D g) {
+        dim(g);
+        panel(g, 285, 189, 390, 252);
+        text(g, "TAKE A BREATH.", 480, 249, 25, INK, true);
+        text(g, "The light will wait for you.", 480, 285, 14, MUTED, true);
+        button(g, 330, 310, 300, 42, "ESC / ENTER  RESUME", true, GOLD);
+        text(g, "R  new journey     T  title", 480, 389, 12, MUTED, true);
+        text(g, "M  sound: " + (sound ? "on" : "off"), 480, 416, 12, MUTED, true);
+    }
+
+    private void ending(Graphics2D g, boolean win) {
+        g.setPaint(new GradientPaint(0, 0, new Color(22, 20, 39), 0, 640, BG));
+        g.fillRect(0, 0, 960, 640);
+        Color accent = win ? GOLD : new Color(237, 113, 148);
+        glow(g, 480, 178, 120, accent);
+        if (win) star(g, 480, 178, 24, accent);
+        else heart(g, 480, 178, 22, accent);
+        text(g, win ? "THE LIGHT IS WITH YOU." : "THE LIGHT STILL SHINES.", 480, 290, 36, INK, true);
+        String line = win ? (model.peaceful() ? "You made a friend and found the lost treasure." : "You crossed the passage and found the lost treasure.") : "Every attempt opens a new path.";
+        text(g, line, 480, 339, 17, MUTED, true);
+        if (win) {
+            text(g, "YOUR PATH: " + (model.peaceful() ? "COMPASSION" : "STRUGGLE") + "    ·    TIME: " + (int) (model.elapsed() / 60) + " min " + (int) (model.elapsed() % 60) + " s", 480, 390, 13, accent, true);
+            text(g, "LUMEN / END OF DEMO", 480, 435, 12, MUTED, true);
+        }
+        button(g, 300, 478, 360, 48, win ? "ENTER  PLAY AGAIN" : "ENTER  TRY AGAIN", true, accent);
+        text(g, "Original demo code • Undertale artwork: Toby Fox / The Spriters Resource", 480, 604, 11, MUTED, true);
+    }
+
+    private void toast(Graphics2D g) {
+        int w = Math.min(900, model.toast().length() * 8 + 32);
+        g.setColor(new Color(18, 19, 30, 240));
+        g.fillRoundRect((960 - w) / 2, 94, w, 37, 6, 6);
+        text(g, model.toast(), 480, 118, 13, GOLD, true);
+    }
+
+    private void panel(Graphics2D g, int x, int y, int w, int h) {
+        g.setColor(PANEL);
+        g.fillRect(x, y, w, h);
+        g.setColor(new Color(99, 79, 122));
+        g.drawRect(x, y, w - 1, h - 1);
+        g.setColor(new Color(45, 36, 58));
+        g.drawRect(x + 4, y + 4, w - 9, h - 9);
+    }
+
+    private void button(Graphics2D g, int x, int y, int w, int h, String label, boolean active, Color accent) {
+        g.setColor(active ? new Color(accent.getRed(), accent.getGreen(), accent.getBlue(), 24) : new Color(16, 16, 26));
+        g.fillRect(x, y, w, h);
+        g.setColor(active ? accent : new Color(72, 57, 90));
+        g.drawRect(x, y, w - 1, h - 1);
+        if (active) {
+            g.fillRect(x, y, 3, h);
+            g.fillRect(x + w - 3, y, 3, h);
+        }
+        text(g, label, x + w / 2, y + h / 2 + 5, 13, active ? accent : MUTED, true);
+    }
+
+    private void dim(Graphics2D g) {
+        g.setColor(new Color(5, 5, 11, 195));
+        g.fillRect(0, 0, 960, 640);
+    }
+
+    private void text(Graphics2D g, String s, int x, int y, int size, Color color, boolean center) {
+        g.setFont(mono.deriveFont((float) size));
+        g.setColor(color);
+        if (center) x -= g.getFontMetrics().stringWidth(s) / 2;
+        g.drawString(s, x, y);
+    }
+
+    private void wrap(Graphics2D g, String s, int x, int y, int width, int size, int lineHeight, Color color) {
+        g.setFont(mono.deriveFont((float) size));
+        g.setColor(color);
+        String line = "";
+        int yy = y;
+        for (String word : s.split(" ")) {
+            String next = line.isEmpty() ? word : line + " " + word;
+            if (g.getFontMetrics().stringWidth(next) > width && !line.isEmpty()) {
+                g.drawString(line, x, yy);
+                yy += lineHeight;
+                line = word;
+            } else line = next;
+        }
+        g.drawString(line, x, yy);
+    }
+
+    private void wrapCentered(Graphics2D g, String s, int x, int y, int width, int size, Color color) {
+        g.setFont(mono.deriveFont((float) size));
+        if (g.getFontMetrics().stringWidth(s) <= width) text(g, s, x, y, size, color, true);
+        else wrap(g, s, x - width / 2, y, width, size, 20, color);
+    }
+
+    private void glow(Graphics2D g, int x, int y, int radius, Color c) {
+        for (int i = radius; i > 2; i -= 4) {
+            int a = (int) (12 * (1 - i / (double) radius)) + 2;
+            g.setColor(new Color(c.getRed(), c.getGreen(), c.getBlue(), a));
+            g.fillOval(x - i, y - i, i * 2, i * 2);
+        }
+    }
+
+    private void star(Graphics2D g, int x, int y, int r, Color c) {
+        g.drawImage(assets.saveStars[1], x-r, y-r, r*2, r*2, null);
+    }
+
+    private void heart(Graphics2D g, int x, int y, int r, Color c) {
+        g.drawImage(assets.soul,x-r,y-r,r*2,r*2,null);
+    }
+}

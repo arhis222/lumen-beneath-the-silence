@@ -1,0 +1,12 @@
+target/
+.tools/
+dist/
+saves/
+*.log
+.DS_Store
+.idea/
+*.iml
+out/
+qodana.yaml
+
+docs/Sujet_26_27.pdf

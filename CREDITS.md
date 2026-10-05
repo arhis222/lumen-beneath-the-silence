@@ -1,0 +1,37 @@
+# Credits and asset sources
+
+**Undertale** was created by Toby Fox, with artwork by Toby Fox, Temmie Chang, and the game's credited contributors. Undertale characters and artwork remain the property of their respective rights holders. Lumen is an independent, noncommercial fan demo and is not affiliated with the original game.
+
+## Sprite sheets
+
+The original PNG sheets are preserved in `src/main/resources/assets/original/`. Selected regions are extracted at runtime; atlas background colors are made transparent without redrawing the artwork.
+
+| Sheet | Source | Uploader / contributors |
+|---|---|---|
+| Frisk | [75941](https://www.spriters-resource.com/pc_computer/undertale/asset/75941/) | Dazz / asym |
+| Ruins | [77405](https://www.spriters-resource.com/pc_computer/undertale/asset/77405/) | ccooldean / asym, srPerez |
+| Ruins monsters | [76023](https://www.spriters-resource.com/pc_computer/undertale/asset/76023/) | Dazz / asym |
+| Toriel | [75942](https://www.spriters-resource.com/pc_computer/undertale/asset/75942/) | Dazz / asym |
+| Battle menu | [76661](https://www.spriters-resource.com/pc_computer/undertale/asset/76661/) | RandomAccess29 / Filler, NotNao_, waluigiregected |
+| Battle background | [76769](https://www.spriters-resource.com/pc_computer/undertale/asset/76769/) | Source sheet attribution retained |
+| Attack effects | [77983](https://www.spriters-resource.com/pc_computer/undertale/asset/77983/) | Insert Kert |
+| Human SOULs | [77110](https://www.spriters-resource.com/pc_computer/undertale/asset/77110/) | Insert Kert / Krange |
+| NPC overworlds | [79418](https://www.spriters-resource.com/pc_computer/undertale/asset/79418/) | Insert Kert / RandomAccess29, SecretAgentDaxter |
+| Napstablook and dummies | [76647](https://www.spriters-resource.com/pc_computer/undertale/asset/76647/) | JamminJelly / asym |
+| Home and New Home | [76337](https://www.spriters-resource.com/pc_computer/undertale/asset/76337/) | esteban64ds / asym, Yunivers |
+
+Full collection: [The Spriters Resource — Undertale](https://www.spriters-resource.com/pc_computer/undertale/).
+
+## Individual object sprites
+
+Original object PNGs in `assets/original/game/` come from the [fachinformatiker/undertale resource archive](https://github.com/fachinformatiker/undertale). They include doors, signs, keys, tea cups, pie, gears, crystals, books, save stars, chimes, torches, furniture, arrows, and the telescope. The per-file source links are recorded in `assets/original/game/sources.json`.
+
+Only image resources are used from that archive. Its decompiled GameMaker gameplay code is not included. Download availability does not transfer ownership or grant a redistribution license for Undertale artwork.
+
+## Other resources
+
+[Wiki Undertale FR — Ressources](https://fr.undertale.wiki/w/Wiki_Undertale_FR:Ressources) provided links and reference material.
+
+Music, effects, and dialogue typing voices are synthesized by the demo. No original Undertale music or audio recordings are included.
+
+The optional build launcher uses [Apache Maven](https://maven.apache.org/), distributed under Apache License 2.0. Its distribution retains its LICENSE and NOTICE files.
