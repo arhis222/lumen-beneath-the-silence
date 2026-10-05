@@ -23,7 +23,7 @@ public final class Assets {
     public final BufferedImage[] battleButtons = new BufferedImage[4], selectedBattleButtons = new BufferedImage[4];
     private final Map<String, BufferedImage> characters;
     private final Map<fr.gl2.lumen.model.GameModel.Item, BufferedImage> items;
-    public final BufferedImage torielIdle, frog, brick, floor, flowers, leaves, plant, pillar, arch, castle;
+    public final BufferedImage torielIdle, frog, brick, wallBase, floor, pathFloor, openDoor, flowers, leaves, plant, pillar, arch, castle;
 
     public Assets() {
         // The side-facing row has two left frames, then two right frames.
@@ -50,8 +50,14 @@ public final class Assets {
         telescope = game("spr_telescope_0"); bed = game("spr_bed_dark_0"); table = game("spr_table_0");
         bookshelf = game("spr_bookshelf_0"); piano = game("spr_uprightpiano_0");
         projectile = cut(monsters, 5, 431, 8, 12, true);
-        mirror = cut(home, 1296, 38, 50, 39, true);
-        pond = cut(ruins, 170, 160, 190, 72, true);
+        mirror = cut(home, 1296, 38, 52, 27, false);
+        // Join the original water strips without importing sprite-sheet dividers.
+        pond = new BufferedImage(160, 60, BufferedImage.TYPE_INT_ARGB);
+        var water = pond.createGraphics();
+        water.drawImage(game("spr_fakewaterl_0"), 0, 0, null);
+        for (int x = 20; x < 140; x += 20) water.drawImage(game("spr_fakewaterm_0"), x, 0, null);
+        water.drawImage(game("spr_fakewaterr_0"), 140, 0, null);
+        water.dispose();
         platform = cut(ruins, 443, 449, 162, 39, true);
         characters = Map.of("Froggit", cut(npcs, 5, 18, 20, 23, true), "Napstablook", cut(napstablook, 0, 0, 18, 35, true),
                 "Echo Flower", cut(npcs, 1042, 287, 20, 28, true),
@@ -64,10 +70,15 @@ public final class Assets {
                 fr.gl2.lumen.model.GameModel.Item.JOURNAL, game("spr_book_0"));
         torielIdle = game("spr_toriel_d_0");
         frog = cut(monsters, 124, 148, 111, 112, true);
-        brick = cut(ruins, 0, 0, 20, 20, false);
-        floor = cut(ruins, 149, 44, 20, 20, false);
-        flowers = cut(ruins, 298, 87, 58, 39, true);
-        leaves = cut(ruins, 250, 101, 25, 30, true);
+        BufferedImage tiles = game("bg_ruinseasynam1");
+        // Use the middle wall column, not its vertical outer border.
+        brick = cut(tiles, 40, 0, 20, 20, false);
+        wallBase = cut(tiles, 40, 20, 20, 20, false);
+        floor = cut(tiles, 0, 40, 20, 20, false);
+        pathFloor = cut(tiles, 0, 20, 20, 20, false);
+        openDoor = cut(tiles, 100, 0, 60, 60, false);
+        flowers = game("bg_loneflowers");
+        leaves = cut(game("bg_ruinseasynam3"), 16, 236, 26, 28, false);
         plant = cut(ruins, 89, 190, 37, 60, true);
         pillar = cut(ruins, 42, 190, 43, 60, true);
         arch = cut(ruins, 471, 232, 104, 83, true);

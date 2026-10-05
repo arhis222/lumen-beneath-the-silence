@@ -1,0 +1,42 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 18
+skinparam ArrowColor #344865
+skinparam classBackgroundColor #F0F4FA
+skinparam classBorderColor #344865
+skinparam packageBackgroundColor #FAFBFD
+skinparam sequenceParticipantBackgroundColor #F0F4FA
+skinparam sequenceLifeLineBorderColor #718198
+skinparam stateBackgroundColor #F0F4FA
+skinparam usecaseBackgroundColor #F0F4FA
+skinparam Padding 8
+skinparam maxMessageSize 250
+hide empty members
+class World {
+ +{static} ROOMS: List<Room>
+}
+class "World.Room" as Room <<record>> {
+ +id: int
+ +name, subtitle, objective: String
+ +props: List<Prop>
+ +walkable(x,y): boolean
+}
+class "World.Prop" as Prop <<record>> {
+ +kind: Kind
+ +x, y: double
+ +name: String
+ +destination: int
+}
+World "1" --> "13" Room : ROOMS
+Room "1" --> "0..*" Prop : props
+note right of Prop
+DOOR props use destination as a room id.
+Other props use -1.
+Records describe objects; mutable progress
+and visibility remain in GameModel.
+end note
+
+@enduml

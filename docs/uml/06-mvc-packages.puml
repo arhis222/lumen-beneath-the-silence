@@ -1,0 +1,51 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 18
+skinparam ArrowColor #344865
+skinparam classBackgroundColor #F0F4FA
+skinparam classBorderColor #344865
+skinparam packageBackgroundColor #FAFBFD
+skinparam sequenceParticipantBackgroundColor #F0F4FA
+skinparam sequenceLifeLineBorderColor #718198
+skinparam stateBackgroundColor #F0F4FA
+skinparam usecaseBackgroundColor #F0F4FA
+skinparam Padding 8
+package "fr.gl2.lumen" {
+ class Main
+}
+package "controller" {
+ class GameController
+}
+package "view" {
+ class GameView
+ class Assets
+}
+package "model" {
+ class GameModel
+ class World
+ class Journey
+ class SaveStore
+}
+package "audio" {
+ class Soundscape
+}
+Main ..> GameController : constructs
+Main ..> GameModel
+Main ..> GameView
+Main ..> SaveStore
+Main ..> Soundscape
+GameController --> GameModel : actions / tick / events
+GameController --> GameView : repaint / input binding
+GameController --> SaveStore : load / save
+GameController --> Soundscape : effects / voices
+GameView --> GameModel : query state
+GameView *-- Assets : render sprites
+GameModel --> World
+GameModel *-- Journey
+SaveStore ..> GameModel : SaveData / validate
+Soundscape ..> GameModel : Event enum
+
+@enduml

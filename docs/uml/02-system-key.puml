@@ -1,0 +1,27 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 18
+skinparam ArrowColor #344865
+skinparam classBackgroundColor #F0F4FA
+skinparam classBorderColor #344865
+skinparam packageBackgroundColor #FAFBFD
+skinparam sequenceParticipantBackgroundColor #F0F4FA
+skinparam sequenceLifeLineBorderColor #718198
+skinparam stateBackgroundColor #F0F4FA
+skinparam usecaseBackgroundColor #F0F4FA
+skinparam Padding 8
+actor Player
+participant "Lumen\n(black box)" as System
+Player -> System : approach and interact with key
+System --> Player : key acquired; bag and world updated
+Player -> System : approach and interact with sealed passage
+alt key is carried
+ System --> Player : key consumed; passage unlocked; enter room
+else no key and passage not previously unlocked
+ System --> Player : locked-door explanation; remain in hall
+end
+
+@enduml

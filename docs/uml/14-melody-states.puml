@@ -1,0 +1,36 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 18
+skinparam ArrowColor #344865
+skinparam classBackgroundColor #F0F4FA
+skinparam classBorderColor #344865
+skinparam packageBackgroundColor #FAFBFD
+skinparam sequenceParticipantBackgroundColor #F0F4FA
+skinparam sequenceLifeLineBorderColor #718198
+skinparam stateBackgroundColor #F0F4FA
+skinparam usecaseBackgroundColor #F0F4FA
+skinparam Padding 8
+hide empty description
+state "No prefix\nmelodyStep = 0" as None
+state "Moon prefix\nmelodyStep = 1" as Moon
+state "Moon + Star\nmelodyStep = 2" as Star
+state "Solved\nmelodyStep = 3\nmelodySolved = true" as Solved
+[*] --> None
+None --> Moon : ringBell(MOON)
+None --> None : ringBell(SUN or STAR)
+Moon --> Star : ringBell(STAR)
+Moon --> Moon : ringBell(MOON)
+Moon --> None : ringBell(SUN)
+Star --> Solved : ringBell(SUN) / PEACE event
+Star --> Moon : ringBell(MOON)
+Star --> None : ringBell(STAR)
+Solved --> Solved : any bell / play note only
+note bottom of Solved
+A wrong MOON starts a fresh valid prefix.
+Solved progress cannot be undone by later notes.
+end note
+
+@enduml

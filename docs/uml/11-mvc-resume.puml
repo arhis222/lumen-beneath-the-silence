@@ -1,0 +1,39 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 18
+skinparam ArrowColor #344865
+skinparam classBackgroundColor #F0F4FA
+skinparam classBorderColor #344865
+skinparam packageBackgroundColor #FAFBFD
+skinparam sequenceParticipantBackgroundColor #F0F4FA
+skinparam sequenceLifeLineBorderColor #718198
+skinparam stateBackgroundColor #F0F4FA
+skinparam usecaseBackgroundColor #F0F4FA
+skinparam Padding 8
+skinparam maxMessageSize 250
+skinparam Padding 2
+participant GameController as C
+participant SaveStore as S
+participant GameModel as M
+actor Player
+C -> S : load() during construction
+alt file absent
+ S --> C : Optional.empty()
+else valid file
+ S -> M : validate(data) [static]
+ S --> C : Optional.of(data)
+ C -> M : installCheckpoint(data)
+else unreadable / malformed
+ S --> C : IOException
+ C -> M : notify(read warning)
+end
+Player -> C : C on title screen
+C -> M : continueGame()
+opt checkpoint exists
+ M -> M : restore(checkpoint)\nJourney.decode(...); EXPLORE
+end
+
+@enduml

@@ -1,0 +1,41 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 18
+skinparam ArrowColor #344865
+skinparam classBackgroundColor #F0F4FA
+skinparam classBorderColor #344865
+skinparam packageBackgroundColor #FAFBFD
+skinparam sequenceParticipantBackgroundColor #F0F4FA
+skinparam sequenceLifeLineBorderColor #718198
+skinparam stateBackgroundColor #F0F4FA
+skinparam usecaseBackgroundColor #F0F4FA
+skinparam Padding 8
+left to right direction
+actor Player
+rectangle "Lumen adventure" {
+ usecase "UC01 Start / continue" as Start
+ usecase "UC02 Explore / travel" as Explore
+ usecase "UC03 Observe / talk" as Talk
+ usecase "UC04 Collect objects" as Collect
+ usecase "UC05 Manage bag" as Bag
+ usecase "UC06 Resolve encounter" as Battle
+ usecase "UC07 Solve puzzle gates" as Puzzle
+ usecase "UC08 Save at a star" as Save
+ usecase "UC09 Open the treasure" as Win
+ usecase "UC10 Pause / sound" as Pause
+}
+Player --> Start
+Player --> Explore
+Player --> Talk
+Player --> Collect
+Player --> Bag
+Player --> Battle
+Player --> Puzzle
+Player --> Save
+Player --> Win
+Player --> Pause
+
+@enduml

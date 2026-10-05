@@ -1,0 +1,48 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 18
+skinparam ArrowColor #344865
+skinparam classBackgroundColor #F0F4FA
+skinparam classBorderColor #344865
+skinparam packageBackgroundColor #FAFBFD
+skinparam sequenceParticipantBackgroundColor #F0F4FA
+skinparam sequenceLifeLineBorderColor #718198
+skinparam stateBackgroundColor #F0F4FA
+skinparam usecaseBackgroundColor #F0F4FA
+skinparam Padding 8
+skinparam maxMessageSize 250
+hide empty description
+state TITLE
+state "Active session" as Active {
+ state EXPLORE
+ state DIALOGUE
+ state INVENTORY
+ state "Encounter\nsee Figure 13" as Encounter
+ EXPLORE --> DIALOGUE : interact()
+ DIALOGUE --> EXPLORE : last page [no battle]
+ DIALOGUE --> Encounter : last page [battle]
+ EXPLORE --> INVENTORY : I
+ INVENTORY --> EXPLORE : I or Esc
+ INVENTORY --> DIALOGUE : journal
+ Encounter --> DIALOGUE : resolve
+ Encounter --> EXPLORE : Flee
+}
+state PAUSE
+state VICTORY
+state DEFEAT
+[*] --> TITLE
+TITLE --> DIALOGUE : newGame()
+TITLE --> EXPLORE : Continue
+EXPLORE --> VICTORY : treasure
+Encounter --> DEFEAT : HP = 0
+DEFEAT --> EXPLORE : retry()
+VICTORY --> DIALOGUE : newGame()
+Active --> PAUSE : eligible pause request
+PAUSE --> Active : resume stored mode
+PAUSE --> DIALOGUE : R / newGame()
+PAUSE --> TITLE : T / title()
+
+@enduml

@@ -1,0 +1,42 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 18
+skinparam ArrowColor #344865
+skinparam classBackgroundColor #F0F4FA
+skinparam classBorderColor #344865
+skinparam packageBackgroundColor #FAFBFD
+skinparam sequenceParticipantBackgroundColor #F0F4FA
+skinparam sequenceLifeLineBorderColor #718198
+skinparam stateBackgroundColor #F0F4FA
+skinparam usecaseBackgroundColor #F0F4FA
+skinparam Padding 8
+skinparam maxMessageSize 250
+hide empty description
+state CHOICE
+state TARGET
+state ACT_MENU
+state ITEM_MENU
+state MERCY_MENU
+state "Timed turn\nsee Figure 16" as Turn
+state DIALOGUE
+state EXPLORE
+[*] --> CHOICE
+CHOICE --> TARGET : FIGHT
+CHOICE --> ACT_MENU : ACT
+CHOICE --> ITEM_MENU : ITEM [supply exists]
+CHOICE --> MERCY_MENU : MERCY
+TARGET --> Turn : confirm / STRIKE
+ACT_MENU --> Turn : confirm / RESULT
+ITEM_MENU --> Turn : confirm / RESULT
+MERCY_MENU --> Turn : Spare [kindness < 2]
+MERCY_MENU --> DIALOGUE : Spare [kindness >= 2]
+MERCY_MENU --> EXPLORE : Flee
+TARGET --> CHOICE : cancel
+ACT_MENU --> CHOICE : cancel
+ITEM_MENU --> CHOICE : cancel
+MERCY_MENU --> CHOICE : cancel
+
+@enduml

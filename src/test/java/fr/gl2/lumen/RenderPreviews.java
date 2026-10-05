@@ -72,7 +72,13 @@ public final class RenderPreviews {
         m=ModelChecks.toGuardian();v=new GameView(m);m.chooseBattle(1);capture(out,"17-battle-act",v);
         m.backBattleMenu();m.chooseBattle(0);m.confirm();for(int i=0;i<22;i++)m.tick(.05);capture(out,"18-battle-timing",v);
         for(int i=0;i<6;i++)m.tick(.05);m.confirm();for(int i=0;i<4;i++)m.tick(.05);capture(out,"19-battle-hit",v);
-        System.out.println("Rendered 19 gameplay screens to " + out.toAbsolutePath());
+        for (int room = 0; room < World.ROOMS.size(); room++) {
+            m.installCheckpoint(new GameModel.SaveData(room,240,190,24,0,false,false,false,true,true,2,300));
+            m.continueGame();
+            for (int i=0;i<80;i++) m.tick(.05);
+            capture(out, String.format("room-%02d", room), v);
+        }
+        System.out.println("Rendered 19 gameplay screens and all 13 rooms to " + out.toAbsolutePath());
     }
 
     private static void capture(Path out, String name, GameView v) throws Exception {

@@ -1,0 +1,31 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 18
+skinparam ArrowColor #344865
+skinparam classBackgroundColor #F0F4FA
+skinparam classBorderColor #344865
+skinparam packageBackgroundColor #FAFBFD
+skinparam sequenceParticipantBackgroundColor #F0F4FA
+skinparam sequenceLifeLineBorderColor #718198
+skinparam stateBackgroundColor #F0F4FA
+skinparam usecaseBackgroundColor #F0F4FA
+skinparam Padding 8
+actor Player
+participant "Lumen\n(black box)" as System
+Player -> System : interact with Froggit
+System --> Player : dialogue pages
+Player -> System : complete dialogue
+System --> Player : FIGHT / ACT / ITEM / MERCY
+loop two calming actions
+ Player -> System : choose ACT; choose Talk or Compliment
+ System --> Player : response; six-second defense phase
+ Player -> System : move SOUL to avoid projectiles
+ System --> Player : action menu returns if health remains
+end
+Player -> System : choose MERCY; choose Spare
+System --> Player : peaceful resolution; north passage available
+
+@enduml

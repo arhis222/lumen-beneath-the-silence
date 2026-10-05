@@ -24,7 +24,7 @@ Full collection: [The Spriters Resource — Undertale](https://www.spriters-reso
 
 ## Individual object sprites
 
-Original object PNGs in `assets/original/game/` come from the [fachinformatiker/undertale resource archive](https://github.com/fachinformatiker/undertale). They include Toriel portraits, animated Froggit projectiles, doors, signs, keys, tea cups, pie, gears, crystals, books, save stars, chimes, torches, furniture, arrows, and the telescope. The per-file source links are recorded in `assets/original/game/sources.json`.
+Original object PNGs in `assets/original/game/` come from the [fachinformatiker/undertale resource archive](https://github.com/fachinformatiker/undertale). They include Toriel portraits, animated Froggit projectiles, doors, signs, keys, tea cups, pie, gears, crystals, books, save stars, chimes, torches, furniture, arrows, the telescope, original Ruins floor and wall tiles, golden flowers, and water strips. The per-file source links are recorded in `assets/original/game/sources.json`.
 
 Only image resources are used from that archive. Its decompiled GameMaker gameplay code is not included. Download availability does not transfer ownership or grant a redistribution license for Undertale artwork.
 

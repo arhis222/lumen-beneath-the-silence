@@ -114,23 +114,31 @@ public final class GameView extends JPanel {
         BufferedImage image = new BufferedImage(480, 240, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = image.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-        for (int y = 0; y < 240; y += 20)
-            for (int x = 0; x < 480; x += 20)
-                g.drawImage(y < 40 || x == 0 || x == 460 ? assets.brick : assets.floor, x, y, null);
+        g.setColor(Color.BLACK);
+        g.fillRect(0, 0, 480, 240);
+        g.setClip(20, 40, 440, 184);
+        for (int y = 40; y < 224; y += 20)
+            for (int x = 20; x < 460; x += 20)
+                g.drawImage(assets.floor, x, y, null);
+        g.setClip(null);
+        for (int x = 20; x < 460; x += 20) {
+            g.drawImage(assets.brick, x, 0, null);
+            g.drawImage(assets.wallBase, x, 20, null);
+        }
         g.drawImage(assets.pillar, 60, 18, null);
         g.drawImage(assets.plant, 382, 18, null);
         if (room == 0) {
-            for (int y = 78; y < 150; y += 24)
-                for (int x = 130; x < 230; x += 36) g.drawImage(assets.flowers, x, y, 38, 25, null);
+            for (int y = 78; y < 150; y += 39)
+                for (int x = 130; x < 230; x += 58) g.drawImage(assets.flowers, x, y, null);
             for (int i = 0; i < 4; i++) g.drawImage(assets.leaves, 35 + i * 15, 190 + i % 2 * 8, null);
         } else if (room == 2) {
-            g.drawImage(assets.pond, 240, 48, null);
-            for (int i = 0; i < 5; i++) g.drawImage(assets.flowers, 300 + i % 3 * 24, 147 + i / 3 * 20, 38, 25, null);
+            g.drawImage(assets.pond, 260, 125, null);
+            for (int i = 0; i < 2; i++) g.drawImage(assets.flowers, 65 + i % 2 * 58, 85 + i / 2 * 39, null);
         } else if (room == 4 || room == 12) {
             g.drawImage(assets.platform, 159, 85, null);
-            for (int i = 0; i < 6; i++) g.drawImage(assets.flowers, 75 + i * 52, 179 + i % 2 * 10, 38, 25, null);
+            for (int i = 0; i < 4; i++) g.drawImage(assets.flowers, 100 + i * 65, 179 + i % 2 * 10, null);
         } else if (room == 5) {
-            g.drawImage(assets.bed, 55, 100, null); g.drawImage(assets.table, 285, 80, null);
+            g.drawImage(assets.bed, 55, 100, null); g.drawImage(assets.table, 340, 80, null);
         } else if (room == 6) {
             g.drawImage(assets.piano, 215, 45, null);
         } else if (room == 7) {
@@ -144,12 +152,37 @@ public final class GameView extends JPanel {
         }
         for (World.Prop p : World.ROOMS.get(room).props())
             if (p.kind() == World.Kind.DOOR) {
-                int x = (int)p.x(), y = (int)p.y();
-                if (y < 40) g.drawImage(assets.door, x - 20, -20, null);
-                else if (y > 200) g.drawImage(assets.arch, x - 26, 215, 52, 42, null);
-                else g.drawImage(assets.door, x - 20, y - 45, null);
+                corridor(g, p);
             }
         g.dispose(); return image;
+    }
+
+    private void corridor(Graphics2D g, World.Prop p) {
+        int x = (int)p.x(), y = (int)p.y();
+        if (y < 40) {
+            g.drawImage(assets.openDoor, x - 30, 0, null);
+        } else if (y > 200) {
+            // Original Ruins rooms use flat floor exits bounded by black void.
+            g.drawImage(assets.floor, x - 20, 220, null);
+            g.drawImage(assets.floor, x, 220, null);
+        } else {
+            int edge = x < 240 ? 0 : 460;
+            g.drawImage(assets.floor, edge, y - 20, null);
+            g.drawImage(assets.floor, edge, y, null);
+        }
+    }
+
+    private boolean northLocked() {
+        Journey j = model.journey();
+        return switch (model.room().id()) {
+            case 1 -> !model.gate();
+            case 3 -> !model.resolved();
+            case 6 -> !j.melodySolved;
+            case 8 -> !j.lanternsSolved();
+            case 10 -> !j.mirrorsSolved();
+            case 11 -> !j.restored;
+            default -> false;
+        };
     }
 
     private void explore(Graphics2D g) {
@@ -158,6 +191,10 @@ public final class GameView extends JPanel {
         Graphics2D world = (Graphics2D) g.create();
         world.translate(0, 88);
         world.scale(2, 2);
+        if (northLocked()) {
+            // The original closed Ruins door remains visible until its gate opens.
+            world.drawImage(assets.door, 220, 0, null);
+        }
         var props = model.room().props().stream()
                 .filter(p -> model.visible(p) && p.kind() != World.Kind.DOOR)
                 .sorted(java.util.Comparator.comparingDouble(World.Prop::y)).toList();
@@ -170,15 +207,23 @@ public final class GameView extends JPanel {
             prop(world, p);
         }
         if (!playerDrawn) drawPlayer(world);
+        if (model.y() < 78) {
+            world.drawImage(assets.pillar, 60, 18, null);
+            world.drawImage(assets.plant, 382, 18, null);
+        }
         World.Prop near = model.nearby();
         if (near != null) {
             int px = (int) near.x(), py = (int) near.y();
             if (near.kind() != World.Kind.DOOR) {
                 world.setColor(new Color(0, 0, 0, 150));
-                world.fillRect(px - 6, py - 43, 12, 12);
+                BufferedImage sprite = propSprite(near);
+                int height = sprite == null ? 30 : sprite.getHeight() * propScale(near);
+                int markerY = py - height - 17;
+                if (near.kind() == World.Kind.STAR) markerY = py - 37;
+                world.fillRect(px - 6, markerY, 12, 12);
                 world.setFont(new Font(Font.MONOSPACED, Font.BOLD, 9));
                 world.setColor(GOLD);
-                world.drawString("E", px - 3, py - 34);
+                world.drawString("E", px - 3, markerY + 9);
             }
         }
         world.dispose();
@@ -197,9 +242,8 @@ public final class GameView extends JPanel {
         g.drawImage(assets.player[model.direction()][frame], (int) model.x() - 10, (int) model.y() - 29, 20, 30, null);
     }
 
-    private void prop(Graphics2D g, World.Prop p) {
-        int x = (int)p.x(), y = (int)p.y();
-        BufferedImage sprite = switch (p.kind()) {
+    private BufferedImage propSprite(World.Prop p) {
+        return switch (p.kind()) {
             case TORIEL -> assets.torielIdle;
             case STAR -> assets.saveStars[(int)(model.time() * 4) % 2];
             case SIGN -> assets.sign;
@@ -221,7 +265,25 @@ public final class GameView extends JPanel {
             case ENGINE -> assets.telescope;
             default -> null;
         };
-        if (sprite != null) g.drawImage(sprite, x - sprite.getWidth()/2, y - sprite.getHeight(), null);
+    }
+
+    private int propScale(World.Prop p) {
+        return switch (p.kind()) {
+            case TEA -> 3;
+            case KEY, GEAR, BOOK -> 2;
+            default -> 1;
+        };
+    }
+
+    private void prop(Graphics2D g, World.Prop p) {
+        int x = (int)p.x(), y = (int)p.y();
+        BufferedImage sprite = propSprite(p);
+        if (sprite != null) {
+            int width = sprite.getWidth() * propScale(p), height = sprite.getHeight() * propScale(p);
+            // Both save-star frames share a center even though their dimensions differ.
+            int top = p.kind() == World.Kind.STAR ? y - 10 - height / 2 : y - height;
+            g.drawImage(sprite, x - width / 2, top, width, height, null);
+        }
         if (p.kind()==World.Kind.BELL_SUN || p.kind()==World.Kind.BELL_MOON || p.kind()==World.Kind.BELL_STAR)
             text(g, p.kind()==World.Kind.BELL_SUN?"SUN":p.kind()==World.Kind.BELL_MOON?"MOON":"STAR", x, y+13, 8, INK, true);
         if (p.kind()==World.Kind.MIRROR_A || p.kind()==World.Kind.MIRROR_B || p.kind()==World.Kind.MIRROR_C) {
@@ -284,7 +346,13 @@ public final class GameView extends JPanel {
             g.drawImage(assets.frog, 62, 419, 82, 82, null);
             textX = 164;
         }
-        else if(assets.character(model.speaker())!=null){g.drawImage(assets.character(model.speaker()),69,414,56,76,null);textX=143;}
+        else if (assets.character(model.speaker()) != null) {
+            BufferedImage portrait = assets.character(model.speaker());
+            int scale = Math.max(1, Math.min(56 / portrait.getWidth(), 76 / portrait.getHeight()));
+            int width = portrait.getWidth() * scale, height = portrait.getHeight() * scale;
+            g.drawImage(portrait, 69 + (56 - width) / 2, 414 + (76 - height) / 2, width, height, null);
+            textX = 143;
+        }
         text(g, model.speaker().toUpperCase(java.util.Locale.ROOT), textX, 427, 12, GOLD, false);
         int count = model.revealedCharacters();
         wrap(g, content.substring(0, count), textX, 456, 886 - textX, 17, 25, INK);

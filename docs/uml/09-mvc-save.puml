@@ -1,0 +1,41 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 18
+skinparam ArrowColor #344865
+skinparam classBackgroundColor #F0F4FA
+skinparam classBorderColor #344865
+skinparam packageBackgroundColor #FAFBFD
+skinparam sequenceParticipantBackgroundColor #F0F4FA
+skinparam sequenceLifeLineBorderColor #718198
+skinparam stateBackgroundColor #F0F4FA
+skinparam usecaseBackgroundColor #F0F4FA
+skinparam Padding 8
+skinparam maxMessageSize 250
+skinparam Padding 2
+actor Player
+participant GameView as V
+participant GameController as C
+participant GameModel as M
+participant SaveStore as S
+Player -> V : E near star
+V -> C : bound action
+C -> M : interact()
+M -> M : heal; checkpoint = saveData()\nenqueue SAVE; say(...)
+... next Swing timer tick ...
+C -> M : move(...); tick(dt)
+C -> M : pollEvent()
+M --> C : SAVE
+C -> M : saveData()
+M --> C : SaveData
+C -> S : save(data)
+opt IOException
+ C -> M : notify(write warning)
+end
+C -> V : repaint()
+V -> M : query mode, HP, dialogue
+V --> Player : render new state
+
+@enduml

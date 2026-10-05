@@ -1,0 +1,66 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 18
+skinparam ArrowColor #344865
+skinparam classBackgroundColor #F0F4FA
+skinparam classBorderColor #344865
+skinparam packageBackgroundColor #FAFBFD
+skinparam sequenceParticipantBackgroundColor #F0F4FA
+skinparam sequenceLifeLineBorderColor #718198
+skinparam stateBackgroundColor #F0F4FA
+skinparam usecaseBackgroundColor #F0F4FA
+skinparam Padding 8
+hide methods
+class Adventure {
+outcome
+}
+class Hero {
+position
+health
+}
+class Bag {
+capacity = 8
+}
+class Item {
+kind
+quantity
+}
+class Room {
+name
+}
+class Passage {
+condition
+unlocked
+}
+class Character {
+name
+hostility
+}
+class Puzzle {
+progress
+solved
+}
+class Checkpoint {
+location
+progress
+}
+Adventure "1" *-- "1" Hero
+Adventure "1" -- "13" Room
+Hero "1" *-- "1" Bag
+Bag "1" -- "0..6" Item : carries types
+Hero "1" --> "1" Room : occupies
+Room "1" -- "0..*" Passage : offers
+Passage "0..*" --> "1" Room : leads to
+Room "1" -- "0..*" Character : contains
+Room "1" -- "0..*" Item : offers
+Room "1" -- "0..*" Puzzle : contains
+Adventure "1" -- "0..1" Checkpoint : remembers
+note bottom of Adventure
+Conceptual classes only: no Java operations.
+Bag entries are item types, not arbitrary stacks.
+end note
+
+@enduml

@@ -1,0 +1,55 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 18
+skinparam ArrowColor #344865
+skinparam classBackgroundColor #F0F4FA
+skinparam classBorderColor #344865
+skinparam packageBackgroundColor #FAFBFD
+skinparam sequenceParticipantBackgroundColor #F0F4FA
+skinparam sequenceLifeLineBorderColor #718198
+skinparam stateBackgroundColor #F0F4FA
+skinparam usecaseBackgroundColor #F0F4FA
+skinparam Padding 8
+skinparam maxMessageSize 250
+hide empty members
+class GameController {
+ -held: Set<Integer>
+ -timer: Timer
+ -press(key): void
+ -update(): void
+ +close(): void
+}
+class GameView <<JPanel>> {
+ +snapshot(): BufferedImage
+ +logicalPoint(px,py): Point
+ #paintComponent(g): void
+}
+class GameModel {
+ +interact(): void
+ +confirm(): void
+ +tick(dt): void
+ +pollEvent(): Event
+}
+class Assets {
+ +character(name): BufferedImage
+ +item(item): BufferedImage
+}
+class SaveStore {
+ +load(): Optional<SaveData>
+ +save(data): void
+}
+class Soundscape {
+ +play(event): void
+ +speech(speaker): void
+}
+GameController "1" --> "1" GameView : view
+GameController "1" --> "1" GameModel : model
+GameController "1" --> "1" SaveStore : saves
+GameController "1" --> "1" Soundscape : sound
+GameView "1" --> "1" GameModel : model
+GameView "1" *-- "1" Assets : assets
+
+@enduml

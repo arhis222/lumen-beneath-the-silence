@@ -1,0 +1,33 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 18
+skinparam ArrowColor #344865
+skinparam classBackgroundColor #F0F4FA
+skinparam classBorderColor #344865
+skinparam packageBackgroundColor #FAFBFD
+skinparam sequenceParticipantBackgroundColor #F0F4FA
+skinparam sequenceLifeLineBorderColor #718198
+skinparam stateBackgroundColor #F0F4FA
+skinparam usecaseBackgroundColor #F0F4FA
+skinparam Padding 8
+actor Player
+participant "Lumen\n(black box)" as System
+Player -> System : interact with save star
+System --> Player : full health; session checkpoint; confirmation dialogue
+alt save file writable
+ System --> Player : checkpoint also stored on disk
+else disk write fails
+ System --> Player : warning; session checkpoint remains available
+end
+... later application launch ...
+Player -> System : choose Continue
+alt valid file loaded
+ System --> Player : restore saved room, bag and puzzles
+else absent or invalid save file
+ System --> Player : new journey remains available
+end
+
+@enduml

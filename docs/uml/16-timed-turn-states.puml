@@ -1,0 +1,36 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 18
+skinparam ArrowColor #344865
+skinparam classBackgroundColor #F0F4FA
+skinparam classBorderColor #344865
+skinparam packageBackgroundColor #FAFBFD
+skinparam sequenceParticipantBackgroundColor #F0F4FA
+skinparam sequenceLifeLineBorderColor #718198
+skinparam stateBackgroundColor #F0F4FA
+skinparam usecaseBackgroundColor #F0F4FA
+skinparam Padding 8
+skinparam maxMessageSize 250
+hide empty description
+state STRIKE
+state RESULT
+state DODGE
+state CHOICE
+state DIALOGUE
+state DEFEAT
+[*] --> STRIKE : TARGET confirmation
+STRIKE --> RESULT : confirm / timed hit
+STRIKE --> RESULT : 2.8 s / miss
+RESULT --> DODGE : 1 s [bossHp > 0]
+RESULT --> DIALOGUE : 1 s [bossHp == 0]
+DODGE --> CHOICE : 6 s [hp > 0]
+DODGE --> DEFEAT : hit [hp == 0]
+note bottom of RESULT
+ACT, ITEM and unsuccessful Spare also
+enter RESULT, without passing through STRIKE.
+end note
+
+@enduml

@@ -1,0 +1,45 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 18
+skinparam ArrowColor #344865
+skinparam classBackgroundColor #F0F4FA
+skinparam classBorderColor #344865
+skinparam packageBackgroundColor #FAFBFD
+skinparam sequenceParticipantBackgroundColor #F0F4FA
+skinparam sequenceLifeLineBorderColor #718198
+skinparam stateBackgroundColor #F0F4FA
+skinparam usecaseBackgroundColor #F0F4FA
+skinparam Padding 8
+skinparam maxMessageSize 250
+skinparam Padding 2
+actor Player
+participant GameController as C
+participant GameModel as M
+participant GameView as V
+Player -> C : select FIGHT; confirm target
+C -> M : chooseBattle(0); confirm()
+M -> M : TARGET then STRIKE
+loop until confirm or timeout
+ C -> M : tick(dt)
+ C -> V : repaint()
+ V -> M : strikePosition()
+end
+alt player confirms before 2.8 s
+ C -> M : confirm()
+ M -> M : resolveStrike(true)
+else sweep expires
+ M -> M : resolveStrike(false)
+end
+M -> M : beginResult(...): RESULT
+C -> M : tick(dt) [result reaches 1 s]
+alt bossHp == 0
+ M -> M : finishEncounter(false): DIALOGUE
+else bossHp > 0
+ M -> M : startDodge(): DODGE
+end
+C -> V : repaint()
+
+@enduml
