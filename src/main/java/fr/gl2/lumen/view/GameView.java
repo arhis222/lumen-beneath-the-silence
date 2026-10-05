@@ -278,7 +278,7 @@ public final class GameView extends JPanel {
         g.fillRect(42, 396, 3, 158);
         int textX = 72;
         if (model.speaker().equals("Toriel")) {
-            g.drawImage(assets.torielIdle, 68, 414, 48, 90, null);
+            g.drawImage(assets.torielFaces[(int)(model.time()*6)%2], 62, 420, 70, 76, null);
             textX = 143;
         } else if (model.speaker().equals("Froggit")) {
             g.drawImage(assets.frog, 62, 419, 82, 82, null);
@@ -321,7 +321,7 @@ public final class GameView extends JPanel {
             Graphics2D arena=(Graphics2D)g.create();arena.clipRect(272,350,GameModel.ARENA_W-4,GameModel.ARENA_H-4);
             for(GameModel.Bullet bullet:model.bullets()){
                 int x=270+(int)bullet.x,y=348+(int)bullet.y;
-                arena.drawImage(assets.projectile,x-bullet.radius,y-bullet.radius,bullet.radius*2,bullet.radius*2,null);
+                arena.drawImage(assets.flies[(int)(model.time()*8)%2],x-bullet.radius,y-bullet.radius,bullet.radius*2,bullet.radius*2,null);
             }
             if(model.invincible()==0||(int)(model.time()*12)%2==0)heart(arena,270+(int)model.heartX(),348+(int)model.heartY(),7,red);
             arena.dispose();
@@ -343,8 +343,9 @@ public final class GameView extends JPanel {
         text(g,model.hp()+" / "+GameModel.MAX_HP,518,543,18,white,false);
         for(int i=0;i<4;i++) {
             int x=60+i*226;
-            g.drawImage(assets.battleButtons[i],x,565,166,66,null);
-            if(model.selection()==i) heart(g,x+24,596,8,red);
+            boolean selected=model.selection()==i && mode==GameModel.Mode.CHOICE;
+            g.drawImage(selected?assets.selectedBattleButtons[i]:assets.battleButtons[i],x,565,166,66,null);
+            if(selected) heart(g,x+24,596,8,red);
         }
     }
 

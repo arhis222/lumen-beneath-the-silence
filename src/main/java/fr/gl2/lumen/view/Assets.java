@@ -13,12 +13,14 @@ public final class Assets {
     public final BufferedImage[][] player = new BufferedImage[4][4];
     private final BufferedImage menu = load("battle-menu"), attack = load("attack"), souls = load("souls"), home = load("home"), napstablook = load("napstablook"), npcs = load("npcs");
     public final BufferedImage bagIcon, battleBackdrop, target, strikeCursor, soul, door, sign, chest, telescope, mirror, pond, platform, bed, table, bookshelf, piano, projectile;
+    public final BufferedImage[] flies = {game("spr_flybullet_0"), game("spr_flybullet_1")};
+    public final BufferedImage[] torielFaces = {game("spr_face_torieltalk_0"), game("spr_face_torieltalk_1")};
     public final BufferedImage[] saveStars = {game("spr_savepoint_0"), game("spr_savepoint_1")};
     public final BufferedImage[] chimes = {game("spr_bellblossom_0"), game("spr_bellblossom_1"), game("spr_bellblossom_2"), game("spr_bellblossom_3")};
     public final BufferedImage[] flames = {game("spr_groundtorch_off_0"), game("spr_groundtorch_on_0"), game("spr_groundtorch_on_1")};
     public final BufferedImage[] switches = {game("spr_colorswitch_0"), game("spr_colorswitch_1"), game("spr_colorswitch_2")};
     public final BufferedImage[] arrows = {game("spr_pianoarrow_3"), game("spr_pianoarrow_0"), game("spr_pianoarrow_2"), game("spr_pianoarrow_1")};
-    public final BufferedImage[] battleButtons = new BufferedImage[4];
+    public final BufferedImage[] battleButtons = new BufferedImage[4], selectedBattleButtons = new BufferedImage[4];
     private final Map<String, BufferedImage> characters;
     private final Map<fr.gl2.lumen.model.GameModel.Item, BufferedImage> items;
     public final BufferedImage torielIdle, frog, brick, floor, flowers, leaves, plant, pillar, arch, castle;
@@ -39,7 +41,11 @@ public final class Assets {
         strikeCursor = cut(attack, 1139, 23, 14, 128, false);
         soul = cut(souls, 5, 35, 8, 8, true);
         int[] buttonY = {110, 8, 211, 312};
-        for (int i = 0; i < 4; i++) battleButtons[i] = cut(menu, 7, buttonY[i], 111, 44, true);
+        int[] selectedY = {157, 55, 258, 359};
+        for (int i = 0; i < 4; i++) {
+            battleButtons[i] = cut(menu, 7, buttonY[i], 111, 44, true);
+            selectedBattleButtons[i] = cut(menu, 7, selectedY[i], 111, 44, true);
+        }
         door = game("spr_ruinsdoor1_0"); sign = game("spr_npc_sign_0"); chest = game("spr_chestbox_0");
         telescope = game("spr_telescope_0"); bed = game("spr_bed_dark_0"); table = game("spr_table_0");
         bookshelf = game("spr_bookshelf_0"); piano = game("spr_uprightpiano_0");
@@ -56,7 +62,7 @@ public final class Assets {
                 fr.gl2.lumen.model.GameModel.Item.GEAR, game("spr_cogsmall_e_0"),
                 fr.gl2.lumen.model.GameModel.Item.LENS, game("spr_magicalcrystal_0"),
                 fr.gl2.lumen.model.GameModel.Item.JOURNAL, game("spr_book_0"));
-        torielIdle = cut(toriel, 3, 2, 30, 56, true);
+        torielIdle = game("spr_toriel_d_0");
         frog = cut(monsters, 124, 148, 111, 112, true);
         brick = cut(ruins, 0, 0, 20, 20, false);
         floor = cut(ruins, 149, 44, 20, 20, false);
