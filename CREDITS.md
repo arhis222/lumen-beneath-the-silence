@@ -13,7 +13,7 @@ The original PNG sheets are preserved in `src/main/resources/assets/original/`. 
 | Ruins monsters | [76023](https://www.spriters-resource.com/pc_computer/undertale/asset/76023/) | Dazz / asym |
 | Toriel | [75942](https://www.spriters-resource.com/pc_computer/undertale/asset/75942/) | Dazz / asym |
 | Battle menu | [76661](https://www.spriters-resource.com/pc_computer/undertale/asset/76661/) | RandomAccess29 / Filler, NotNao_, waluigiregected |
-| Battle background | [76769](https://www.spriters-resource.com/pc_computer/undertale/asset/76769/) | Source sheet attribution retained |
+| Battle background | [76769](https://www.spriters-resource.com/pc_computer/undertale/asset/76769/) | Daytin13 |
 | Attack effects | [77983](https://www.spriters-resource.com/pc_computer/undertale/asset/77983/) | Insert Kert |
 | Human SOULs | [77110](https://www.spriters-resource.com/pc_computer/undertale/asset/77110/) | Insert Kert / Krange |
 | NPC overworlds | [79418](https://www.spriters-resource.com/pc_computer/undertale/asset/79418/) | Insert Kert / RandomAccess29, SecretAgentDaxter |
@@ -24,7 +24,7 @@ Full collection: [The Spriters Resource — Undertale](https://www.spriters-reso
 
 ## Individual object sprites
 
-Original object PNGs in `assets/original/game/` come from the [fachinformatiker/undertale resource archive](https://github.com/fachinformatiker/undertale). They include doors, signs, keys, tea cups, pie, gears, crystals, books, save stars, chimes, torches, furniture, arrows, and the telescope. The per-file source links are recorded in `assets/original/game/sources.json`.
+Original object PNGs in `assets/original/game/` come from the [fachinformatiker/undertale resource archive](https://github.com/fachinformatiker/undertale). They include Toriel portraits, animated Froggit projectiles, doors, signs, keys, tea cups, pie, gears, crystals, books, save stars, chimes, torches, furniture, arrows, and the telescope. The per-file source links are recorded in `assets/original/game/sources.json`.
 
 Only image resources are used from that archive. Its decompiled GameMaker gameplay code is not included. Download availability does not transfer ownership or grant a redistribution license for Undertale artwork.
 
