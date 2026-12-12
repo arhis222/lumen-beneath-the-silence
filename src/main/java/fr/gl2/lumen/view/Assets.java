@@ -12,18 +12,41 @@ public final class Assets {
     private final BufferedImage frisk = load("frisk"), ruins = load("ruins"), monsters = load("monsters"), toriel = load("toriel");
     public final BufferedImage[][] player = new BufferedImage[4][4];
     private final BufferedImage menu = load("battle-menu"), attack = load("attack"), souls = load("souls"), home = load("home"), napstablook = load("napstablook"), npcs = load("npcs");
-    public final BufferedImage bagIcon, battleBackdrop, target, strikeCursor, soul, door, sign, chest, telescope, mirror, pond, platform, bed, table, bookshelf, piano, projectile;
+    public final BufferedImage bagIcon, battleBackdrop, target, strikeCursor, soul, door, sign, chest, telescope, mirror, pond, mosaic, bed, table, bookshelf, piano, projectile;
+    public final BufferedImage rug=game("bg_undynerug"), painting=game("bg_mettpainting"), window=game("bg_mywindow"),
+            armchair=game("spr_chairempty_0"), sofa=game("spr_papcouch_0"), pottedPlant=game("spr_plant_dark_0"),
+            floorLamp=game("spr_convenientlamp_0"), smallTable=game("spr_minitable_0"), stool=game("spr_smallchair_0"),
+            coffeeTable=game("spr_cutetable_0"), diningTable=game("spr_diningtable_0"),
+            teapot=game("spr_undteapot_0");
+    public final BufferedImage goldRug=cut(game("bg_torhallway"),86,88,432,36,false),
+            grayRug=cut(game("bg_asgore_hallway"),86,88,432,36,false),
+            royalRug=cut(game("bg_paproom"),77,103,140,73,false),
+            libraryRug=cut(game("bg_library"),173,119,94,71,false),
+            landscape=cut(game("bg_inn"),132,40,45,26,false),
+            snowPainting=cut(game("bg_paproom"),234,34,39,28,false),
+            pirateBanner=cut(game("bg_paproom"),43,34,64,38,false),
+            goldFrame=cut(game("bg_torhallway"),247,27,51,26,false),
+            wallSconce=cutBackdrop(game("bg_torhallway"),109,30,9,23),
+            blueShelf=cut(game("bg_librarybooks"),40,0,39,60,false),
+            yellowShelf=cut(game("bg_librarybooks"),80,0,39,60,false),
+            greenShelf=cut(game("bg_librarybooks"),159,0,39,60,false),
+            brokenColumn=cut(ruins,129,214,31,36,true), bench=game("spr_bench_0"), statue=game("spr_statue_0"),
+            crystalTable=game("spr_crystaltable_0"), computer=game("spr_computer_0"), stove=game("spr_stove_0"),
+            fridge=game("spr_fridge_0"), teaBoxes=game("spr_teaboxes_0"), present=game("spr_presentbox_0"),
+            dummy=game("spr_dummy_0"), petBed=game("spr_dogbed_0"), woodenChair=game("spr_leftchair_0"),
+            grandPiano=game("spr_undyne_piano_0"), trashCan=game("spr_trashcan_0");
     public final BufferedImage[] flies = {game("spr_flybullet_0"), game("spr_flybullet_1")};
     public final BufferedImage[] torielFaces = {game("spr_face_torieltalk_0"), game("spr_face_torieltalk_1")};
     public final BufferedImage[] saveStars = {game("spr_savepoint_0"), game("spr_savepoint_1")};
     public final BufferedImage[] chimes = {game("spr_bellblossom_0"), game("spr_bellblossom_1"), game("spr_bellblossom_2"), game("spr_bellblossom_3")};
     public final BufferedImage[] flames = {game("spr_groundtorch_off_0"), game("spr_groundtorch_on_0"), game("spr_groundtorch_on_1")};
     public final BufferedImage[] switches = {game("spr_colorswitch_0"), game("spr_colorswitch_1"), game("spr_colorswitch_2")};
-    public final BufferedImage[] arrows = {game("spr_pianoarrow_3"), game("spr_pianoarrow_0"), game("spr_pianoarrow_2"), game("spr_pianoarrow_1")};
+    // Original atlas frames are UP, RIGHT, DOWN, LEFT, matching the puzzle state.
+    public final BufferedImage[] arrows = {game("spr_pianoarrow_0"), game("spr_pianoarrow_1"), game("spr_pianoarrow_2"), game("spr_pianoarrow_3")};
     public final BufferedImage[] battleButtons = new BufferedImage[4], selectedBattleButtons = new BufferedImage[4];
     private final Map<String, BufferedImage> characters;
     private final Map<fr.gl2.lumen.model.GameModel.Item, BufferedImage> items;
-    public final BufferedImage torielIdle, frog, brick, wallBase, floor, pathFloor, openDoor, flowers, leaves, plant, pillar, arch, castle;
+    public final BufferedImage torielIdle, frog, brick, wallBase, floor, edgeFloor, pathFloor, openDoor, flowers, leaves, plant, pillar, arch, castle;
 
     public Assets() {
         // The side-facing row has two left frames, then two right frames.
@@ -52,13 +75,13 @@ public final class Assets {
         projectile = cut(monsters, 5, 431, 8, 12, true);
         mirror = cut(home, 1296, 38, 52, 27, false);
         // Join the original water strips without importing sprite-sheet dividers.
-        pond = new BufferedImage(160, 60, BufferedImage.TYPE_INT_ARGB);
+        pond = new BufferedImage(160, 20, BufferedImage.TYPE_INT_ARGB);
         var water = pond.createGraphics();
         water.drawImage(game("spr_fakewaterl_0"), 0, 0, null);
         for (int x = 20; x < 140; x += 20) water.drawImage(game("spr_fakewaterm_0"), x, 0, null);
         water.drawImage(game("spr_fakewaterr_0"), 140, 0, null);
         water.dispose();
-        platform = cut(ruins, 443, 449, 162, 39, true);
+        mosaic = cut(game("bg_ruinseasynam1"), 0, 60, 80, 40, false);
         characters = Map.of("Froggit", cut(npcs, 5, 18, 20, 23, true), "Napstablook", cut(napstablook, 0, 0, 18, 35, true),
                 "Echo Flower", cut(npcs, 1042, 287, 20, 28, true),
                 "Rabbit Kid", game("spr_npc_rabbitkid_0"), "Woshua", game("spr_woshuanpc_0"));
@@ -75,6 +98,7 @@ public final class Assets {
         brick = cut(tiles, 40, 0, 20, 20, false);
         wallBase = cut(tiles, 40, 20, 20, 20, false);
         floor = cut(tiles, 0, 40, 20, 20, false);
+        edgeFloor = cut(tiles, 0, 0, 20, 20, false);
         pathFloor = cut(tiles, 0, 20, 20, 20, false);
         openDoor = cut(tiles, 100, 0, 60, 60, false);
         flowers = game("bg_loneflowers");
@@ -101,6 +125,14 @@ public final class Assets {
         } catch (IOException e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    private static BufferedImage cutBackdrop(BufferedImage source,int x,int y,int width,int height) {
+        BufferedImage result=cut(source,x,y,width,height,false);
+        int backdrop=source.getRGB(0,0)&0xffffff;
+        for(int row=0;row<height;row++)for(int column=0;column<width;column++)
+            if((result.getRGB(column,row)&0xffffff)==backdrop)result.setRGB(column,row,0);
+        return result;
     }
 
     private static BufferedImage cut(BufferedImage src, int x, int y, int w, int h, boolean transparent) {

@@ -8,7 +8,10 @@ Built in Java, Lumen combines exploration, dialogue, inventory puzzles, and turn
 
 ## The adventure
 
-- **Thirteen connected rooms** with backtracking, hidden objects, and a final treasure.
+- **Thirteen connected rooms** with long horizontal galleries, a vertical lantern corridor, side rooms, backtracking, and a final treasure.
+- **Scrolling exploration:** a smooth camera follows within room bounds, and walking through an open exit fades into the matching entrance.
+- **Distinct room decor:** gold corridor runners, a bordered atrium rug, a checked library carpet, colorful shelves, a piano gallery, computer workstations, stone statues, garden benches, and a furnished inn.
+- **Consistent sprite scale and depth:** original furniture, smaller collectibles, solid furniture footprints, and correct foreground layering.
 - **Familiar characters:** Frisk, Toriel, Froggit, Napstablook, Rabbit Kid, Woshua, and Echo Flowers.
 - **Three puzzle gates:** a melody sequence, a lantern pattern, and rotating mirrors.
 - **An eight-pocket bag** with item previews, healing supplies, and a journal of clues.
@@ -98,7 +101,7 @@ Run the checks and render sample screens with:
 ./test.sh
 ```
 
-The checks cover both endings, puzzle gates, collectibles, inventory use, save compatibility, animation directions, combat timing, submenu cancellation, defeat, and retry. Nineteen scenario screens and all thirteen rooms are written to `target/previews/`.
+The checks cover room geometry, automatic exits, fade timing, camera bounds, furniture collisions, both endings, puzzle gates, collectibles, inventory use, save compatibility, animation directions, combat timing, submenu cancellation, defeat, and retry. Nineteen scenario screens, all thirteen rooms, five scrolling viewpoints, and a camera animation are written to `target/previews/`.
 
 ## Project documentation
 

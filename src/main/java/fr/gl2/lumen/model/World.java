@@ -6,17 +6,208 @@ import java.util.List;
  * The playable world, independent of drawing or keyboard input. Units are world pixels.
  */
 public final class World {
+    private static final java.util.Map<Integer,List<Area>> FLOOR_CACHE=new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<Integer,List<Decoration>> SCENERY_CACHE=new java.util.concurrent.ConcurrentHashMap<>();
     public enum Kind {TORIEL, STAR, SIGN, KEY, TEA, GUARDIAN, TREASURE, DOOR, NORI, ECHO, MILO, IRIS, COOKIE, GEAR, LENS, BOOK, BELL_SUN, BELL_MOON, BELL_STAR, LAMP_LEFT, LAMP_MIDDLE, LAMP_RIGHT, MIRROR_A, MIRROR_B, MIRROR_C, ENGINE}
 
     public record Prop(Kind kind, double x, double y, String name, int destination) {
     }
 
+    public record Area(int x, int y, int width, int height) {
+        public boolean contains(double px, double py, int margin) {
+            return px >= x + margin && px <= x + width - margin
+                    && py >= y + margin && py <= y + height - margin;
+        }
+    }
+
+    public enum Scenery { PILLAR, PLANT, BED, TABLE, SHELF, PIANO, FLOWERS, LEAVES, WATER, MOSAIC, RUG, PAINTING, WINDOW, ARMCHAIR, SOFA,
+        POTTED_PLANT, FLOOR_LAMP, SMALL_TABLE, STOOL, COFFEE_TABLE, DINING_TABLE, TEAPOT, GOLD_RUG, GRAY_RUG, ROYAL_RUG, LIBRARY_RUG,
+        LANDSCAPE, SNOW_PAINTING, PIRATE_BANNER, GOLD_FRAME, WALL_SCONCE, BLUE_SHELF, YELLOW_SHELF, GREEN_SHELF,
+        BROKEN_COLUMN, BENCH, STATUE, CRYSTAL_TABLE, COMPUTER, STOVE, FRIDGE, TEA_BOXES,
+        PRESENT, DUMMY, PET_BED, WOODEN_CHAIR, GRAND_PIANO, TRASH_CAN }
+
+    /** Coordinates refer to the feet, so scenery and characters share depth ordering. */
+    public record Decoration(Scenery kind, int x, int y, int width, int depth) {
+        public boolean blocks(double px, double py) {
+            return depth > 0 && px > x - width / 2.0 - 5 && px < x + width / 2.0 + 5
+                    && py > y - depth - 3 && py < y + 4;
+        }
+    }
+
+    private static Decoration d(Scenery kind, int x, int y, int width, int depth) {
+        return new Decoration(kind, x, y, width, depth);
+    }
+
     public record Room(int id, String name, String subtitle, String objective, List<Prop> props) {
+        public Room {
+            // Long rooms keep their entrance landmarks and extend the route beyond one screen.
+            props = props.stream().map(p -> {
+                if (id == 1 && p.kind() == Kind.DOOR && p.destination() == 2)
+                    return new Prop(p.kind(), 930, 126, p.name(), p.destination());
+                if (id == 8) {
+                    if (p.kind() == Kind.DOOR && p.destination() == 6)
+                        return new Prop(p.kind(), 240, 580, p.name(), p.destination());
+                    if (p.kind() == Kind.DOOR && p.destination() == 9)
+                        return new Prop(p.kind(), 450, 470, p.name(), p.destination());
+                    int y = switch (p.kind()) {
+                        case LAMP_LEFT -> 280; case LAMP_MIDDLE -> 360; case LAMP_RIGHT -> 440;
+                        default -> -1;
+                    };
+                    if (y >= 0) return new Prop(p.kind(), 240, y, p.name(), p.destination());
+                    if (p.kind() == Kind.STAR) return new Prop(p.kind(), 350, 520, p.name(), p.destination());
+                }
+                if (id == 10) {
+                    if (p.kind() == Kind.MIRROR_B) return new Prop(p.kind(), 400, p.y(), p.name(), p.destination());
+                    if (p.kind() == Kind.MIRROR_C || p.kind() == Kind.DOOR && p.destination() == 11)
+                        return new Prop(p.kind(), 656, p.y(), p.name(), p.destination());
+                }
+                return p;
+            }).toList();
+        }
+
+        public int width() { return id == 1 ? 960 : id == 10 ? 800 : 480; }
+        public int height() { return id == 8 ? 600 : 240; }
+
+        public List<Area> floors() {
+            return FLOOR_CACHE.computeIfAbsent(id,ignored -> createFloors());
+        }
+
+        private List<Area> createFloors() {
+            return switch (id) {
+                case 1 -> List.of(new Area(20,40,440,184), new Area(440,90,500,90));
+                case 8 -> List.of(new Area(20,40,440,184), new Area(180,200,120,300), new Area(20,420,440,164));
+                case 10 -> List.of(new Area(20,40,440,184), new Area(440,80,220,110), new Area(620,40,160,184));
+                default -> List.of(new Area(20,40,440,184));
+            };
+        }
+
+        public List<Decoration> decorations() {
+            return SCENERY_CACHE.computeIfAbsent(id,ignored -> createDecorations());
+        }
+
+        private List<Decoration> createDecorations() {
+            var result = new java.util.ArrayList<Decoration>();
+            // Each room is furnished as a distinct place, rather than sharing a template.
+            switch(id) {
+                case 0 -> {
+                    result.add(d(Scenery.PILLAR,81,78,30,13));
+                    for(int y=110;y<=150;y+=40)for(int x=159;x<=217;x+=58)result.add(d(Scenery.FLOWERS,x,y,0,0));
+                    result.add(d(Scenery.BENCH,365,173,33,10));
+                    result.add(d(Scenery.POTTED_PLANT,290,78,12,7));
+                    result.add(d(Scenery.POTTED_PLANT,405,112,12,7));
+                    result.add(d(Scenery.LEAVES,70,210,0,0));
+                }
+                case 1 -> {
+                    result.add(d(Scenery.STATUE,82,88,30,13));
+                    result.add(d(Scenery.SNOW_PAINTING,340,34,0,0));
+                    for(int x=520;x<900;x+=160)result.add(d(Scenery.WALL_SCONCE,x,83,0,0));
+                    result.add(d(Scenery.BROKEN_COLUMN,570,110,23,10));
+                    result.add(d(Scenery.BENCH,150,206,33,10));
+                    result.add(d(Scenery.STATUE,840,110,30,13));
+                }
+                case 2 -> {
+                    result.add(d(Scenery.PLANT,402,78,28,13));
+                    result.add(d(Scenery.BROKEN_COLUMN,78,78,23,10));
+                    result.add(d(Scenery.FLOWERS,94,125,0,0));result.add(d(Scenery.FLOWERS,152,125,0,0));
+                    result.add(d(Scenery.BENCH,365,188,33,10));
+                    result.add(d(Scenery.PET_BED,90,205,32,10));
+                    result.add(d(Scenery.LEAVES,410,211,0,0));
+                    result.add(d(Scenery.SMALL_TABLE,155,212,21,12));result.add(d(Scenery.TEAPOT,155,194,0,0));
+                }
+                case 3 -> {
+                    result.add(d(Scenery.STATUE,82,85,30,13));
+                    result.add(d(Scenery.DUMMY,350,120,13,8));
+                    result.add(d(Scenery.BENCH,350,200,33,10));
+                    result.add(d(Scenery.WALL_SCONCE,160,35,0,0));result.add(d(Scenery.WALL_SCONCE,320,35,0,0));
+                }
+                case 4 -> {
+                    result.add(d(Scenery.ROYAL_RUG,240,167,0,0));
+                    result.add(d(Scenery.SNOW_PAINTING,335,34,0,0));
+                    result.add(d(Scenery.PILLAR,82,78,30,13));result.add(d(Scenery.PILLAR,400,78,30,13));
+                    result.add(d(Scenery.WALL_SCONCE,150,35,0,0));
+                    result.add(d(Scenery.CRYSTAL_TABLE,370,170,24,10));
+                    result.add(d(Scenery.FLOWERS,130,214,0,0));
+                }
+                case 5 -> {
+                    result.add(d(Scenery.RUG,270,172,0,0));
+                    result.add(d(Scenery.BED,90,168,42,40));
+                    result.add(d(Scenery.SOFA,295,83,72,18));result.add(d(Scenery.ARMCHAIR,400,110,36,18));
+                    result.add(d(Scenery.COFFEE_TABLE,380,164,56,22));result.add(d(Scenery.TEAPOT,380,140,0,0));
+                    result.add(d(Scenery.LANDSCAPE,160,35,0,0));
+                    result.add(d(Scenery.FLOOR_LAMP,230,86,12,8));
+                    result.add(d(Scenery.FRIDGE,150,93,26,18));
+                    result.add(d(Scenery.STOVE,195,90,18,12));
+                }
+                case 6 -> {
+                    result.add(d(Scenery.GRAND_PIANO,240,80,31,16));
+                    result.add(d(Scenery.WOODEN_CHAIR,180,170,11,8));
+                    result.add(d(Scenery.WOODEN_CHAIR,260,170,11,8));
+                    result.add(d(Scenery.WOODEN_CHAIR,395,191,11,8));
+                    result.add(d(Scenery.PIRATE_BANNER,140,39,0,0));
+                    result.add(d(Scenery.STATUE,395,79,30,13));
+                }
+                case 7 -> {
+                    result.add(d(Scenery.COMPUTER,120,100,46,20));
+                    result.add(d(Scenery.TABLE,355,128,30,25));
+                    result.add(d(Scenery.TEA_BOXES,410,97,11,10));
+                    result.add(d(Scenery.TEA_BOXES,425,115,11,10));
+                    result.add(d(Scenery.PRESENT,90,196,15,10));
+                    result.add(d(Scenery.TRASH_CAN,405,206,13,9));
+                    result.add(d(Scenery.WOODEN_CHAIR,330,204,11,8));
+                    result.add(d(Scenery.LANDSCAPE,310,35,0,0));
+                }
+                case 8 -> {
+                    result.add(d(Scenery.STATUE,80,90,30,13));
+                    result.add(d(Scenery.BROKEN_COLUMN,395,90,23,10));
+                    result.add(d(Scenery.LEAVES,202,300,0,0));result.add(d(Scenery.LEAVES,280,460,0,0));
+                    result.add(d(Scenery.BENCH,100,525,33,10));
+                    result.add(d(Scenery.BENCH,385,565,33,10));
+                    result.add(d(Scenery.WALL_SCONCE,120,411,0,0));
+                    result.add(d(Scenery.WALL_SCONCE,370,411,0,0));
+                }
+                case 9 -> {
+                    result.add(d(Scenery.LIBRARY_RUG,240,216,0,0));
+                    result.add(d(Scenery.BLUE_SHELF,110,101,35,20));
+                    result.add(d(Scenery.YELLOW_SHELF,190,101,35,20));
+                    result.add(d(Scenery.SHELF,270,101,48,20));
+                    result.add(d(Scenery.GREEN_SHELF,350,101,35,20));
+                    result.add(d(Scenery.ARMCHAIR,95,187,36,18));
+                    result.add(d(Scenery.SMALL_TABLE,145,207,21,12));
+                    result.add(d(Scenery.FLOOR_LAMP,60,185,12,8));
+                    result.add(d(Scenery.LANDSCAPE,255,35,0,0));
+                }
+                case 10 -> {
+                    result.add(d(Scenery.GOLD_FRAME,330,34,0,0));
+                    result.add(d(Scenery.STATUE,530,117,30,13));
+                    result.add(d(Scenery.CRYSTAL_TABLE,330,197,24,10));
+                    result.add(d(Scenery.WALL_SCONCE,700,35,0,0));
+                }
+                case 11 -> {
+                    result.add(d(Scenery.WINDOW,145,40,0,0));result.add(d(Scenery.WINDOW,335,40,0,0));
+                    result.add(d(Scenery.COMPUTER,370,100,46,20));
+                    result.add(d(Scenery.CRYSTAL_TABLE,375,210,24,10));
+                    result.add(d(Scenery.TEA_BOXES,85,110,11,10));
+                    result.add(d(Scenery.BROKEN_COLUMN,410,175,23,10));
+                }
+                case 12 -> {
+                    result.add(d(Scenery.GRAY_RUG,240,142,0,0));
+                    result.add(d(Scenery.STATUE,100,130,30,13));result.add(d(Scenery.STATUE,380,130,30,13));
+                    result.add(d(Scenery.PRESENT,160,191,15,10));result.add(d(Scenery.PRESENT,325,175,15,10));
+                    result.add(d(Scenery.WALL_SCONCE,160,35,0,0));result.add(d(Scenery.WALL_SCONCE,320,35,0,0));
+                }
+                default -> { }
+            }
+            return List.copyOf(result);
+        }
+
         public boolean walkable(double x, double y) {
-            if (x < 26 || x > 454 || y < 24 || y > 224) return false;
-            // Two stone columns leave a broad central corridor in every room.
-            return !(x > 70 && x < 92 && y > 48 && y < 84)
-                    && !(x > 388 && x < 410 && y > 48 && y < 84);
+            if (x < 26 || x > width()-26 || y < 24 || y > height()-16) return false;
+            boolean floor = floors().stream().anyMatch(a -> a.contains(x,y,0));
+            // Door thresholds extend through the north wall and out to the room edge.
+            boolean threshold = props.stream().filter(p -> p.kind()==Kind.DOOR).anyMatch(p ->
+                    Math.abs(x-p.x())<19 && Math.abs(y-p.y())<22);
+            if (!floor && !threshold) return false;
+            return decorations().stream().noneMatch(d -> d.blocks(x,y));
         }
     }
 

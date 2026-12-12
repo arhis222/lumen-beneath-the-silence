@@ -22,16 +22,56 @@ public final class ModelChecks {
     }
 
     public static void walk(GameModel m, double x, double y) {
-        for (int i = 0; i < 500 && Math.hypot(m.x() - x, m.y() - y) > 2; i++) {
-            m.move(x - m.x(), y - m.y(), .02, false);
+        // Navigate the actual collision map rather than walking through furniture.
+        final int step=4, columns=m.room().width()/step+1, rows=m.room().height()/step+1;
+        int startX=(int)Math.round(m.x()/step),startY=(int)Math.round(m.y()/step);
+        int endX=(int)Math.round(x/step),endY=(int)Math.round(y/step);
+        int start=startY*columns+startX,end=endY*columns+endX;
+        int[] parent=new int[columns*rows];java.util.Arrays.fill(parent,-1);
+        var queue=new java.util.ArrayDeque<Integer>();queue.add(start);parent[start]=start;
+        int[] dx={1,-1,0,0},dy={0,0,1,-1};
+        while(!queue.isEmpty()&&parent[end]<0) {
+            int current=queue.remove(),cx=current%columns,cy=current/columns;
+            for(int k=0;k<4;k++) {
+                int nx=cx+dx[k],ny=cy+dy[k];
+                if(nx<0||ny<0||nx>=columns||ny>=rows)continue;
+                int next=ny*columns+nx;
+                if(parent[next]<0&&m.room().walkable(nx*step,ny*step)) {parent[next]=current;queue.add(next);}
+            }
         }
-        if (Math.hypot(m.x() - x, m.y() - y) > 3)
-            throw new AssertionError("Cannot reach " + x + "," + y + " from " + m.x() + "," + m.y());
+        if(parent[end]<0)throw new AssertionError("No walking route to "+x+","+y+" in "+m.room().name());
+        var route=new java.util.ArrayList<Integer>();
+        for(int cell=end;cell!=start;cell=parent[cell])route.add(cell);
+        java.util.Collections.reverse(route);
+        for(int cell:route)moveTo(m,cell%columns*step,cell/columns*step);
+        moveTo(m,x,y);
+    }
+
+    private static void moveTo(GameModel m,double x,double y) {
+        for(int i=0;i<100&&Math.hypot(m.x()-x,m.y()-y)>.5;i++) {
+            double distance=Math.hypot(m.x()-x,m.y()-y);
+            m.move(x-m.x(),y-m.y(),Math.min(.02,distance/76),false);
+        }
+        if(Math.hypot(m.x()-x,m.y()-y)>2)throw new AssertionError("Cannot reach "+x+","+y+" from "+m.x()+","+m.y());
     }
 
     public static void open(GameModel m, double x, double y) {
+        // Original scenario landmarks map to their new locations in the expanded levels.
+        if(m.room().id()==1 && x==450 && y==126)x=930;
+        if(m.room().id()==8) {
+            if(x==240&&y==220)y=580;
+            else if(x==450&&y==126)y=470;
+            else if(y==108) {y=x==144?280:x==240?360:440;x=240;}
+            else if(x==360&&y==184){x=350;y=520;}
+        }
+        if(m.room().id()==10) {
+            if(x==240&&y==28)x=656;
+            else if(y==108&&x==240)x=400;
+            else if(y==108&&x==336)x=656;
+        }
         walk(m, x, y);
         m.interact();
+        for(int i=0;i<10&&m.transitioning();i++)m.tick(.05);
         dismiss(m);
     }
 
@@ -104,6 +144,7 @@ public final class ModelChecks {
 
     public static void main(String[] args) throws Exception {
         AnimationChecks.verify();
+        WorldChecks.verify();
         CombatChecks.verify();
         GameModel m = new GameModel();
         m.newGame();

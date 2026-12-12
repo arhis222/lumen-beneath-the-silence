@@ -20,6 +20,7 @@ public final class GameView extends JPanel {
     private final BufferedImage[] backgrounds = new BufferedImage[World.ROOMS.size()];
     private final Font mono = new Font(Font.MONOSPACED, Font.PLAIN, 15);
     private boolean sound = true;
+    private final Camera camera = new Camera();
 
     public GameView(GameModel model) {
         this.model = model;
@@ -111,64 +112,112 @@ public final class GameView extends JPanel {
     }
 
     private BufferedImage makeRoom(int room) {
-        BufferedImage image = new BufferedImage(480, 240, BufferedImage.TYPE_INT_RGB);
+        World.Room layout = World.ROOMS.get(room);
+        BufferedImage image = new BufferedImage(layout.width(), layout.height(), BufferedImage.TYPE_INT_RGB);
         Graphics2D g = image.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
         g.setColor(Color.BLACK);
-        g.fillRect(0, 0, 480, 240);
-        g.setClip(20, 40, 440, 184);
-        for (int y = 40; y < 224; y += 20)
-            for (int x = 20; x < 460; x += 20)
-                g.drawImage(assets.floor, x, y, null);
-        g.setClip(null);
-        for (int x = 20; x < 460; x += 20) {
-            g.drawImage(assets.brick, x, 0, null);
-            g.drawImage(assets.wallBase, x, 20, null);
+        g.fillRect(0,0,image.getWidth(),image.getHeight());
+        for (World.Area area : layout.floors()) {
+            g.setClip(area.x(),area.y(),area.width(),area.height());
+            for(int y=area.y();y<area.y()+area.height();y+=20)
+                for(int x=area.x();x<area.x()+area.width();x+=20)g.drawImage(assets.edgeFloor,x,y,null);
         }
-        g.drawImage(assets.pillar, 60, 18, null);
-        g.drawImage(assets.plant, 382, 18, null);
-        if (room == 0) {
-            for (int y = 78; y < 150; y += 39)
-                for (int x = 130; x < 230; x += 58) g.drawImage(assets.flowers, x, y, null);
-            for (int i = 0; i < 4; i++) g.drawImage(assets.leaves, 35 + i * 15, 190 + i % 2 * 8, null);
-        } else if (room == 2) {
-            g.drawImage(assets.pond, 260, 125, null);
-            for (int i = 0; i < 2; i++) g.drawImage(assets.flowers, 65 + i % 2 * 58, 85 + i / 2 * 39, null);
-        } else if (room == 4 || room == 12) {
-            g.drawImage(assets.platform, 159, 85, null);
-            for (int i = 0; i < 4; i++) g.drawImage(assets.flowers, 100 + i * 65, 179 + i % 2 * 10, null);
-        } else if (room == 5) {
-            g.drawImage(assets.bed, 55, 100, null); g.drawImage(assets.table, 340, 80, null);
-        } else if (room == 6) {
-            g.drawImage(assets.piano, 215, 45, null);
-        } else if (room == 7) {
-            g.drawImage(assets.table, 120, 65, null);
-            g.drawImage(assets.bookshelf, 305, 43, null);
-        } else if (room == 9) {
-            for (int x = 105; x < 380; x += 85) g.drawImage(assets.bookshelf, x, 41, null);
-            g.drawImage(assets.table, 219, 148, null);
-        } else if (room == 11) {
-            g.drawImage(assets.platform, 159, 85, null);
+        // Original rooms use a darker floor rim around the walkable silhouette.
+        for(World.Area area:layout.floors()) {
+            g.setClip(area.x()+6,area.y(),area.width()-12,area.height()-6);
+            for(int y=area.y();y<area.y()+area.height();y+=20)
+                for(int x=area.x();x<area.x()+area.width();x+=20)g.drawImage(assets.floor,x,y,null);
         }
-        for (World.Prop p : World.ROOMS.get(room).props())
-            if (p.kind() == World.Kind.DOOR) {
-                corridor(g, p);
+        // Fill joins so no decorative border cuts across the connected passage.
+        for(World.Area a:layout.floors())for(World.Area b:layout.floors())if(a!=b) {
+            var overlap=new Rectangle(a.x(),a.y(),a.width(),a.height()).intersection(new Rectangle(b.x(),b.y(),b.width(),b.height()));
+            if(!overlap.isEmpty()) {
+                g.setClip(overlap);
+                for(int y=overlap.y;y<overlap.y+overlap.height;y+=20)
+                    for(int x=overlap.x;x<overlap.x+overlap.width;x+=20)g.drawImage(assets.floor,x,y,null);
             }
-        g.dispose(); return image;
+        }
+        g.setClip(null);
+        // Wall tiles follow each alcove; overlapping floor areas leave the passage open.
+        for (World.Area area : layout.floors()) {
+            for(int x=area.x();x<area.x()+area.width();x+=20) {
+                final int sampleX=x+10;
+                if(layout.floors().stream().anyMatch(other -> other != area && other.contains(sampleX,area.y()-1,0)))continue;
+                g.drawImage(assets.brick,x,area.y()-40,null);
+                g.drawImage(assets.wallBase,x,area.y()-20,null);
+            }
+        }
+        // A runner replaces the flat pink stripe in the long hall.
+        if(room==1)rugRunner(g,assets.goldRug,440,117,480);
+        if(room==10)rugRunner(g,assets.grayRug,440,123,200);
+        for(World.Decoration decoration:layout.decorations())
+            if(decoration.depth()==0 && decoration.kind()!=World.Scenery.TEAPOT)decoration(g,decoration);
+        for(World.Prop p:layout.props())if(p.kind()==World.Kind.DOOR)corridor(g,p,layout);
+        g.dispose();return image;
     }
 
-    private void corridor(Graphics2D g, World.Prop p) {
-        int x = (int)p.x(), y = (int)p.y();
-        if (y < 40) {
-            g.drawImage(assets.openDoor, x - 30, 0, null);
-        } else if (y > 200) {
-            // Original Ruins rooms use flat floor exits bounded by black void.
-            g.drawImage(assets.floor, x - 20, 220, null);
-            g.drawImage(assets.floor, x, 220, null);
+    private void rugRunner(Graphics2D g,BufferedImage rug,int x,int y,int width) {
+        // Keep the original end motifs and fringe intact; repeat only the woven middle.
+        int cap=10,height=rug.getHeight(),middle=20;
+        g.drawImage(rug,x,y,x+cap,y+height,0,0,cap,height,null);
+        for(int offset=cap;offset<width-cap;offset+=middle) {
+            int length=Math.min(middle,width-cap-offset);
+            g.drawImage(rug,x+offset,y,x+offset+length,y+height,cap,0,cap+length,height,null);
+        }
+        g.drawImage(rug,x+width-cap,y,x+width,y+height,rug.getWidth()-cap,0,rug.getWidth(),height,null);
+    }
+
+    private BufferedImage scenerySprite(World.Scenery kind) {
+        return switch(kind) {
+            case PILLAR -> assets.pillar; case PLANT -> assets.plant; case BED -> assets.bed;
+            case TABLE -> assets.table; case SHELF -> assets.bookshelf; case PIANO -> assets.piano;
+            case FLOWERS -> assets.flowers; case LEAVES -> assets.leaves; case WATER -> assets.pond;
+            case MOSAIC -> assets.mosaic;
+            case RUG -> assets.rug; case PAINTING -> assets.painting; case WINDOW -> assets.window;
+            case ARMCHAIR -> assets.armchair; case SOFA -> assets.sofa; case POTTED_PLANT -> assets.pottedPlant;
+            case FLOOR_LAMP -> assets.floorLamp; case SMALL_TABLE -> assets.smallTable; case STOOL -> assets.stool;
+            case COFFEE_TABLE -> assets.coffeeTable; case DINING_TABLE -> assets.diningTable;
+            case TEAPOT -> assets.teapot;
+            case GOLD_RUG -> assets.goldRug; case GRAY_RUG -> assets.grayRug;
+            case ROYAL_RUG -> assets.royalRug; case LIBRARY_RUG -> assets.libraryRug;
+            case LANDSCAPE -> assets.landscape; case SNOW_PAINTING -> assets.snowPainting; case PIRATE_BANNER -> assets.pirateBanner; case GOLD_FRAME -> assets.goldFrame; case WALL_SCONCE -> assets.wallSconce;
+            case BLUE_SHELF -> assets.blueShelf; case YELLOW_SHELF -> assets.yellowShelf; case GREEN_SHELF -> assets.greenShelf;
+            case BROKEN_COLUMN -> assets.brokenColumn; case BENCH -> assets.bench; case STATUE -> assets.statue;
+            case CRYSTAL_TABLE -> assets.crystalTable; case COMPUTER -> assets.computer; case STOVE -> assets.stove;
+            case FRIDGE -> assets.fridge; case TEA_BOXES -> assets.teaBoxes; case PRESENT -> assets.present;
+            case DUMMY -> assets.dummy; case PET_BED -> assets.petBed; case WOODEN_CHAIR -> assets.woodenChair;
+            case GRAND_PIANO -> assets.grandPiano; case TRASH_CAN -> assets.trashCan;
+        };
+    }
+
+    private void decoration(Graphics2D g,World.Decoration d) {
+        BufferedImage sprite=scenerySprite(d.kind());
+        if(d.kind()==World.Scenery.GRAY_RUG)rugRunner(g,sprite,d.x()-65,d.y()-sprite.getHeight(),130);
+        else if(d.kind()==World.Scenery.MOSAIC) {
+            for(int y=0;y<80;y+=40)for(int x=0;x<160;x+=80)
+                g.drawImage(sprite,d.x()-80+x,d.y()-80+y,null);
+        } else g.drawImage(sprite,d.x()-sprite.getWidth()/2,d.y()-sprite.getHeight(),null);
+    }
+
+    private double decorationDepth(World.Decoration d) {
+        if(d.kind()!=World.Scenery.TEAPOT)return d.y();
+        return model.room().decorations().stream()
+                .filter(surface -> (surface.kind()==World.Scenery.SMALL_TABLE || surface.kind()==World.Scenery.COFFEE_TABLE)
+                        && Math.abs(surface.x()-d.x())<16 && surface.y()>d.y() && surface.y()-d.y()<40)
+                .mapToInt(World.Decoration::y).min().orElse(d.y());
+    }
+
+    private void corridor(Graphics2D g, World.Prop p, World.Room room) {
+        int x=(int)p.x(), y=(int)p.y();
+        if(y<40)g.drawImage(assets.openDoor,x-30,0,null);
+        else if(y>room.height()-40) {
+            g.drawImage(assets.floor,x-20,room.height()-20,null);
+            g.drawImage(assets.floor,x,room.height()-20,null);
         } else {
-            int edge = x < 240 ? 0 : 460;
-            g.drawImage(assets.floor, edge, y - 20, null);
-            g.drawImage(assets.floor, edge, y, null);
+            int edge=x<50?0:room.width()-20;
+            g.drawImage(assets.floor,edge,y-20,null);
+            g.drawImage(assets.floor,edge,y,null);
         }
     }
 
@@ -187,30 +236,26 @@ public final class GameView extends JPanel {
 
     private void explore(Graphics2D g) {
         header(g, model.room().name(), model.room().subtitle());
-        g.drawImage(backgrounds[model.room().id()], 0, 88, 960, 480, null);
-        Graphics2D world = (Graphics2D) g.create();
-        world.translate(0, 88);
-        world.scale(2, 2);
-        if (northLocked()) {
-            // The original closed Ruins door remains visible until its gate opens.
-            world.drawImage(assets.door, 220, 0, null);
+        camera.follow(model.room(),model.x(),model.y(),model.time());
+        Graphics2D world=(Graphics2D)g.create();
+        world.clipRect(0,88,960,480);
+        world.translate(0,88);
+        world.scale(2,2);
+        world.translate(-camera.x(),-camera.y());
+        world.drawImage(backgrounds[model.room().id()],0,0,null);
+        if(northLocked()) {
+            model.room().props().stream().filter(p -> p.kind()==World.Kind.DOOR && p.y()<40)
+                    .forEach(p -> world.drawImage(assets.door,(int)p.x()-20,0,null));
         }
-        var props = model.room().props().stream()
-                .filter(p -> model.visible(p) && p.kind() != World.Kind.DOOR)
-                .sorted(java.util.Comparator.comparingDouble(World.Prop::y)).toList();
-        boolean playerDrawn = false;
-        for (World.Prop p : props) {
-            if (!playerDrawn && model.y() < p.y()) {
-                drawPlayer(world);
-                playerDrawn = true;
-            }
-            prop(world, p);
-        }
-        if (!playerDrawn) drawPlayer(world);
-        if (model.y() < 78) {
-            world.drawImage(assets.pillar, 60, 18, null);
-            world.drawImage(assets.plant, 382, 18, null);
-        }
+        record Layer(double feet,Runnable draw) { }
+        var layers=new java.util.ArrayList<Layer>();
+        for(World.Decoration d:model.room().decorations())
+            if(d.depth()>0 || d.kind()==World.Scenery.TEAPOT)layers.add(new Layer(decorationDepth(d),()->decoration(world,d)));
+        for(World.Prop p:model.room().props())
+            if(model.visible(p)&&p.kind()!=World.Kind.DOOR)layers.add(new Layer(p.y(),()->prop(world,p)));
+        layers.add(new Layer(model.y(),()->drawPlayer(world)));
+        layers.sort(java.util.Comparator.comparingDouble(Layer::feet));
+        for(Layer layer:layers)layer.draw().run();
         World.Prop near = model.nearby();
         if (near != null) {
             int px = (int) near.x(), py = (int) near.y();
@@ -227,7 +272,11 @@ public final class GameView extends JPanel {
             }
         }
         world.dispose();
-        if (near != null) context(g, near.name());
+        if(model.transitioning()) {
+            g.setColor(new Color(0,0,0,(int)(255*model.transitionOpacity())));
+            g.fillRect(0,88,960,480);
+        }
+        if (near != null && !model.transitioning()) context(g, near.kind()==World.Kind.DOOR ? "Walk through · " + near.name() : near.name());
         footer(g, "WASD / ARROWS  move", "E  interact", "I  bag", "ESC  pause");
         if (model.mode() == GameModel.Mode.EXPLORE) {
             String goal = model.room().objective();
@@ -269,8 +318,7 @@ public final class GameView extends JPanel {
 
     private int propScale(World.Prop p) {
         return switch (p.kind()) {
-            case TEA -> 3;
-            case KEY, GEAR, BOOK -> 2;
+            case TEA -> 2;
             default -> 1;
         };
     }
@@ -289,8 +337,9 @@ public final class GameView extends JPanel {
         if (p.kind()==World.Kind.MIRROR_A || p.kind()==World.Kind.MIRROR_B || p.kind()==World.Kind.MIRROR_C) {
             Journey j=model.journey();
             int angle=p.kind()==World.Kind.MIRROR_A?j.mirrorA:p.kind()==World.Kind.MIRROR_B?j.mirrorB:j.mirrorC;
-            g.drawImage(assets.arrows[angle],x-6,y-24,12,12,null);
-            text(g,new String[]{"UP","RIGHT","DOWN","LEFT"}[angle],x,y+14,7,INK,true);
+            // Threefold sprite scale makes the original arrow readable inside the mirror.
+            g.drawImage(assets.arrows[angle],x-9,y-22,18,18,null);
+            text(g,new String[]{"UP","RIGHT","DOWN","LEFT"}[angle],x,y+14,9,INK,true);
         }
     }
 

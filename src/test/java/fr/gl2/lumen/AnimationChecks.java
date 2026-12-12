@@ -34,6 +34,24 @@ public final class AnimationChecks {
                 if (direction == 2 && (skinCount == 0 || skinX / skinCount <= 9.5))
                     throw new AssertionError("Right walk frame faces the wrong way");
             }
+        // Identify the direction from the original arrow silhouette, independently of frame names.
+        for(int direction=0;direction<4;direction++) {
+            BufferedImage arrow=assets.arrows[direction];
+            int top=0,bottom=0,left=0,right=0;
+            for(int y=0;y<arrow.getHeight();y++)for(int x=0;x<arrow.getWidth();x++) {
+                int pixel=arrow.getRGB(x,y);
+                if((pixel>>>24)==0 || (pixel&0xffffff)==0)continue;
+                if(y<arrow.getHeight()/2)top++;else bottom++;
+                if(x<arrow.getWidth()/2)left++;else right++;
+            }
+            boolean matches=switch(direction) {
+                case 0 -> top>bottom && left==right;
+                case 1 -> right>left && top==bottom;
+                case 2 -> bottom>top && left==right;
+                default -> left>right && top==bottom;
+            };
+            if(!matches)throw new AssertionError("Mirror arrow does not match its direction label: "+direction);
+        }
         double[][] movement = {{0, 1}, {-1, 0}, {1, 0}, {0, -1}};
         for (int direction = 0; direction < 4; direction++) {
             GameModel model = new GameModel();
@@ -55,7 +73,7 @@ public final class AnimationChecks {
         ModelChecks.dismiss(blocked);
         for (int i = 0; i < 200; i++) blocked.move(-1, 0, .05, false);
         if (blocked.walking()) throw new AssertionError("Walk animation continues against a wall");
-        System.out.println("PASS: animation direction, unshaded frames, idle facing, and blocked movement");
+        System.out.println("PASS: animation direction, mirror arrow silhouettes, unshaded frames, idle facing, and blocked movement");
     }
 
     public static BufferedImage contactSheet(Assets assets) {

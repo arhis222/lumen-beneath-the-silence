@@ -111,6 +111,17 @@ public final class GameModel {
     private String speaker = "", toast = "", battleMessage = "Froggit blocks the path. Perhaps it is simply afraid.";
     private boolean battleAfterDialogue = false;
     private SaveData checkpoint = null;
+    private World.Prop pendingExit;
+    private double transitionTime;
+    private boolean transitionArrived;
+
+    public boolean transitioning() { return pendingExit != null; }
+    public double transitionOpacity() {
+        if(pendingExit==null)return 0;
+        return Math.max(0,1-Math.abs(transitionTime-.16)/.16);
+    }
+
+    private void resetTransition() { pendingExit=null;transitionTime=0;transitionArrived=false; }
 
     public Mode mode() {
         return mode;
@@ -265,6 +276,7 @@ public final class GameModel {
     }
 
     public void newGame() {
+        resetTransition();
         journey = new Journey();
         room = 0;
         x = 240;
@@ -325,6 +337,7 @@ public final class GameModel {
     }
 
     private void restore(SaveData s) {
+        resetTransition();
         validate(s);
         room = s.room;
         x = s.x;
@@ -381,7 +394,7 @@ public final class GameModel {
 
     public void move(double dx, double dy, double dt, boolean slow) {
         walking = false;
-        if (mode != Mode.EXPLORE && mode != Mode.DODGE) return;
+        if (transitioning() || mode != Mode.EXPLORE && mode != Mode.DODGE) return;
         double length = Math.hypot(dx, dy);
         if (length == 0) return;
         dx /= length;
@@ -402,9 +415,18 @@ public final class GameModel {
         walking = x != oldX || y != oldY;
         if (walking) walkTime += dt;
         else walkTime = 0;
+        // Check the attempted step too: a slow frame may overshoot the solid boundary.
+        for(World.Prop exit:room().props())if(exit.kind()==DOOR) {
+            boolean crossed=exit.y()<40 ? dy<0&&ny<=26&&Math.abs(x-exit.x())<18
+                    : exit.y()>room().height()-40 ? dy>0&&ny>=room().height()-16&&Math.abs(x-exit.x())<18
+                    : exit.x()<50 ? dx<0&&nx<=26&&Math.abs(y-exit.y())<18
+                    : dx>0&&nx>=room().width()-26&&Math.abs(y-exit.y())<18;
+            if(crossed){travel(exit);break;}
+        }
     }
 
     public void interact() {
+        if(transitioning())return;
         if (mode == Mode.DIALOGUE) {
             confirm();
             return;
@@ -440,7 +462,7 @@ public final class GameModel {
             }
             case SIGN -> {
                 String text = switch (room) {
-                    case 0 -> "A path above, a hope within. Approach a door and press E.";
+                    case 0 -> "A path above, a hope within. Walk through open passages; press E to examine a gate.";
                     case 1 -> "The brass door opens only to the moon's key. Look in the eastern garden.";
                     case 4 -> "North: Bell Gallery. East: Napstablook's inn. Beyond the gallery lie the lanterns, mirrors, and observatory.";
                     case 6 -> "First comes the MOON. Then a STAR keeps watch. Finally the SUN welcomes the morning.";
@@ -516,14 +538,18 @@ public final class GameModel {
         if(room==8&&p.destination()==10&&!journey.lanternsSolved()){say("Lantern gate",List.of("The north door waits for the lantern pattern. The keeper's verse is nearby."),false);return;}
         if(room==10&&p.destination()==11&&!journey.mirrorsSolved()){say("Light receiver",List.of("The beam is not aligned. Turn the mirrors using the diagram or the archive's notebook."),false);return;}
         if(room==11&&p.destination()==12&&!journey.restored){say("Dark bridge",List.of("The bridge is unlit. Repair the telescope with the gear and star crystal first."),false);return;}
+        pendingExit=p;transitionTime=0;transitionArrived=false;walking=false;
+    }
+
+    private void arrive(World.Prop p) {
         int old = room;
         room = p.destination();
         // Enter opposite the matching return door, including side rooms.
         World.Prop back=room().props().stream().filter(q->q.kind()==DOOR&&q.destination()==old).findFirst().orElseThrow();
         if(back.x()<50){x=52;y=back.y();direction=2;}
-        else if(back.x()>430){x=425;y=back.y();direction=1;}
+        else if(back.x()>room().width()-50){x=room().width()-55;y=back.y();direction=1;}
         else if(back.y()<40){x=back.x();y=52;direction=0;}
-        else{x=back.x();y=197;direction=3;}
+        else{x=back.x();y=room().height()-43;direction=3;}
         walking = false;
         emit(Event.STEP);
     }
@@ -640,6 +666,7 @@ public final class GameModel {
     }
 
     public void inventory() {
+        if(transitioning())return;
         if (mode == Mode.EXPLORE) {
             mode = Mode.INVENTORY;
             bagSelection = 0;
@@ -680,6 +707,7 @@ public final class GameModel {
     }
 
     public void title() {
+        resetTransition();
         mode = Mode.TITLE;
         walking = false;
     }
@@ -688,6 +716,12 @@ public final class GameModel {
         dt = clamp(dt, 0, .05);
         if (mode == Mode.PAUSE) return;
         time += dt;
+        if(transitioning()) {
+            transitionTime+=dt;
+            if(transitionTime>=.16&&!transitionArrived) {arrive(pendingExit);transitionArrived=true;}
+            if(transitionTime>=.32)resetTransition();
+            return;
+        }
         if(mode==Mode.DIALOGUE&&!dialogueComplete()){
             revealTime+=dt;int before=revealedCharacters;
             revealedCharacters=Math.min(dialogue().length(),(int)(revealTime*42));

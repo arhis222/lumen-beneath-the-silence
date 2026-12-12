@@ -78,7 +78,47 @@ public final class RenderPreviews {
             for (int i=0;i<80;i++) m.tick(.05);
             capture(out, String.format("room-%02d", room), v);
         }
-        System.out.println("Rendered 19 gameplay screens and all 13 rooms to " + out.toAbsolutePath());
+        for(int angle=0;angle<4;angle++) {
+            Journey direction=new Journey();direction.mirrorA=angle;direction.mirrorB=angle;direction.mirrorC=angle;
+            m=new GameModel();m.installCheckpoint(new GameModel.SaveData(10,240,190,24,0,false,false,false,true,true,2,300,direction.encode()));
+            m.continueGame();v=new GameView(m);capture(out,"mirror-direction-"+angle,v);
+        }
+        int[][] viewpoints={{1,680,126},{1,900,126},{8,240,360},{8,240,557},{10,656,150}};
+        for(int i=0;i<viewpoints.length;i++) {
+            int[] point=viewpoints[i];
+            m=new GameModel();m.installCheckpoint(new GameModel.SaveData(point[0],point[1],point[2],24,0,false,false,false,true,true,2,300));
+            m.continueGame();for(int tick=0;tick<80;tick++)m.tick(.05);
+            v=new GameView(m);capture(out,"scroll-"+i,v);
+        }
+        m=new GameModel();m.installCheckpoint(new GameModel.SaveData(1,500,126,24,0,false,false,false,true,true,2,300));m.continueGame();v=new GameView(m);
+        cameraAnimation(out,m,v);
+        System.out.println("Rendered 19 gameplay screens, all 13 rooms, 5 scrolling views and camera animation to " + out.toAbsolutePath());
+    }
+
+    private static void cameraAnimation(Path out,GameModel m,GameView v)throws Exception {
+        var writer=ImageIO.getImageWritersBySuffix("gif").next();
+        try(var stream=ImageIO.createImageOutputStream(out.resolve("corridor-camera.gif").toFile())) {
+            writer.setOutput(stream);writer.prepareWriteSequence(null);
+            for(int frame=0;frame<115;frame++) {
+                m.move(1,0,.05,false);m.tick(.05);
+                var screenshot=v.snapshot();
+                if(frame%3!=0)continue;
+                var metadata=writer.getDefaultImageMetadata(javax.imageio.ImageTypeSpecifier.createFromRenderedImage(screenshot),null);
+                String format=metadata.getNativeMetadataFormatName();
+                var tree=(javax.imageio.metadata.IIOMetadataNode)metadata.getAsTree(format);
+                var control=(javax.imageio.metadata.IIOMetadataNode)tree.getElementsByTagName("GraphicControlExtension").item(0);
+                control.setAttribute("delayTime","15");control.setAttribute("disposalMethod","none");
+                if(frame==0) {
+                    var extensions=new javax.imageio.metadata.IIOMetadataNode("ApplicationExtensions");
+                    var loop=new javax.imageio.metadata.IIOMetadataNode("ApplicationExtension");
+                    loop.setAttribute("applicationID","NETSCAPE");loop.setAttribute("authenticationCode","2.0");
+                    loop.setUserObject(new byte[]{1,0,0});extensions.appendChild(loop);tree.appendChild(extensions);
+                }
+                metadata.setFromTree(format,tree);
+                writer.writeToSequence(new javax.imageio.IIOImage(screenshot,null,metadata),null);
+            }
+            writer.endWriteSequence();
+        } finally {writer.dispose();}
     }
 
     private static void capture(Path out, String name, GameView v) throws Exception {
