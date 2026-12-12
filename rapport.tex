@@ -8,7 +8,7 @@
 \usepackage{tikz,graphicx,xcolor,array,tabularx,colortbl,fancyhdr,lastpage,textcomp}
 \usepackage[breaklinks=true,hidelinks]{hyperref}
 \urlstyle{same}
-\hypersetup{pdftitle={Lumen - Software Engineering Project Report},pdfauthor={Lumen project}}
+\hypersetup{pdftitle={Lumen - Software Engineering Project Report},pdfauthor={Arhan UNAY, Adam TAWFIK, Rayyan BACHARI}}
 \definecolor{ReportNavy}{HTML}{20334D}
 \definecolor{ReportInk}{HTML}{273449}
 \definecolor{ReportMuted}{HTML}{53647B}
@@ -24,7 +24,13 @@
 \fancyfoot[R]{\fontsize{8}{10}\selectfont\thepage\ / \pageref*{LastPage}}
 \renewcommand{\headrulewidth}{0.3pt}
 \renewcommand{\footrulewidth}{0.3pt}
-\newcommand{\ReportHeading}[1]{{\color{ReportNavy}\fontsize{22}{27}\selectfont\textbf{#1}\par}\vspace{9pt}}
+\newcommand{\ReportHeadingPlain}[1]{{\color{ReportNavy}\fontsize{22}{27}\selectfont\textbf{#1}\par}\vspace{9pt}}
+\newcommand{\ReportHeading}[1]{\phantomsection\addcontentsline{toc}{section}{#1}\ReportHeadingPlain{#1}}
+\newcommand{\ReportPart}[1]{\phantomsection\addcontentsline{toc}{part}{#1}}
+\makeatletter
+\renewcommand{\l@part}[2]{\par\addvspace{9pt}\noindent{\color{ReportNavy}\fontsize{11.5}{15}\selectfont\bfseries #1\hfill #2\par}\vspace{1pt}\hrule height 0.3pt\vspace{2pt}}
+\renewcommand{\l@section}[2]{\par\noindent\hspace*{12pt}{\fontsize{10.5}{14}\selectfont #1\leaders\hbox to 1em{\hss.\hss}\hfill #2\par}}
+\makeatother
 \newcommand{\ReportSubheading}[1]{{\color{ReportNavy}\fontsize{12}{17}\selectfont\textbf{#1}\par}\vspace{2pt}}
 
 \definecolor{umlcolor0}{HTML}{FAFBFD}
@@ -101,7 +107,7 @@
 }
 \newcommand{\UMLB}{%
 \begin{tikzpicture}[x=1pt,y=-1pt]
-\path[use as bounding box] (0,0) rectangle (540.0000,589.0000);
+\path[use as bounding box] (0,0) rectangle (575.4987,589.0000);
 \path[draw=umlcolor2,fill=umlcolor0,line width=1.5pt] (10.0000,270.7930) rectangle (533.7349,471.2842);
 \path[draw=none,fill=umlcolor0,line width=1pt] (10.0000,381.8877) rectangle (533.7349,471.2842);
 \path[draw=none,fill=umlcolor2,fill opacity=0.00000] (52.5103,101.6982) rectangle (60.5103,488.2841);
@@ -114,12 +120,12 @@
 \node[anchor=base west,inner sep=0pt,outer sep=0pt,text=umlcolor2] at (28.0000,512.1680) {\fontsize{18.0}{21.599999999999998}\selectfont\sffamily Player};
 \path[draw=umlcolor1,fill=umlcolor7,line width=0.5pt] (56.5103,532.4824) ellipse [x radius=8pt,y radius=8pt];
 \path[draw=umlcolor1,fill=none,line width=0.5pt] (56.5103,540.4824) -- (56.5103,567.4824) (43.5103,548.4824) -- (69.5103,548.4824) (56.5103,567.4824) -- (43.5103,582.4824) (56.5103,567.4824) -- (69.5103,582.4824);
-\path[draw=umlcolor1,fill=umlcolor4,line width=0.5pt,rounded corners=2.5pt] (405.7036,29.3018) rectangle (523.7349,100.6983);
-\node[anchor=base west,inner sep=0pt,outer sep=0pt,text=umlcolor2] at (437.2007,61.1855) {\fontsize{18.0}{21.599999999999998}\selectfont\sffamily Lumen};
-\node[anchor=base west,inner sep=0pt,outer sep=0pt,text=umlcolor2] at (420.7036,81.8838) {\fontsize{18.0}{21.599999999999998}\selectfont\sffamily (black box)};
-\path[draw=umlcolor1,fill=umlcolor4,line width=0.5pt,rounded corners=2.5pt] (405.7036,487.2842) rectangle (523.7349,558.6807);
-\node[anchor=base west,inner sep=0pt,outer sep=0pt,text=umlcolor2] at (437.2007,519.1680) {\fontsize{18.0}{21.599999999999998}\selectfont\sffamily Lumen};
-\node[anchor=base west,inner sep=0pt,outer sep=0pt,text=umlcolor2] at (420.7036,539.8662) {\fontsize{18.0}{21.599999999999998}\selectfont\sffamily (black box)};
+\path[draw=umlcolor1,fill=umlcolor4,line width=0.5pt,rounded corners=2.5pt] (370.2397,29.3018) rectangle (559.1988,100.6983);
+\node[anchor=base west,inner sep=0pt,outer sep=0pt,text=umlcolor2] at (435.8603,61.1855) {\fontsize{18.0}{21.599999999999998}\selectfont\sffamily Lumen};
+\node[anchor=base west,inner sep=0pt,outer sep=0pt,text=umlcolor2] at (385.2397,81.8838) {\fontsize{18.0}{21.599999999999998}\selectfont\sffamily (the game system)};
+\path[draw=umlcolor1,fill=umlcolor4,line width=0.5pt,rounded corners=2.5pt] (370.2397,487.2842) rectangle (559.1988,558.6807);
+\node[anchor=base west,inner sep=0pt,outer sep=0pt,text=umlcolor2] at (435.8603,519.1680) {\fontsize{18.0}{21.599999999999998}\selectfont\sffamily Lumen};
+\node[anchor=base west,inner sep=0pt,outer sep=0pt,text=umlcolor2] at (385.2397,539.8662) {\fontsize{18.0}{21.599999999999998}\selectfont\sffamily (the game system)};
 \path[draw=umlcolor5,fill=umlcolor5,line width=1pt] (452.7192,150.3965) -- (462.7192,154.3965) -- (452.7192,158.3965) -- (456.7192,154.3965) -- cycle;
 \path[draw=umlcolor5,fill=none,line width=1pt] (56.5103,154.3965) -- (458.7192,154.3965);
 \node[anchor=base west,inner sep=0pt,outer sep=0pt,text=umlcolor2] at (71.5103,140.5820) {\fontsize{18.0}{21.599999999999998}\selectfont\sffamily approach and interact with key};
@@ -145,7 +151,7 @@
 }
 \newcommand{\UMLC}{%
 \begin{tikzpicture}[x=1pt,y=-1pt]
-\path[use as bounding box] (0,0) rectangle (522.0000,804.0000);
+\path[use as bounding box] (0,0) rectangle (558.5270,804.0000);
 \path[draw=umlcolor2,fill=umlcolor0,line width=1.5pt] (10.0000,321.4912) rectangle (516.7632,584.6807);
 \path[draw=none,fill=umlcolor2,fill opacity=0.00000] (52.5103,101.6982) rectangle (60.5103,703.0771);
 \path[draw=umlcolor6,fill=none,line width=0.5pt,dash pattern=on 5pt off 5pt] (56.0000,101.6982) -- (56.0000,703.0771);
@@ -157,12 +163,12 @@
 \node[anchor=base west,inner sep=0pt,outer sep=0pt,text=umlcolor2] at (28.0000,726.9609) {\fontsize{18.0}{21.599999999999998}\selectfont\sffamily Player};
 \path[draw=umlcolor1,fill=umlcolor7,line width=0.5pt] (56.5103,747.2754) ellipse [x radius=8pt,y radius=8pt];
 \path[draw=umlcolor1,fill=none,line width=0.5pt] (56.5103,755.2754) -- (56.5103,782.2754) (43.5103,763.2754) -- (69.5103,763.2754) (56.5103,782.2754) -- (43.5103,797.2754) (56.5103,782.2754) -- (69.5103,797.2754);
-\path[draw=umlcolor1,fill=umlcolor4,line width=0.5pt,rounded corners=2.5pt] (388.7319,29.3018) rectangle (506.7632,100.6983);
-\node[anchor=base west,inner sep=0pt,outer sep=0pt,text=umlcolor2] at (420.2290,61.1855) {\fontsize{18.0}{21.599999999999998}\selectfont\sffamily Lumen};
-\node[anchor=base west,inner sep=0pt,outer sep=0pt,text=umlcolor2] at (403.7319,81.8838) {\fontsize{18.0}{21.599999999999998}\selectfont\sffamily (black box)};
-\path[draw=umlcolor1,fill=umlcolor4,line width=0.5pt,rounded corners=2.5pt] (388.7319,702.0771) rectangle (506.7632,773.4736);
-\node[anchor=base west,inner sep=0pt,outer sep=0pt,text=umlcolor2] at (420.2290,733.9609) {\fontsize{18.0}{21.599999999999998}\selectfont\sffamily Lumen};
-\node[anchor=base west,inner sep=0pt,outer sep=0pt,text=umlcolor2] at (403.7319,754.6592) {\fontsize{18.0}{21.599999999999998}\selectfont\sffamily (black box)};
+\path[draw=umlcolor1,fill=umlcolor4,line width=0.5pt,rounded corners=2.5pt] (353.2681,29.3018) rectangle (542.2270,100.6983);
+\node[anchor=base west,inner sep=0pt,outer sep=0pt,text=umlcolor2] at (418.8886,61.1855) {\fontsize{18.0}{21.599999999999998}\selectfont\sffamily Lumen};
+\node[anchor=base west,inner sep=0pt,outer sep=0pt,text=umlcolor2] at (368.2681,81.8838) {\fontsize{18.0}{21.599999999999998}\selectfont\sffamily (the game system)};
+\path[draw=umlcolor1,fill=umlcolor4,line width=0.5pt,rounded corners=2.5pt] (353.2681,702.0771) rectangle (542.2270,773.4736);
+\node[anchor=base west,inner sep=0pt,outer sep=0pt,text=umlcolor2] at (418.8886,733.9609) {\fontsize{18.0}{21.599999999999998}\selectfont\sffamily Lumen};
+\node[anchor=base west,inner sep=0pt,outer sep=0pt,text=umlcolor2] at (368.2681,754.6592) {\fontsize{18.0}{21.599999999999998}\selectfont\sffamily (the game system)};
 \path[draw=umlcolor5,fill=umlcolor5,line width=1pt] (435.7476,150.3965) -- (445.7476,154.3965) -- (435.7476,158.3965) -- (439.7476,154.3965) -- cycle;
 \path[draw=umlcolor5,fill=none,line width=1pt] (56.5103,154.3965) -- (441.7476,154.3965);
 \node[anchor=base west,inner sep=0pt,outer sep=0pt,text=umlcolor2] at (71.5103,140.5820) {\fontsize{18.0}{21.599999999999998}\selectfont\sffamily interact with Froggit};
@@ -201,7 +207,7 @@
 }
 \newcommand{\UMLD}{%
 \begin{tikzpicture}[x=1pt,y=-1pt]
-\path[use as bounding box] (0,0) rectangle (592.0000,868.0000);
+\path[use as bounding box] (0,0) rectangle (627.5389,868.0000);
 \path[draw=umlcolor2,fill=umlcolor0,line width=1.5pt] (10.0000,220.0947) rectangle (585.7749,420.5859);
 \path[draw=none,fill=umlcolor0,line width=1pt] (10.0000,331.1895) rectangle (585.7749,420.5860);
 \path[draw=umlcolor2,fill=umlcolor0,line width=1.5pt] (10.0000,549.9824) rectangle (585.7749,750.4736);
@@ -222,12 +228,12 @@
 \node[anchor=base west,inner sep=0pt,outer sep=0pt,text=umlcolor2] at (28.0000,791.3574) {\fontsize{18.0}{21.599999999999998}\selectfont\sffamily Player};
 \path[draw=umlcolor1,fill=umlcolor7,line width=0.5pt] (56.5103,811.6719) ellipse [x radius=8pt,y radius=8pt];
 \path[draw=umlcolor1,fill=none,line width=0.5pt] (56.5103,819.6719) -- (56.5103,846.6719) (43.5103,827.6719) -- (69.5103,827.6719) (56.5103,846.6719) -- (43.5103,861.6719) (56.5103,846.6719) -- (69.5103,861.6719);
-\path[draw=umlcolor1,fill=umlcolor4,line width=0.5pt,rounded corners=2.5pt] (457.7437,29.3018) rectangle (575.7750,100.6983);
-\node[anchor=base west,inner sep=0pt,outer sep=0pt,text=umlcolor2] at (489.2407,61.1855) {\fontsize{18.0}{21.599999999999998}\selectfont\sffamily Lumen};
-\node[anchor=base west,inner sep=0pt,outer sep=0pt,text=umlcolor2] at (472.7437,81.8838) {\fontsize{18.0}{21.599999999999998}\selectfont\sffamily (black box)};
-\path[draw=umlcolor1,fill=umlcolor4,line width=0.5pt,rounded corners=2.5pt] (457.7437,766.4736) rectangle (575.7750,837.8701);
-\node[anchor=base west,inner sep=0pt,outer sep=0pt,text=umlcolor2] at (489.2407,798.3574) {\fontsize{18.0}{21.599999999999998}\selectfont\sffamily Lumen};
-\node[anchor=base west,inner sep=0pt,outer sep=0pt,text=umlcolor2] at (472.7437,819.0557) {\fontsize{18.0}{21.599999999999998}\selectfont\sffamily (black box)};
+\path[draw=umlcolor1,fill=umlcolor4,line width=0.5pt,rounded corners=2.5pt] (422.2799,29.3018) rectangle (611.2389,100.6983);
+\node[anchor=base west,inner sep=0pt,outer sep=0pt,text=umlcolor2] at (487.9005,61.1855) {\fontsize{18.0}{21.599999999999998}\selectfont\sffamily Lumen};
+\node[anchor=base west,inner sep=0pt,outer sep=0pt,text=umlcolor2] at (437.2799,81.8838) {\fontsize{18.0}{21.599999999999998}\selectfont\sffamily (the game system)};
+\path[draw=umlcolor1,fill=umlcolor4,line width=0.5pt,rounded corners=2.5pt] (422.2799,766.4736) rectangle (611.2389,837.8701);
+\node[anchor=base west,inner sep=0pt,outer sep=0pt,text=umlcolor2] at (487.9005,798.3574) {\fontsize{18.0}{21.599999999999998}\selectfont\sffamily Lumen};
+\node[anchor=base west,inner sep=0pt,outer sep=0pt,text=umlcolor2] at (437.2799,819.0557) {\fontsize{18.0}{21.599999999999998}\selectfont\sffamily (the game system)};
 \path[draw=umlcolor5,fill=umlcolor5,line width=1pt] (504.7593,150.3965) -- (514.7593,154.3965) -- (504.7593,158.3965) -- (508.7593,154.3965) -- cycle;
 \path[draw=umlcolor5,fill=none,line width=1pt] (56.5103,154.3965) -- (510.7593,154.3965);
 \node[anchor=base west,inner sep=0pt,outer sep=0pt,text=umlcolor2] at (71.5103,140.5820) {\fontsize{18.0}{21.599999999999998}\selectfont\sffamily interact with save star};
@@ -1571,69 +1577,49 @@
 % Page 1 - Overview
 \fancyhead[R]{\fontsize{9}{11}\selectfont OVERVIEW}
 \pdfbookmark[0]{Lumen - Beneath the Silence}{report-page-1}
-\ReportHeading{Lumen - Beneath the Silence}
+\ReportHeadingPlain{Lumen - Beneath the Silence}
 Software engineering project | INFO5 | 2026-2027\par
 Analysis, design, user manual and project review\par
+{\fontsize{12}{16}\selectfont\color{ReportNavy}\textbf{Arhan UNAY \quad|\quad Adam TAWFIK \quad|\quad Rayyan BACHARI}\par}
 \begin{center}\OriginalFrisk\end{center}
 {\fontsize{9}{13}\selectfont\color{ReportMuted} Original Frisk sprite from the resources used in the demo.\par}
-This report documents the implementation in this delivery. Its UML models distinguish user-visible requirements, conceptual domain classes and concrete software classes. All game and document content is in English.\par
-The deliverable is a standalone, single-player fan demo. Its objective is to reach the final treasure through thirteen connected rooms, an encounter and three puzzle gates. Artwork ownership and sources are documented in CREDITS.md.\par
 \newpage
-% Page 2 - Overview
+% Page 2 - Table of contents
 \fancyhead[R]{\fontsize{9}{11}\selectfont OVERVIEW}
-\pdfbookmark[0]{Reading guide and delivery scope}{report-page-2}
-\ReportHeading{Reading guide and delivery scope}
-The report follows the four sections required by the project brief. Analysis defines what the system does, design explains how it is built, the manual enables use without reading source code, and the review discusses validation and tradeoffs.\par
-{\fontsize{9.5}{13}\selectfont\begin{tabular}{>{\raggedright\arraybackslash}p{239.64pt}>{\raggedright\arraybackslash}p{239.64pt}}
-\rowcolor{ReportNavy} \color{white}\textbf{Part} & \color{white}\textbf{Contents} \\
-\rowcolor{ReportPale} A. Analysis & Scope, actors, ten use cases, three system sequences, conceptual classes and implementation mapping. \\
-B. Design & MVC architecture, concrete class diagrams, three implementation sequences, session, encounter and melody state models. \\
-\rowcolor{ReportPale} C. User manual & Installation, controls, inventory, navigation, encounter, checkpoints and recovery. \\
-D. Review & Modeling tools, difficulties and solutions, validation, limitations and requirement traceability. \\
-\end{tabular}}\par\vspace{5pt}
-\ReportSubheading{How to read the UML}
-An actor represents something outside the application. Solid association lines connect classes; arrowheads express navigability or dependencies. A filled diamond denotes ownership/composition. Multiplicities describe the number of related instances. Guards are written in brackets. In state diagrams, a slash introduces an effect. Dashed return messages in sequences are responses.\par
-System sequence diagrams use a single Lumen black box and contain no Java calls. Design sequences use the real method names. Conceptual classes deliberately have no operations. Software diagrams select useful members rather than reproducing every getter. A label such as Timed turn or Active session is a diagram grouping, not an additional Java Mode constant.\par
-\ReportSubheading{Files to deliver}
-The source archive contains rapport.pdf, readme.txt, all build inputs, the Maven launcher, tests and editable UML sources. There is no database, so install\_bd.sql is not applicable. The course handouts and original assignment PDF are excluded from the archive.\par
+\pdfbookmark[0]{Table of contents}{report-page-2}
+\ReportHeadingPlain{Table of contents}
+{\setlength{\parskip}{0pt}\makeatletter\@starttoc{toc}\makeatother\par}
 \newpage
 % Page 3 - A. Analysis
 \fancyhead[R]{\fontsize{9}{11}\selectfont A. ANALYSIS}
 \pdfbookmark[0]{A1. Purpose and functional specification}{report-page-3}
+\ReportPart{A. Analysis}
 \ReportHeading{A1. Purpose and functional specification}
-The player controls one character exploring a small underground world. Progress requires observing signs, talking to characters, obtaining and using objects, resolving a hostile encounter and opening the final treasure. The design favors a complete, testable adventure over a large engine or many unrelated features.\par
-{\fontsize{9.5}{13}\selectfont\begin{tabular}{>{\raggedright\arraybackslash}p{55.59pt}>{\raggedright\arraybackslash}p{134.35pt}>{\raggedright\arraybackslash}p{273.33pt}}
+The player controls one character exploring a small underground world. Progress requires observing signs, talking to characters, obtaining and using objects, resolving a hostile encounter and opening the final treasure.\par
+{\fontsize{9.5}{13}\selectfont\begin{tabular}{>{\raggedright\arraybackslash}p{92pt}>{\raggedright\arraybackslash}p{118pt}>{\raggedright\arraybackslash}p{253pt}}
 \rowcolor{ReportNavy} \color{white}\textbf{ID} & \color{white}\textbf{Requirement} & \color{white}\textbf{Acceptance condition} \\
-\rowcolor{ReportPale} FR01 & Start and continue a journey & New game shows opening dialogue; Continue restores a valid checkpoint. \\
-FR02 & Move and change rooms & Normalized movement respects room bounds and column obstacles; E activates nearby passages. \\
-\rowcolor{ReportPale} FR03 & Observe and interact & NPCs and signs provide paged English dialogue or contextual clues. \\
-FR04 & Collect and carry objects & Collected objects disappear and their fixed bag pockets reflect possession. \\
-\rowcolor{ReportPale} FR05 & Use objects appropriately & Tea/pie heal; key opens one gate; gear and crystal repair the telescope; journal supplies clues. \\
-FR06 & Handle hostility & FIGHT, ACT, ITEM and MERCY support timed attacks, defense, peace or retreat. \\
-\rowcolor{ReportPale} FR07 & Solve gates & Melody, lantern and mirror conditions control northward progression. \\
-FR08 & Save and recover & Stars restore health and capture progress; restart can load the disk checkpoint. \\
-\rowcolor{ReportPale} FR09 & Discover a treasure & Only the repaired observatory route leads to the final chest and victory. \\
-FR10 & Control the session & Pause, retry, restart, return to title and mute sound are supported. \\
+\rowcolor{ReportPale} Functional Requirement 01 & Start and continue a journey & New game shows opening dialogue; Continue restores a valid checkpoint. \\
+Functional Requirement 02 & Move and change rooms & Normalized movement respects room bounds and solid scenery; walking through an opening or pressing E at a passage changes room. \\
+\rowcolor{ReportPale} Functional Requirement 03 & Observe and interact & NPCs and signs provide paged English dialogue or contextual clues. \\
+Functional Requirement 04 & Collect and carry objects & Collected objects disappear and their fixed bag pockets reflect possession. \\
+\rowcolor{ReportPale} Functional Requirement 05 & Use objects appropriately & Tea/pie heal; key opens one gate; gear and crystal repair the telescope; journal supplies clues. \\
+Functional Requirement 06 & Handle hostility & FIGHT, ACT, ITEM and MERCY support timed attacks, defense, peace or retreat. \\
+\rowcolor{ReportPale} Functional Requirement 07 & Solve gates & Melody, lantern and mirror conditions control northward progression. \\
+Functional Requirement 08 & Save and recover & Stars restore health and capture progress; restart can load the disk checkpoint. \\
+\rowcolor{ReportPale} Functional Requirement 09 & Discover a treasure & Only the repaired observatory route leads to the final chest and victory. \\
+Functional Requirement 10 & Control the session & Pause, retry, restart, return to title and mute sound are supported. \\
 \end{tabular}}\par\vspace{5pt}
-The initial requirements permit several forms of interface. This implementation chooses a graphical Swing interface and Java 17. A database, network service, multiplayer mode, account system, editor and procedural map generation are outside the scope.\par
+This implementation chooses a graphical Swing interface and Java 17.\par
 \newpage
 % Page 4 - A. Analysis
 \fancyhead[R]{\fontsize{9}{11}\selectfont A. ANALYSIS}
-\pdfbookmark[0]{A2. Actors, quality requirements and vocabulary}{report-page-4}
-\ReportHeading{A2. Actors, quality requirements and vocabulary}
+\pdfbookmark[0]{A2. Actors and vocabulary}{report-page-4}
+\ReportHeading{A2. Actors and vocabulary}
 \ReportSubheading{System boundary}
-The Player is the sole functional actor. Frisk is the controlled in-game hero; Toriel, Froggit, Napstablook, Rabbit Kid, Woshua and Echo Flowers are internal domain elements, not external actors. Local storage and the audio device are infrastructure collaborators described in design, rather than separate player goals.\par
-{\fontsize{9.5}{13}\selectfont\begin{tabular}{>{\raggedright\arraybackslash}p{110.23pt}>{\raggedright\arraybackslash}p{369.04pt}}
-\rowcolor{ReportNavy} \color{white}\textbf{Quality} & \color{white}\textbf{Concrete interpretation} \\
-\rowcolor{ReportPale} Maintainability & GameModel, World and Journey contain rules without Swing, rendering, audio or filesystem calls. \\
-Usability & English dialogue, nearby-object prompts, an objective line, visible bag pockets and consistent confirm/back controls. \\
-\rowcolor{ReportPale} Portability & JDK 17+ builds a desktop JAR; the Mac app additionally bundles a Java runtime. \\
-Responsiveness & Swing timer requests updates every 16 ms; dt is capped at 0.05 s. This is a target cadence, not a measured frame-rate guarantee. \\
-\rowcolor{ReportPale} Reliability & Save data is validated; writes use a temporary sibling file followed by replacement; malformed files do not prevent a new game. \\
-Visual clarity & Nearest-neighbor scaling, original resources, correct facing, stable animation anchors and readable interaction prompts. \\
-\end{tabular}}\par\vspace{5pt}
+The Player is the sole functional actor. Toriel, Froggit, Napstablook, Rabbit Kid, Woshua and Echo Flowers are the characters of the game and internal domain elements.\par
+
 \ReportSubheading{Glossary}
-\textbf{Room:} a 480 x 240 world-coordinate area. \textbf{Prop:} an interactive NPC, item, sign, puzzle part or passage. \textbf{Passage:} a DOOR prop with a destination room id. \textbf{Bag:} eight fixed visual pockets. \textbf{Checkpoint:} validated progress sufficient to resume exploration. \textbf{Encounter:} a sequence of player choices and SOUL defense phases. \textbf{Kindness:} progress toward peaceful resolution. \textbf{Journey:} puzzle and later collectible progress.\par
+\textbf{Room:} a map area of 480 x 240 world units; the Whispering Hall, Lantern Walk and Mirror Hall are larger and scroll. \textbf{Prop:} an interactive NPC, item, sign, puzzle part or passage. \textbf{Passage:} a DOOR prop with a destination room id. \textbf{Bag:} eight fixed visual pockets. \textbf{Checkpoint:} validated progress sufficient to resume exploration. \textbf{Encounter:} a sequence of player choices and SOUL defense phases. \textbf{Kindness:} progress toward peaceful resolution. \textbf{Journey:} puzzle and later collectible progress.\par
 The eight-pocket bag is a fixed presentation of supported item types. There is no general weight system, arbitrary stacking or inventory-full pickup failure. Distinguishing this from a general container prevents requirements that the implementation does not provide.\par
 \newpage
 % Page 5 - A. Analysis
@@ -1652,7 +1638,7 @@ UC09 is the overall completion goal. UC02-UC08 support it, while UC01 and UC10 h
 \ReportSubheading{UC01 - Start or continue a journey}
 \textbf{Actor:} Player. \textbf{Trigger:} choose Begin or Continue on the title screen. \textbf{Precondition:} title screen displayed. \textbf{Main flow:} Begin resets room, health, items, encounter and puzzle progress, establishes a session checkpoint and presents the opening pages; completing them enters exploration. Continue restores the installed checkpoint and enters exploration. \textbf{Alternative:} Continue is unavailable when no checkpoint exists. A missing or malformed disk file leaves a new journey available. \textbf{Postcondition:} the hero is at a valid position with coherent progress. New game does not automatically overwrite the disk save; a star is needed for disk persistence.\par
 \ReportSubheading{UC02 - Explore and travel}
-\textbf{Precondition:} exploration. The player presses movement keys; the system normalizes diagonal movement, checks each coordinate axis against Room.walkable and updates facing. The player approaches a passage and confirms. An open passage moves to its destination and places the hero near the matching return passage. \textbf{Alternatives:} walls stop movement; a locked passage explains its prerequisite and keeps the current room. At the moon gate, a carried key is consumed and the gate remains unlocked. \textbf{Postcondition:} the hero remains in a walkable position in the current or destination room.\par
+\textbf{Precondition:} exploration. The player presses movement keys; the system normalizes diagonal movement, checks each coordinate axis against Room.walkable and updates facing. The player walks through the opening of a passage, or approaches it and confirms. An open passage moves to its destination and places the hero near the matching return passage. \textbf{Alternatives:} walls stop movement; a locked passage explains its prerequisite and keeps the current room. At the moon gate, a carried key is consumed and the gate remains unlocked. \textbf{Postcondition:} the hero remains in a walkable position in the current or destination room.\par
 \ReportSubheading{UC03 - Observe or talk}
 \textbf{Precondition:} exploration and a visible nearby sign or character. The nearest visible prop within 31 world units is selected. Confirm starts dialogue with a speaker and pages of text. Characters appear progressively with typing sounds. Confirm first reveals an unfinished page, then advances a finished page. The final page normally returns to exploration; Froggit instead begins the encounter. \textbf{Alternative:} with no nearby prop, a hint requests closer positioning. Dialogue does not grant unrestricted movement.\par
 \newpage
@@ -1697,8 +1683,8 @@ M toggles synthesized audio. Esc pauses active exploration, dialogue or timed co
 \fancyhead[R]{\fontsize{9}{11}\selectfont A. ANALYSIS}
 \pdfbookmark[0]{A8. System sequence - key and sealed passage}{report-page-10}
 \ReportHeading{A8. System sequence - key and sealed passage}
-The two visible interactions connect possession to room progression. Lumen is shown as one black box; the diagram makes no assumptions about classes or storage.\par
-\begin{center}\resizebox{501.28pt}{!}{\UMLB}\end{center}
+The two visible interactions connect possession to room progression. The diagram makes no assumptions about classes or storage.\par
+\begin{center}\resizebox{505.00pt}{!}{\UMLB}\end{center}
 {\fontsize{9}{13}\selectfont\color{ReportMuted} Figure 2. UC04 pickup followed by UC02 passage interaction.\par}
 The unlocked condition persists after the key is consumed. A later passage interaction therefore succeeds without another key. Failure leaves both location and possession unchanged.\par
 \newpage
@@ -1707,7 +1693,7 @@ The unlocked condition persists after the key is consumed. A later passage inter
 \pdfbookmark[0]{A9. System sequence - peaceful resolution}{report-page-11}
 \ReportHeading{A9. System sequence - peaceful resolution}
 This scenario illustrates one successful branch of UC06. The player alternates social actions and defense before requesting mercy.\par
-\begin{center}\resizebox{365.06pt}{!}{\UMLC}\end{center}
+\begin{center}\resizebox{390.61pt}{!}{\UMLC}\end{center}
 {\fontsize{9}{13}\selectfont\color{ReportMuted} Figure 3. Two calming actions followed by Spare.\par}
 This is a scenario, not every possible encounter trace. A defeat can interrupt either defense; FIGHT, ITEM and Flee are alternatives described in UC06 and modeled in the design state diagrams.\par
 \newpage
@@ -1716,7 +1702,7 @@ This is a scenario, not every possible encounter trace. A defeat can interrupt e
 \pdfbookmark[0]{A10. System sequence - save and resume}{report-page-12}
 \ReportHeading{A10. System sequence - save and resume}
 The observable contract separates saving within the running session from a successful file write and a later application restart.\par
-\begin{center}\resizebox{373.57pt}{!}{\UMLD}\end{center}
+\begin{center}\resizebox{396.00pt}{!}{\UMLD}\end{center}
 {\fontsize{9}{13}\selectfont\color{ReportMuted} Figure 4. UC08 persistence success and failure alternatives.\par}
 A save confirmation reflects the restored health and session checkpoint. Disk success is not a second interactive step; the system records it through the SAVE event. If file loading fails on restart, a new game is still possible.\par
 \newpage
@@ -1744,11 +1730,12 @@ Passage / lock & DOOR prop destination + GameModel.travel & One mechanism handle
 Puzzle & Journey fields and predicates; ringBell and interact & Small deterministic puzzle state is easy to save and test. \\
 \rowcolor{ReportPale} Checkpoint & GameModel.SaveData + SaveStore & Immutable transfer data separates rules from disk operations. \\
 \end{tabular}}\par\vspace{5pt}
-This implementation is intentionally compact. GameModel has broad responsibility for several related rule systems, which is a maintenance tradeoff. Future growth could introduce Encounter and Inventory objects, but the submitted class diagrams model the current code rather than presenting such a refactor as complete.\par
+This implementation is intentionally compact. GameModel has broad responsibility for several related rule systems, which is a maintenance tradeoff. Future growth could introduce Encounter and Inventory objects.\par
 \newpage
 % Page 15 - B. Design
 \fancyhead[R]{\fontsize{9}{11}\selectfont B. DESIGN}
 \pdfbookmark[0]{B1. Architecture and MVC responsibilities}{report-page-15}
+\ReportPart{B. Design}
 \ReportHeading{B1. Architecture and MVC responsibilities}
 Main is the composition root. It constructs a model, view, audio service, save store and controller on Swing's event-dispatch thread, then displays the window.\par
 \begin{center}\resizebox{500.79pt}{!}{\UMLF}\end{center}
@@ -1780,7 +1767,7 @@ Mode, Event and Item are nested GameModel enums. The model also owns a list of B
 World declares thirteen immutable room descriptions. Each Room contains named Prop records, including DOOR entries with a destination room id.\par
 \begin{center}\resizebox{460.72pt}{!}{\UMLO}\end{center}
 {\fontsize{9}{13}\selectfont\color{ReportMuted} Figure 15. World definitions and navigation descriptions.\par}
-Room.walkable evaluates the rectangular room bounds and two column obstacles. Prop does not draw, perform IO or mutate itself. GameModel.visible derives collectible availability from progress. GameModel.nearby searches visible descriptions and chooses the closest within 31 units. Travel looks up the opposite return passage and determines entry coordinates and facing.\par
+Room.walkable evaluates the room bounds, the floor areas, door thresholds and the footprints of solid scenery such as columns and furniture. Room also exposes width, height, floors and decorations, which are omitted from the figure. Prop does not draw, perform IO or mutate itself. GameModel.visible derives collectible availability from progress. GameModel.nearby searches visible descriptions and chooses the closest within 31 units. Travel looks up the opposite return passage and determines entry coordinates and facing.\par
 \newpage
 % Page 19 - B. Design
 \fancyhead[R]{\fontsize{9}{11}\selectfont B. DESIGN}
@@ -1854,12 +1841,13 @@ A coalescing Swing Timer requests updates every 16 ms. GameController computes r
 \ReportSubheading{Checkpoint persistence}
 SaveStore uses Java Properties. It validates SaveData before writing or returning it. save creates a temporary file in the same directory, writes the properties, then tries an atomic replacement and falls back to ordinary replacement if unsupported. Temporary files are cleaned in finally. The optional journey property defaults to an empty string for older saves. Journey.decode validates field counts, numeric ranges, boolean spelling and consistency such as restoration requiring both parts.\par
 \ReportSubheading{Visual rules}
-The logical screen is 960 x 640. Exploration maps a 480 x 240 world to a 2x viewport below an 88-pixel header. Resize handling preserves the full screen aspect ratio and centers it; logicalPoint applies the inverse transform for input. Original art is loaded or extracted once and uses nearest-neighbor interpolation. Backgrounds are cached per room. Props and the hero are ordered by foot position; foreground columns are redrawn when the hero passes behind them.\par
+The logical screen is 960 x 640. Exploration shows a 480 x 240 viewport at 2x below an 88-pixel header; a smooth camera follows the hero in the three larger rooms. Resize handling preserves the full screen aspect ratio and centers it; logicalPoint applies the inverse transform for input. Original art is loaded or extracted once and uses nearest-neighbor interpolation. Backgrounds are cached per room. Props and the hero are ordered by foot position; foreground columns are redrawn when the hero passes behind them.\par
 The original wall interior tile is distinct from its outer edge. Room edges use black negative space with floor passages. Open north exits use the original frame; currently blocked exits overlay the original closed door. Golden flowers and water are original image resources rather than crops containing atlas divider lines. Small carried objects use selected integer enlargement; characters retain coherent native proportions. No procedural replacement sprite art is introduced.\par
 \newpage
 % Page 27 - C. User manual
 \fancyhead[R]{\fontsize{9}{11}\selectfont C. USER MANUAL}
 \pdfbookmark[0]{C1. Install, compile and launch}{report-page-27}
+\ReportPart{C. User manual}
 \ReportHeading{C1. Install, compile and launch}
 No account, password, database or downloaded save file is required. A desktop environment and a JDK 17 or later are needed to compile. After compilation, the JAR runs with Java 17+ and its bundled resources; no network connection is required for gameplay.\par
 \ReportSubheading{Command line - macOS or Linux}
@@ -1911,7 +1899,7 @@ The following walkthrough contains puzzle and progression spoilers. You can inst
 \rowcolor{ReportPale} 06 Wayfarer's Rest & Talk to Napstablook to receive the journal; collect the pie. Return west. \\
 07 Bell Gallery & Read the poem. Ring Moon, then Star, then Sun. A wrong note is retryable. Take the east room for a telescope part. \\
 \end{tabular}}\par\vspace{5pt}
-A passage activates with E/Enter when you are close; walking into the edge alone does not change rooms. The original door graphic indicates a blocked north exit. After satisfying its condition, the open frame replaces it. Side rooms remain reachable for backtracking. Save stars heal as well as recording progress.\par
+A passage is taken by walking through its opening or by pressing E/Enter when you are close. The original door graphic indicates a blocked north exit. After satisfying its condition, the open frame replaces it. Side rooms remain reachable for backtracking. Save stars heal as well as recording progress.\par
 \newpage
 % Page 30 - C. User manual
 \fancyhead[R]{\fontsize{9}{11}\selectfont C. USER MANUAL}
@@ -1954,14 +1942,15 @@ No sound & Press M and check system output. If the audio device is unavailable, 
 % Page 32 - D. Project review
 \fancyhead[R]{\fontsize{9}{11}\selectfont D. PROJECT REVIEW}
 \pdfbookmark[0]{D1. Modeling and design assessment}{report-page-32}
+\ReportPart{D. Project review}
 \ReportHeading{D1. Modeling and design assessment}
 \ReportSubheading{Tools and modeling decisions}
 PlantUML 1.2025.10 produces the diagrams from editable .puml files. The Smetana layout engine avoids a separate Graphviz requirement for these diagrams. LaTeX typesets the A4 report, with self-contained TikZ vector diagrams; PDF extraction and raster rendering verify text and layout. UML sources and rendered versions are supplied so labels and explanations can be revised together.\par
-Analysis follows the course distinction between user goals and conceptual classes without operations. System sequences retain one black-box application. Design introduces selected software operations and collaborators, an explicit MVC input-to-output trace, and state models for behaviors where order matters. A domain-to-code mapping explains why Hero, Bag and Passage are concepts rather than extra Java classes.\par
+Analysis follows the course distinction between user goals and conceptual classes without operations. System sequences keep the application as a single participant. Design introduces selected software operations and collaborators, an explicit MVC input-to-output trace, and state models for behaviors where order matters. A domain-to-code mapping explains why Hero, Bag and Passage are concepts rather than extra Java classes.\par
 \ReportSubheading{Responsibility and coupling}
 GameModel is the rule expert because it owns health, possessions and progression. World is the stable content description. SaveStore owns file encoding and replacement. GameController coordinates user events and output requests. Assets isolates resource extraction; GameView renders state. Main creates collaborators and closes controller/audio resources with the window. The model dependency boundary permits headless tests and another presentation without moving game rules.\par
 \ReportSubheading{Tradeoffs}
-A switch-based Mode state machine is appropriate for the finite demo. It is not a polymorphic State-pattern implementation, and the report does not claim one. An event queue decouples rules from audio and persistence; it is not an Observer subscription system. Fixed bag pockets simplify consistency but limit extensibility. GameModel combines inventory, dialogue, puzzles and combat, so adding many future features would justify separating these responsibilities.\par
+A switch-based Mode state machine is appropriate for the finite demo. It is not a polymorphic State-pattern implementation. An event queue decouples rules from audio and persistence. Fixed bag pockets simplify consistency but limit extensibility. GameModel combines inventory, dialogue, puzzles and combat, so adding many future features would justify separating these responsibilities.\par
 \newpage
 % Page 33 - D. Project review
 \fancyhead[R]{\fontsize{9}{11}\selectfont D. PROJECT REVIEW}
@@ -1978,13 +1967,12 @@ NPCs overlapped furniture / portraits stretched & Move the inn table away from N
 \rowcolor{ReportPale} Attack sweep too fast and menu behavior unclear & Use a 2.8-second sweep, separate submenu states, result presentation and meaningful combat cancellation checks. \\
 Partial/corrupt saves or write interruption & Validate checkpoints, preserve old-save defaults and write through a temporary replacement file. \\
 \end{tabular}}\par\vspace{5pt}
-These are observed implementation issues and technical solutions. The report does not invent team role assignments, elapsed work hours, user-study results or an unperformed process history. Future improvements should be evaluated against this documented implementation baseline.\par
 \newpage
 % Page 34 - D. Project review
 \fancyhead[R]{\fontsize{9}{11}\selectfont D. PROJECT REVIEW}
 \pdfbookmark[0]{D3. Validation evidence and limitations}{report-page-34}
 \ReportHeading{D3. Validation evidence and limitations}
-The checks run on this local macOS environment. ./test.sh compiles the production code and headless checks, verifies rules and exports snapshots from GameView itself. These are rendered gameplay states, not separate mockups.\par
+The tests are run with ./test.sh (JDK 21, Linux). The script compiles the production code and headless checks, verifies rules and exports snapshots from GameView itself. These are rendered gameplay states, not separate mockups.\par
 {\fontsize{9.5}{13}\selectfont\begin{tabular}{>{\raggedright\arraybackslash}p{138.99pt}>{\raggedright\arraybackslash}p{340.29pt}}
 \rowcolor{ReportNavy} \color{white}\textbf{Validation} & \color{white}\textbf{Evidence / coverage} \\
 \rowcolor{ReportPale} ModelChecks & 67 meaningful game-rule checks: both endings, defeat, collisions, possessions, puzzle gates, checkpoints, save compatibility and pause. \\
@@ -1995,8 +1983,8 @@ RenderPreviews & 19 scenario screens plus all thirteen rooms, including explorat
 UML / PDF & PlantUML syntax rendered; report page layout inspected; source names and transition guards checked against Java. \\
 \end{tabular}}\par\vspace{5pt}
 \ReportSubheading{Practical limitations}
-There is one live session and one save slot. Checkpoints resume exploration, not an interrupted encounter. Room collisions cover boundaries and two columns; decorative furniture and water are not general solid collision objects. The map is hand-authored and rendering uses one panel with multiple screens. Assets retain original resource proportions where possible, while a few small pickup icons are enlarged for readability. Music and typing voices are synthesized rather than original game recordings.\par
-Cross-platform Java portability follows the technology choice, but this validation does not claim execution tests on Windows or Linux. The 16 ms timer is a scheduling target; no benchmark or sustained frame-rate result is claimed. Gameplay artwork remains third-party material and its use is credited. There is no external database or account configuration.\par
+There is one live session and one save slot. Checkpoints resume exploration, not an interrupted encounter. Room collisions cover room bounds, floor areas and the footprints of solid scenery such as columns and furniture; flat decorations such as rugs and flowers are not solid. The map is hand-authored and rendering uses one panel with multiple screens. Assets retain original resource proportions where possible, while a few small pickup icons are enlarged for readability. Music and typing voices are synthesized rather than original game recordings.\par
+Cross-platform Java portability follows the technology choice. The 16 ms timer is a scheduling target; no benchmark or sustained frame-rate result is claimed. Gameplay artwork remains third-party material and its use is credited. There is no external database or account configuration.\par
 \newpage
 % Page 35 - D. Project review
 \fancyhead[R]{\fontsize{9}{11}\selectfont D. PROJECT REVIEW}
@@ -2004,16 +1992,16 @@ Cross-platform Java portability follows the technology choice, but this validati
 \ReportHeading{D4. Requirement-to-code traceability}
 {\fontsize{9.5}{13}\selectfont\begin{tabular}{>{\raggedright\arraybackslash}p{101.92pt}>{\raggedright\arraybackslash}p{227.01pt}>{\raggedright\arraybackslash}p{134.35pt}}
 \rowcolor{ReportNavy} \color{white}\textbf{Goal} & \color{white}\textbf{Design / code anchors} & \color{white}\textbf{Verification} \\
-\rowcolor{ReportPale} FR01 Start/continue & Figures 11-12; newGame, continueGame, SaveStore.load & Start/reset and checkpoint checks \\
-FR02 Rooms/movement & Figure 15; Room.walkable, move, travel & Collision and return-door checks \\
-\rowcolor{ReportPale} FR03 Text/NPCs & Figures 3,12; interact, say, confirm, tick & Dialogue and encounter entry checks \\
-FR04 Pickup/bag & Figure 5; visible, inventoryItem, useSelectedItem & Collection, consumption and bag checks \\
-\rowcolor{ReportPale} FR05 Object use & Figures 2,8; travel, ENGINE branch, useTea & Key consumption, repair and healing \\
-FR06 Encounter & Figures 3,10,13,16; chooseBattle, resolveStrike, tick & CombatChecks and both encounter outcomes \\
-\rowcolor{ReportPale} FR07 Puzzles & Figure 14; Journey, ringBell, travel guards & Melody, lantern, mirror and repair checks \\
-FR08 Checkpoints & Figures 4,9,11; saveData, validate, SaveStore & Save round trip, invalid and older saves \\
-\rowcolor{ReportPale} FR09 Treasure & Figure 12; TREASURE branch, VICTORY & Peaceful and forceful complete journeys \\
-FR10 Session & Figure 12; togglePause, retry; controller press & Pause, resume, defeat and restart checks \\
+\rowcolor{ReportPale} Functional Requirement 01: Start/continue & Figures 11-12; newGame, continueGame, SaveStore.load & Start/reset and checkpoint checks \\
+Functional Requirement 02: Rooms/movement & Figure 15; Room.walkable, move, travel & Collision and return-door checks \\
+\rowcolor{ReportPale} Functional Requirement 03: Text/NPCs & Figures 3,12; interact, say, confirm, tick & Dialogue and encounter entry checks \\
+Functional Requirement 04: Pickup/bag & Figure 5; visible, inventoryItem, useSelectedItem & Collection, consumption and bag checks \\
+\rowcolor{ReportPale} Functional Requirement 05: Object use & Figures 2,8; travel, ENGINE branch, useTea & Key consumption, repair and healing \\
+Functional Requirement 06: Encounter & Figures 3,10,13,16; chooseBattle, resolveStrike, tick & CombatChecks and both encounter outcomes \\
+\rowcolor{ReportPale} Functional Requirement 07: Puzzles & Figure 14; Journey, ringBell, travel guards & Melody, lantern, mirror and repair checks \\
+Functional Requirement 08: Checkpoints & Figures 4,9,11; saveData, validate, SaveStore & Save round trip, invalid and older saves \\
+\rowcolor{ReportPale} Functional Requirement 09: Treasure & Figure 12; TREASURE branch, VICTORY & Peaceful and forceful complete journeys \\
+Functional Requirement 10: Session & Figure 12; togglePause, retry; controller press & Pause, resume, defeat and restart checks \\
 \end{tabular}}\par\vspace{5pt}
 The implementation is the final reference for precise member names and constants. Diagrams omit unhelpful getters and temporary values but do not introduce unsupported behavior. Selected UML grouping states are explained alongside the corresponding mode lists. The assessment boundary is a complete playable adventure with traceable rules, not a reusable Undertale engine.\par
 \newpage
@@ -2022,11 +2010,38 @@ The implementation is the final reference for precise member names and constants
 \pdfbookmark[0]{D5. Sources and delivery checklist}{report-page-36}
 \ReportHeading{D5. Sources and delivery checklist}
 \ReportSubheading{Project and modeling references}
-The provided Projet de Genie Logiciel 2026-2027 brief defines the deliverable structure. Course chapters on analysis and design motivate actor boundaries, conceptual models without operations, responsibility assignment, low coupling and diagram/code consistency. Course exercise examples motivate explicit event, guard and time-transition notation. These course PDFs are consulted locally and are not redistributed with the delivery.\par
+The provided Projet de Genie Logiciel 2026-2027 brief defines the deliverable structure. Course chapters on analysis and design motivate actor boundaries, conceptual models without operations, responsibility assignment, low coupling and diagram/code consistency. Course exercise examples motivate explicit event, guard and time-transition notation.\par
 PlantUML syntax documentation:\newline \url{https://plantuml.com/use-case-diagram}\newline \url{https://plantuml.com/sequence-diagram}\newline \url{https://plantuml.com/class-diagram}\newline \url{https://plantuml.com/state-diagram}. PlantUML is used as an authoring tool, not as a game dependency.\par
 \ReportSubheading{Artwork and other material}
 Undertale was created by Toby Fox, with artwork by Toby Fox, Temmie Chang and credited contributors. Original images come from The Spriters Resource Undertale collection and fachinformatiker/undertale resource archive. Per-sheet credits and per-file URLs are preserved in CREDITS.md and assets/original/game/sources.json. Wiki Undertale FR Ressources supplies additional reference links. No decompiled GameMaker gameplay code is included. Artwork remains the property of its rights holders.\par
 \ReportSubheading{Delivery contents}
 \textbf{rapport.pdf:} this single report containing the four required parts.\newline \textbf{rapport.tex:} self-contained LaTeX source with embedded vector UML.\newline \textbf{readme.txt:} precise build and launch instructions.\newline \textbf{src/:} production Java, image resources and headless validation sources.\newline \textbf{pom.xml, mvnw, build.sh, test.sh:} build and verification entry points.\newline \textbf{Play.command, run.bat, .run/:} launchers and IntelliJ run configuration.\newline \textbf{docs/uml/:} editable diagram sources and rendered diagrams.\newline \textbf{docs/report/:} editable report content and requirements mapping.\newline \textbf{CREDITS.md and README.md:} attribution and repository guide.\par
-The source archive excludes .git, local saves, temporary files, cached tools, IDE personal settings, generated target/dist outputs and teacher-owned handouts. The Mac application remains available in the local project dist folder. No install\_bd.sql is supplied because there is no database. Rebuild the report using an existing LaTeX installation:\newline \texttt{./tools/build-report.sh}\newline Alternatively, open and compile \texttt{rapport.tex} in the Codex editor. Before submission, the actual team should add its member names and apply the course submission rules; no names or contributions are fabricated here.\par
+The source archive excludes .git, local saves, temporary files, cached tools, IDE personal settings and generated target/dist outputs. No install\_bd.sql is supplied because there is no database. Rebuild the report using an existing LaTeX installation:\newline \texttt{./tools/build-report.sh}\par
+\newpage
+% Page 37 - D. Project review
+\fancyhead[R]{\fontsize{9}{11}\selectfont D. PROJECT REVIEW}
+\pdfbookmark[0]{D6. Team and role distribution}{report-page-37}
+\ReportHeading{D6. Team and role distribution}
+The work was divided by functional area. Each member implemented and tested one area of the game, then wrote the use cases, diagrams and manual sections that describe it.\par
+{\fontsize{9}{12}\selectfont\begin{tabular}{>{\raggedright\arraybackslash}p{55pt}>{\raggedright\arraybackslash}p{130pt}>{\raggedright\arraybackslash}p{130pt}>{\raggedright\arraybackslash}p{130pt}}
+\rowcolor{ReportNavy} \color{white}\textbf{} & \color{white}\textbf{Arhan UNAY} & \color{white}\textbf{Adam TAWFIK} & \color{white}\textbf{Rayyan BACHARI} \\
+\rowcolor{ReportPale} \textbf{Area} & World and exploration & Combat, audio and input & Session, interface and delivery \\
+\textbf{Code} & World (13 rooms, decorations, collisions), Camera, Assets (sprite extraction). In GameModel: movement, interact, travel/arrive, object pickup, the three puzzles (melody, lanterns, mirrors). In GameView: makeRoom, decorations, exploration rendering, props, depth sorting. & In GameModel: Bullet, chooseBattle, resolveStrike, startDodge, finishEncounter, tick (combat phases), paged dialogue. Soundscape (synthesized music and voices). GameController (keyboard and mouse). In GameView: combat screen and dialogue box. & GameModel (modes, states, newGame, retry, pause), SaveStore, Journey, Main. Inventory (eight-pocket bag). In GameView: title, headers and footers, bag, pause, ending, drawing helpers. \\
+\rowcolor{ReportPale} \textbf{Tests} & WorldChecks, AnimationChecks, RenderPreviews. & CombatChecks, plus checks on audio events. & ModelChecks (save, inventory, endings). \\
+\textbf{Use cases} & UC02, UC03, UC04, UC07, UC09. & UC06 (the longest), and A2 (actors and vocabulary). & UC01, UC05, UC08, UC10. \\
+\rowcolor{ReportPale} \textbf{UML} & Figures 1, 2, 5, 14, 15. & Figures 3, 7, 10, 13, 16. & Figures 4, 6, 8, 9, 11, 12. \\
+\textbf{Report} & Level design and manual (navigation, puzzles). & Manual (combat, controls) and state diagrams. & Introduction, part D (assessment, validation, traceability) and assembly of rapport.tex. \\
+\end{tabular}}\par\vspace{5pt}
+\newpage
+% Page 38 - D. Project review
+\fancyhead[R]{\fontsize{9}{11}\selectfont D. PROJECT REVIEW}
+\pdfbookmark[0]{D7. Conclusion: difficulties encountered}{report-page-38}
+\ReportHeading{D7. Conclusion: difficulties encountered}
+The project delivers a complete playable adventure: thirteen connected rooms, an encounter that can be resolved peacefully or by force, three puzzle gates, checkpoints with disk persistence and two endings. The headless checks (67 rule checks, plus world, animation and combat checks) and the rendered previews confirm that the documented rules match the code.\par
+\ReportSubheading{Technical difficulties}
+Reusing original sprite sheets was the first obstacle: walking frames were mixed with shaded variants, flowers and water carried atlas grid lines, and small objects were hard to read, so frames had to be extracted individually and scaled by whole numbers. The world then grew from single-screen rooms into larger scrolling rooms, which forced a rework of collisions, door thresholds and exit detection, including the case where a long frame overshoots a doorway. Combat needed careful timing: the attack sweep was too fast at first, and cancelling a submenu had to be kept separate from committing a turn. Finally, persistence had to survive missing, partial or corrupt files, which led to validation before writing and loading and to writing through a temporary file.\par
+\ReportSubheading{Organization and consistency}
+GameModel and GameView concentrate many rules and screens, and each member worked in both. This required agreeing on which methods belonged to which area and relying on the headless checks to detect regressions. Keeping sixteen UML diagrams, the manual and the code consistent while the game evolved was a second effort: state names, guards and event names were checked against the Java sources.\par
+\ReportSubheading{Lessons and next steps}
+The compact design made the game easy to test, but it also made GameModel and GameView large. A natural next step is to extract Encounter and Inventory objects from GameModel and to split GameView into one class per screen. This would reduce coupling between the areas of the project and make future features simpler to add.\par
 \end{document}
