@@ -32,7 +32,7 @@ only the generated target directory before running it, or rebuild with Maven:
   mvn package
   java -jar target/lumen-1.0.0.jar
 JDK 17+ must be on PATH. The POSIX mvnw script is for macOS/Linux; Windows may use
-an installed Maven. No claim of Windows execution validation is made.
+an installed Maven.
 
 5. IntelliJ IDEA
 Open this folder or pom.xml; select JDK 17+; allow Maven import to finish.
@@ -53,7 +53,7 @@ I: open/close the bag in exploration. X: cancel a battle submenu.
 Esc: pause, close the bag, or cancel a battle submenu as appropriate.
 Shift: slower SOUL movement. M: sound toggle. C on title: continue.
 R while paused: restart. T while paused: title. Enter while paused: resume.
-Use a passage with E when nearby; merely walking against the edge does not travel.
+Take a passage by walking through its opening, or press E when nearby.
 
 8. Progress and saves
 Save manually by interacting with a star. Stars restore health.

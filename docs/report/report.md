@@ -2,15 +2,11 @@
 
 Overview
 
-Software engineering project | INFO3 | 2026-2027
+Software engineering project | INFO5 | 2026-2027
 
 Analysis, design, user manual and project review
 
 ![The implemented adventure: original Undertale resources in a Java desktop application.](../../docs/screenshots/garden.png)
-
-This report documents the implementation in this delivery. Its UML models distinguish user-visible requirements, conceptual domain classes and concrete software classes. All game and document content is in English.
-
-The deliverable is a standalone, single-player fan demo. Its objective is to reach the final treasure through thirteen connected rooms, an encounter and three puzzle gates. Artwork ownership and sources are documented in CREDITS.md.
 
 # Reading guide and delivery scope
 
@@ -29,17 +25,17 @@ The report follows the four sections required by the project brief. Analysis def
 
 An actor represents something outside the application. Solid association lines connect classes; arrowheads express navigability or dependencies. A filled diamond denotes ownership/composition. Multiplicities describe the number of related instances. Guards are written in brackets. In state diagrams, a slash introduces an effect. Dashed return messages in sequences are responses.
 
-System sequence diagrams use a single Lumen black box and contain no Java calls. Design sequences use the real method names. Conceptual classes deliberately have no operations. Software diagrams select useful members rather than reproducing every getter. A label such as Timed turn or Active session is a diagram grouping, not an additional Java Mode constant.
+System sequence diagrams contain no Java calls. Design sequences use the real method names. Conceptual classes deliberately have no operations. Software diagrams select useful members rather than reproducing every getter. A label such as Timed turn or Active session is a diagram grouping, not an additional Java Mode constant.
 
 ## Files to deliver
 
-The source archive contains rapport.pdf, readme.txt, all build inputs, the Maven launcher, tests and editable UML sources. There is no database, so install_bd.sql is not applicable. The course handouts and original assignment PDF are excluded from the archive.
+The source archive contains rapport.pdf, readme.txt, all build inputs, the Maven launcher, tests and editable UML sources. There is no database, so install_bd.sql is not applicable.
 
 # A1. Purpose and functional specification
 
 A. Analysis
 
-The player controls one character exploring a small underground world. Progress requires observing signs, talking to characters, obtaining and using objects, resolving a hostile encounter and opening the final treasure. The design favors a complete, testable adventure over a large engine or many unrelated features.
+The player controls one character exploring a small underground world. Progress requires observing signs, talking to characters, obtaining and using objects, resolving a hostile encounter and opening the final treasure.
 
 | ID | Requirement | Acceptance condition |
 | --- | --- | --- |
@@ -54,24 +50,15 @@ The player controls one character exploring a small underground world. Progress 
 | FR09 | Discover a treasure | Only the repaired observatory route leads to the final chest and victory. |
 | FR10 | Control the session | Pause, retry, restart, return to title and mute sound are supported. |
 
-The initial requirements permit several forms of interface. This implementation chooses a graphical Swing interface and Java 17. A database, network service, multiplayer mode, account system, editor and procedural map generation are outside the scope.
+This implementation chooses a graphical Swing interface and Java 17.
 
-# A2. Actors, quality requirements and vocabulary
+# A2. Actors and vocabulary
 
 A. Analysis
 
 ## System boundary
 
-The Player is the sole functional actor. Frisk is the controlled in-game hero; Toriel, Froggit, Napstablook, Rabbit Kid, Woshua and Echo Flowers are internal domain elements, not external actors. Local storage and the audio device are infrastructure collaborators described in design, rather than separate player goals.
-
-| Quality | Concrete interpretation |
-| --- | --- |
-| Maintainability | GameModel, World and Journey contain rules without Swing, rendering, audio or filesystem calls. |
-| Usability | English dialogue, nearby-object prompts, an objective line, visible bag pockets and consistent confirm/back controls. |
-| Portability | JDK 17+ builds a desktop JAR; the Mac app additionally bundles a Java runtime. |
-| Responsiveness | Swing timer requests updates every 16 ms; dt is capped at 0.05 s. This is a target cadence, not a measured frame-rate guarantee. |
-| Reliability | Save data is validated; writes use a temporary sibling file followed by replacement; malformed files do not prevent a new game. |
-| Visual clarity | Nearest-neighbor scaling, original resources, correct facing, stable animation anchors and readable interaction prompts. |
+The Player is the sole functional actor. Toriel, Froggit, Napstablook, Rabbit Kid, Woshua and Echo Flowers are the characters of the game and internal domain elements.
 
 ## Glossary
 
@@ -165,7 +152,7 @@ M toggles synthesized audio. Esc pauses active exploration, dialogue or timed co
 
 A. Analysis
 
-The two visible interactions connect possession to room progression. Lumen is shown as one black box; the diagram makes no assumptions about classes or storage.
+The two visible interactions connect possession to room progression. The diagram makes no assumptions about classes or storage.
 
 ![Figure 2. UC04 pickup followed by UC02 passage interaction.](../../docs/uml/02-system-key.png)
 
@@ -217,7 +204,7 @@ The domain model is not a promise of one Java class per concept. The following m
 | Puzzle | Journey fields and predicates; ringBell and interact | Small deterministic puzzle state is easy to save and test. |
 | Checkpoint | GameModel.SaveData + SaveStore | Immutable transfer data separates rules from disk operations. |
 
-This implementation is intentionally compact. GameModel has broad responsibility for several related rule systems, which is a maintenance tradeoff. Future growth could introduce Encounter and Inventory objects, but the submitted class diagrams model the current code rather than presenting such a refactor as complete.
+This implementation is intentionally compact. GameModel has broad responsibility for several related rule systems, which is a maintenance tradeoff. Future growth could introduce Encounter and Inventory objects.
 
 # B1. Architecture and MVC responsibilities
 
@@ -257,7 +244,7 @@ World declares thirteen immutable room descriptions. Each Room contains named Pr
 
 ![Figure 15. World definitions and navigation descriptions.](../../docs/uml/15-world-classes.png)
 
-Room.walkable evaluates the rectangular room bounds and two column obstacles. Prop does not draw, perform IO or mutate itself. GameModel.visible derives collectible availability from progress. GameModel.nearby searches visible descriptions and chooses the closest within 31 units. Travel looks up the opposite return passage and determines entry coordinates and facing.
+Room.walkable evaluates the room bounds, the floor areas, door thresholds and the footprints of solid scenery such as columns and furniture. Room also exposes width, height, floors and decorations, which are omitted from the figure. Prop does not draw, perform IO or mutate itself. GameModel.visible derives collectible availability from progress. GameModel.nearby searches visible descriptions and chooses the closest within 31 units. Travel looks up the opposite return passage and determines entry coordinates and facing.
 
 # B5. Design sequence - input through MVC
 
@@ -415,7 +402,7 @@ The following walkthrough contains puzzle and progression spoilers. You can inst
 | 06 Wayfarer's Rest | Talk to Napstablook to receive the journal; collect the pie. Return west. |
 | 07 Bell Gallery | Read the poem. Ring Moon, then Star, then Sun. A wrong note is retryable. Take the east room for a telescope part. |
 
-A passage activates with E/Enter when you are close; walking into the edge alone does not change rooms. The original door graphic indicates a blocked north exit. After satisfying its condition, the open frame replaces it. Side rooms remain reachable for backtracking. Save stars heal as well as recording progress.
+A passage is taken by walking through its opening or by pressing E/Enter when you are close. The original door graphic indicates a blocked north exit. After satisfying its condition, the open frame replaces it. Side rooms remain reachable for backtracking. Save stars heal as well as recording progress.
 
 # C4. Later rooms and the treasure
 
@@ -472,7 +459,7 @@ D. Project review
 
 PlantUML 1.2025.10 produces the diagrams from editable .puml files. The Smetana layout engine avoids a separate Graphviz requirement for these diagrams. LaTeX typesets the A4 report, with self-contained TikZ vector diagrams; PDF extraction and raster rendering verify text and layout. UML sources and rendered versions are supplied so labels and explanations can be revised together.
 
-Analysis follows the course distinction between user goals and conceptual classes without operations. System sequences retain one black-box application. Design introduces selected software operations and collaborators, an explicit MVC input-to-output trace, and state models for behaviors where order matters. A domain-to-code mapping explains why Hero, Bag and Passage are concepts rather than extra Java classes.
+Analysis follows the course distinction between user goals and conceptual classes without operations. System sequences keep the application as a single participant. Design introduces selected software operations and collaborators, an explicit MVC input-to-output trace, and state models for behaviors where order matters. A domain-to-code mapping explains why Hero, Bag and Passage are concepts rather than extra Java classes.
 
 ## Responsibility and coupling
 
@@ -480,7 +467,7 @@ GameModel is the rule expert because it owns health, possessions and progression
 
 ## Tradeoffs
 
-A switch-based Mode state machine is appropriate for the finite demo. It is not a polymorphic State-pattern implementation, and the report does not claim one. An event queue decouples rules from audio and persistence; it is not an Observer subscription system. Fixed bag pockets simplify consistency but limit extensibility. GameModel combines inventory, dialogue, puzzles and combat, so adding many future features would justify separating these responsibilities.
+A switch-based Mode state machine is appropriate for the finite demo. It is not a polymorphic State-pattern implementation. An event queue decouples rules from audio and persistence. Fixed bag pockets simplify consistency but limit extensibility. GameModel combines inventory, dialogue, puzzles and combat, so adding many future features would justify separating these responsibilities.
 
 # D2. Difficulties and implemented solutions
 
@@ -497,13 +484,11 @@ D. Project review
 | Attack sweep too fast and menu behavior unclear | Use a 2.8-second sweep, separate submenu states, result presentation and meaningful combat cancellation checks. |
 | Partial/corrupt saves or write interruption | Validate checkpoints, preserve old-save defaults and write through a temporary replacement file. |
 
-These are observed implementation issues and technical solutions. The report does not invent team role assignments, elapsed work hours, user-study results or an unperformed process history. Future improvements should be evaluated against this documented implementation baseline.
-
 # D3. Validation evidence and limitations
 
 D. Project review
 
-The checks run on this local macOS environment. ./test.sh compiles the production code and headless checks, verifies rules and exports snapshots from GameView itself. These are rendered gameplay states, not separate mockups.
+The tests are run with ./test.sh (JDK 21, Linux). The script compiles the production code and headless checks, verifies rules and exports snapshots from GameView itself. These are rendered gameplay states, not separate mockups.
 
 | Validation | Evidence / coverage |
 | --- | --- |
@@ -516,9 +501,9 @@ The checks run on this local macOS environment. ./test.sh compiles the productio
 
 ## Practical limitations
 
-There is one live session and one save slot. Checkpoints resume exploration, not an interrupted encounter. Room collisions cover boundaries and two columns; decorative furniture and water are not general solid collision objects. The map is hand-authored and rendering uses one panel with multiple screens. Assets retain original resource proportions where possible, while a few small pickup icons are enlarged for readability. Music and typing voices are synthesized rather than original game recordings.
+There is one live session and one save slot. Checkpoints resume exploration, not an interrupted encounter. Room collisions cover room bounds, floor areas and the footprints of solid scenery such as columns and furniture; flat decorations such as rugs and flowers are not solid. The map is hand-authored and rendering uses one panel with multiple screens. Assets retain original resource proportions where possible, while a few small pickup icons are enlarged for readability. Music and typing voices are synthesized rather than original game recordings.
 
-Cross-platform Java portability follows the technology choice, but this validation does not claim execution tests on Windows or Linux. The 16 ms timer is a scheduling target; no benchmark or sustained frame-rate result is claimed. Gameplay artwork remains third-party material and its use is credited. There is no external database or account configuration.
+Cross-platform Java portability follows the technology choice. The 16 ms timer is a scheduling target; no benchmark or sustained frame-rate result is claimed. Gameplay artwork remains third-party material and its use is credited. There is no external database or account configuration.
 
 # D4. Requirement-to-code traceability
 
@@ -545,7 +530,7 @@ D. Project review
 
 ## Project and modeling references
 
-The provided Projet de Genie Logiciel 2026-2027 brief defines the deliverable structure. Course chapters on analysis and design motivate actor boundaries, conceptual models without operations, responsibility assignment, low coupling and diagram/code consistency. Course exercise examples motivate explicit event, guard and time-transition notation. These course PDFs are consulted locally and are not redistributed with the delivery.
+The provided Projet de Genie Logiciel 2026-2027 brief defines the deliverable structure. Course chapters on analysis and design motivate actor boundaries, conceptual models without operations, responsibility assignment, low coupling and diagram/code consistency. Course exercise examples motivate explicit event, guard and time-transition notation.
 
 PlantUML syntax documentation: https://plantuml.com/use-case-diagram ; https://plantuml.com/sequence-diagram ; https://plantuml.com/class-diagram ; https://plantuml.com/state-diagram . PlantUML is used as an authoring tool, not as a game dependency.
 
@@ -557,4 +542,4 @@ Undertale was created by Toby Fox, with artwork by Toby Fox, Temmie Chang and cr
 
 <b>rapport.pdf:</b> this single report containing the four required parts.<br/><b>readme.txt:</b> precise build and launch instructions.<br/><b>src/:</b> production Java, image resources and headless validation sources.<br/><b>pom.xml, mvnw, build.sh, test.sh:</b> build and verification entry points.<br/><b>Play.command, run.bat, .run/:</b> launchers and IntelliJ run configuration.<br/><b>docs/uml/:</b> editable diagram sources and rendered diagrams.<br/><b>docs/report/:</b> editable report content and requirements mapping.<br/><b>CREDITS.md and README.md:</b> attribution and repository guide.
 
-The source archive excludes .git, local saves, temporary files, cached tools, IDE personal settings, generated target/dist outputs and teacher-owned handouts. The Mac application remains available in the local project dist folder. No install_bd.sql is supplied because there is no database. Before submission, the actual team should add its member names and apply the course submission rules; no names or contributions are fabricated here.
+The source archive excludes .git, local saves, temporary files, cached tools, IDE personal settings and generated target/dist outputs. No install_bd.sql is supplied because there is no database. Before submission, the actual team should add its member names and apply the course submission rules; no names or contributions are fabricated here.

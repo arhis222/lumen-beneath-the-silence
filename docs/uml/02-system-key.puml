@@ -14,7 +14,7 @@ skinparam stateBackgroundColor #F0F4FA
 skinparam usecaseBackgroundColor #F0F4FA
 skinparam Padding 8
 actor Player
-participant "Lumen\n(black box)" as System
+participant "Lumen\n(the game system)" as System
 Player -> System : approach and interact with key
 System --> Player : key acquired; bag and world updated
 Player -> System : approach and interact with sealed passage

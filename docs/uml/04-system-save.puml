@@ -14,7 +14,7 @@ skinparam stateBackgroundColor #F0F4FA
 skinparam usecaseBackgroundColor #F0F4FA
 skinparam Padding 8
 actor Player
-participant "Lumen\n(black box)" as System
+participant "Lumen\n(the game system)" as System
 Player -> System : interact with save star
 System --> Player : full health; session checkpoint; confirmation dialogue
 alt save file writable

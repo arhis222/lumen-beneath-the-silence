@@ -5,7 +5,7 @@
     "blocks": [
       {
         "type": "p",
-        "text": "Software engineering project | INFO3 | 2026-2027"
+        "text": "Software engineering project | INFO5 | 2026-2027"
       },
       {
         "type": "p",
@@ -16,14 +16,6 @@
         "file": "docs/screenshots/garden.png",
         "caption": "The implemented adventure: original Undertale resources in a Java desktop application.",
         "maxheight": 240
-      },
-      {
-        "type": "p",
-        "text": "This report documents the implementation in this delivery. Its UML models distinguish user-visible requirements, conceptual domain classes and concrete software classes. All game and document content is in English."
-      },
-      {
-        "type": "p",
-        "text": "The deliverable is a standalone, single-player fan demo. Its objective is to reach the final treasure through thirteen connected rooms, an encounter and three puzzle gates. Artwork ownership and sources are documented in CREDITS.md."
       }
     ]
   },
@@ -71,7 +63,7 @@
       },
       {
         "type": "p",
-        "text": "System sequence diagrams use a single Lumen black box and contain no Java calls. Design sequences use the real method names. Conceptual classes deliberately have no operations. Software diagrams select useful members rather than reproducing every getter. A label such as Timed turn or Active session is a diagram grouping, not an additional Java Mode constant."
+        "text": "System sequence diagrams contain no Java calls. Design sequences use the real method names. Conceptual classes deliberately have no operations. Software diagrams select useful members rather than reproducing every getter. A label such as Timed turn or Active session is a diagram grouping, not an additional Java Mode constant."
       },
       {
         "type": "h",
@@ -79,7 +71,7 @@
       },
       {
         "type": "p",
-        "text": "The source archive contains rapport.pdf, readme.txt, all build inputs, the Maven launcher, tests and editable UML sources. There is no database, so install_bd.sql is not applicable. The course handouts and original assignment PDF are excluded from the archive."
+        "text": "The source archive contains rapport.pdf, readme.txt, all build inputs, the Maven launcher, tests and editable UML sources. There is no database, so install_bd.sql is not applicable."
       }
     ]
   },
@@ -89,7 +81,7 @@
     "blocks": [
       {
         "type": "p",
-        "text": "The player controls one character exploring a small underground world. Progress requires observing signs, talking to characters, obtaining and using objects, resolving a hostile encounter and opening the final treasure. The design favors a complete, testable adventure over a large engine or many unrelated features."
+        "text": "The player controls one character exploring a small underground world. Progress requires observing signs, talking to characters, obtaining and using objects, resolving a hostile encounter and opening the final treasure."
       },
       {
         "type": "table",
@@ -158,13 +150,13 @@
       },
       {
         "type": "p",
-        "text": "The initial requirements permit several forms of interface. This implementation chooses a graphical Swing interface and Java 17. A database, network service, multiplayer mode, account system, editor and procedural map generation are outside the scope."
+        "text": "This implementation chooses a graphical Swing interface and Java 17."
       }
     ]
   },
   {
     "part": "A. Analysis",
-    "title": "A2. Actors, quality requirements and vocabulary",
+    "title": "A2. Actors and vocabulary",
     "blocks": [
       {
         "type": "h",
@@ -172,44 +164,7 @@
       },
       {
         "type": "p",
-        "text": "The Player is the sole functional actor. Frisk is the controlled in-game hero; Toriel, Froggit, Napstablook, Rabbit Kid, Woshua and Echo Flowers are internal domain elements, not external actors. Local storage and the audio device are infrastructure collaborators described in design, rather than separate player goals."
-      },
-      {
-        "type": "table",
-        "headers": [
-          "Quality",
-          "Concrete interpretation"
-        ],
-        "rows": [
-          [
-            "Maintainability",
-            "GameModel, World and Journey contain rules without Swing, rendering, audio or filesystem calls."
-          ],
-          [
-            "Usability",
-            "English dialogue, nearby-object prompts, an objective line, visible bag pockets and consistent confirm/back controls."
-          ],
-          [
-            "Portability",
-            "JDK 17+ builds a desktop JAR; the Mac app additionally bundles a Java runtime."
-          ],
-          [
-            "Responsiveness",
-            "Swing timer requests updates every 16 ms; dt is capped at 0.05 s. This is a target cadence, not a measured frame-rate guarantee."
-          ],
-          [
-            "Reliability",
-            "Save data is validated; writes use a temporary sibling file followed by replacement; malformed files do not prevent a new game."
-          ],
-          [
-            "Visual clarity",
-            "Nearest-neighbor scaling, original resources, correct facing, stable animation anchors and readable interaction prompts."
-          ]
-        ],
-        "widths": [
-          0.23,
-          0.77
-        ]
+        "text": "The Player is the sole functional actor. Toriel, Froggit, Napstablook, Rabbit Kid, Woshua and Echo Flowers are the characters of the game and internal domain elements."
       },
       {
         "type": "h",
@@ -386,7 +341,7 @@
     "blocks": [
       {
         "type": "p",
-        "text": "The two visible interactions connect possession to room progression. Lumen is shown as one black box; the diagram makes no assumptions about classes or storage."
+        "text": "The two visible interactions connect possession to room progression. The diagram makes no assumptions about classes or storage."
       },
       {
         "type": "figure",
@@ -516,7 +471,7 @@
       },
       {
         "type": "p",
-        "text": "This implementation is intentionally compact. GameModel has broad responsibility for several related rule systems, which is a maintenance tradeoff. Future growth could introduce Encounter and Inventory objects, but the submitted class diagrams model the current code rather than presenting such a refactor as complete."
+        "text": "This implementation is intentionally compact. GameModel has broad responsibility for several related rule systems, which is a maintenance tradeoff. Future growth could introduce Encounter and Inventory objects."
       }
     ]
   },
@@ -592,7 +547,7 @@
       },
       {
         "type": "p",
-        "text": "Room.walkable evaluates the rectangular room bounds and two column obstacles. Prop does not draw, perform IO or mutate itself. GameModel.visible derives collectible availability from progress. GameModel.nearby searches visible descriptions and chooses the closest within 31 units. Travel looks up the opposite return passage and determines entry coordinates and facing."
+        "text": "Room.walkable evaluates the room bounds, the floor areas, door thresholds and the footprints of solid scenery such as columns and furniture. Room also exposes width, height, floors and decorations, which are omitted from the figure. Prop does not draw, perform IO or mutate itself. GameModel.visible derives collectible availability from progress. GameModel.nearby searches visible descriptions and chooses the closest within 31 units. Travel looks up the opposite return passage and determines entry coordinates and facing."
       }
     ]
   },
@@ -943,7 +898,7 @@
       },
       {
         "type": "p",
-        "text": "A passage activates with E/Enter when you are close; walking into the edge alone does not change rooms. The original door graphic indicates a blocked north exit. After satisfying its condition, the open frame replaces it. Side rooms remain reachable for backtracking. Save stars heal as well as recording progress."
+        "text": "A passage is taken by walking through its opening or by pressing E/Enter when you are close. The original door graphic indicates a blocked north exit. After satisfying its condition, the open frame replaces it. Side rooms remain reachable for backtracking. Save stars heal as well as recording progress."
       }
     ]
   },
@@ -1087,7 +1042,7 @@
       },
       {
         "type": "p",
-        "text": "Analysis follows the course distinction between user goals and conceptual classes without operations. System sequences retain one black-box application. Design introduces selected software operations and collaborators, an explicit MVC input-to-output trace, and state models for behaviors where order matters. A domain-to-code mapping explains why Hero, Bag and Passage are concepts rather than extra Java classes."
+        "text": "Analysis follows the course distinction between user goals and conceptual classes without operations. System sequences keep the application as a single participant. Design introduces selected software operations and collaborators, an explicit MVC input-to-output trace, and state models for behaviors where order matters. A domain-to-code mapping explains why Hero, Bag and Passage are concepts rather than extra Java classes."
       },
       {
         "type": "h",
@@ -1103,7 +1058,7 @@
       },
       {
         "type": "p",
-        "text": "A switch-based Mode state machine is appropriate for the finite demo. It is not a polymorphic State-pattern implementation, and the report does not claim one. An event queue decouples rules from audio and persistence; it is not an Observer subscription system. Fixed bag pockets simplify consistency but limit extensibility. GameModel combines inventory, dialogue, puzzles and combat, so adding many future features would justify separating these responsibilities."
+        "text": "A switch-based Mode state machine is appropriate for the finite demo. It is not a polymorphic State-pattern implementation. An event queue decouples rules from audio and persistence. Fixed bag pockets simplify consistency but limit extensibility. GameModel combines inventory, dialogue, puzzles and combat, so adding many future features would justify separating these responsibilities."
       }
     ]
   },
@@ -1155,10 +1110,6 @@
           0.43,
           0.57
         ]
-      },
-      {
-        "type": "p",
-        "text": "These are observed implementation issues and technical solutions. The report does not invent team role assignments, elapsed work hours, user-study results or an unperformed process history. Future improvements should be evaluated against this documented implementation baseline."
       }
     ]
   },
@@ -1168,7 +1119,7 @@
     "blocks": [
       {
         "type": "p",
-        "text": "The checks run on this local macOS environment. ./test.sh compiles the production code and headless checks, verifies rules and exports snapshots from GameView itself. These are rendered gameplay states, not separate mockups."
+        "text": "The tests are run with ./test.sh (JDK 21, Linux). The script compiles the production code and headless checks, verifies rules and exports snapshots from GameView itself. These are rendered gameplay states, not separate mockups."
       },
       {
         "type": "table",
@@ -1213,11 +1164,11 @@
       },
       {
         "type": "p",
-        "text": "There is one live session and one save slot. Checkpoints resume exploration, not an interrupted encounter. Room collisions cover boundaries and two columns; decorative furniture and water are not general solid collision objects. The map is hand-authored and rendering uses one panel with multiple screens. Assets retain original resource proportions where possible, while a few small pickup icons are enlarged for readability. Music and typing voices are synthesized rather than original game recordings."
+        "text": "There is one live session and one save slot. Checkpoints resume exploration, not an interrupted encounter. Room collisions cover room bounds, floor areas and the footprints of solid scenery such as columns and furniture; flat decorations such as rugs and flowers are not solid. The map is hand-authored and rendering uses one panel with multiple screens. Assets retain original resource proportions where possible, while a few small pickup icons are enlarged for readability. Music and typing voices are synthesized rather than original game recordings."
       },
       {
         "type": "p",
-        "text": "Cross-platform Java portability follows the technology choice, but this validation does not claim execution tests on Windows or Linux. The 16 ms timer is a scheduling target; no benchmark or sustained frame-rate result is claimed. Gameplay artwork remains third-party material and its use is credited. There is no external database or account configuration."
+        "text": "Cross-platform Java portability follows the technology choice. The 16 ms timer is a scheduling target; no benchmark or sustained frame-rate result is claimed. Gameplay artwork remains third-party material and its use is credited. There is no external database or account configuration."
       }
     ]
   },
@@ -1306,7 +1257,7 @@
       },
       {
         "type": "p",
-        "text": "The provided Projet de Genie Logiciel 2026-2027 brief defines the deliverable structure. Course chapters on analysis and design motivate actor boundaries, conceptual models without operations, responsibility assignment, low coupling and diagram/code consistency. Course exercise examples motivate explicit event, guard and time-transition notation. These course PDFs are consulted locally and are not redistributed with the delivery."
+        "text": "The provided Projet de Genie Logiciel 2026-2027 brief defines the deliverable structure. Course chapters on analysis and design motivate actor boundaries, conceptual models without operations, responsibility assignment, low coupling and diagram/code consistency. Course exercise examples motivate explicit event, guard and time-transition notation."
       },
       {
         "type": "p",
@@ -1330,7 +1281,7 @@
       },
       {
         "type": "p",
-        "text": "The source archive excludes .git, local saves, temporary files, cached tools, IDE personal settings, generated target/dist outputs and teacher-owned handouts. The Mac application remains available in the local project dist folder. No install_bd.sql is supplied because there is no database. Before submission, the actual team should add its member names and apply the course submission rules; no names or contributions are fabricated here."
+        "text": "The source archive excludes .git, local saves, temporary files, cached tools, IDE personal settings and generated target/dist outputs. No install_bd.sql is supplied because there is no database. Before submission, the actual team should add its member names and apply the course submission rules; no names or contributions are fabricated here."
       }
     ]
   }
