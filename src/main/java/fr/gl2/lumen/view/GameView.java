@@ -106,7 +106,7 @@ public final class GameView extends JPanel {
         button(g, 310, 446, 340, 50, "BEGIN YOUR JOURNEY", true, GOLD);
         if (model.canContinue()) button(g, 310, 510, 340, 36, "CONTINUE SAVED GAME", false, TEAL);
         text(g, "ENTER  begin     •     M  sound: " + (sound ? "on" : "off"), 480, 577, 12, MUTED, true);
-        text(g, "An independent fan demo featuring UNDERTALE sprites", 480, 616, 11, new Color(111, 102, 132), true);
+        text(g, "Arhan UNAY - Adam TAWFIK - Rayyan BACHARI", 480, 616, 11, new Color(111, 102, 132), true);
         g.setColor(GOLD);
         g.fillRect(475, 26, 10, 3);
     }
