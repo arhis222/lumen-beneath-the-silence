@@ -37,6 +37,11 @@ class Assets {
  +character(name): BufferedImage
  +item(item): BufferedImage
 }
+class Camera {
+ +follow(layout, x, y, time): void
+ +x(): int
+ +y(): int
+}
 class SaveStore {
  +load(): Optional<SaveData>
  +save(data): void
@@ -51,5 +56,6 @@ GameController "1" --> "1" SaveStore : saves
 GameController "1" --> "1" Soundscape : sound
 GameView "1" --> "1" GameModel : model
 GameView "1" *-- "1" Assets : assets
+GameView "1" *-- "1" Camera : camera
 
 @enduml

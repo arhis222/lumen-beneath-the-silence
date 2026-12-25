@@ -43,6 +43,14 @@ class Puzzle {
 progress
 solved
 }
+class Treasure {
+name
+}
+class Encounter {
+opponentHealth
+kindness
+turn
+}
 class Checkpoint {
 location
 progress
@@ -58,6 +66,9 @@ Room "1" -- "0..*" Character : contains
 Room "1" -- "0..*" Item : offers
 Room "1" -- "0..*" Puzzle : contains
 Adventure "1" -- "0..1" Checkpoint : remembers
+Room "1" -- "0..1" Treasure : holds
+Hero "1" -- "0..1" Encounter : takes part in
+Encounter "0..1" --> "1" Character : opposes
 note bottom of Adventure
 Conceptual classes only: no Java operations.
 Bag entries are item types, not arbitrary stacks.

@@ -75,7 +75,7 @@ also runs the game-rule test entry point.
 10. Documentation
 rapport.pdf: one A4 report with analysis, design, user manual and project review.
 docs/uml/: editable PlantUML sources and PNG/SVG renders (16 diagrams).
-rapport.tex: self-contained editable LaTeX report with embedded vector UML.
+rapport.tex: editable LaTeX report with embedded vector UML; uses docs/screenshots/.
 docs/report/content.json: structured text outline.
 docs/report/report.md: reading copy of the same source.
 tools/build-report.sh: PDF rebuild with an existing LaTeX installation (pdflatex).

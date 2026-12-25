@@ -49,7 +49,7 @@ GameModel "1" *-- "1" Journey : journey
 GameModel "1" --> "0..1" SaveData : checkpoint
 note bottom of GameModel
 Selected members. Bullet instances are owned
-by GameModel; World is detailed in Figure 15.
+by GameModel; World is detailed in Figure 9.
 end note
 
 @enduml

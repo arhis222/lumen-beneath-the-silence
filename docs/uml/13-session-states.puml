@@ -20,7 +20,7 @@ state "Active session" as Active {
  state EXPLORE
  state DIALOGUE
  state INVENTORY
- state "Encounter\nsee Figure 13" as Encounter
+ state "Encounter\nsee Figure 14" as Encounter
  EXPLORE --> DIALOGUE : interact()
  DIALOGUE --> EXPLORE : last page [no battle]
  DIALOGUE --> Encounter : last page [battle]

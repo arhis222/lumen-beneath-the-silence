@@ -52,6 +52,14 @@ The player controls one character exploring a small underground world. Progress 
 
 This implementation chooses a graphical Swing interface and Java 17.
 
+## Non-functional requirements
+
+| ID | Quality | Acceptance condition and status |
+| --- | --- | --- |
+| NFR01 | Performance | An update is requested every 16 ms. A late update advances movement and timers by 50 ms at most. No frame rate has been benchmarked. |
+| NFR02 | Portability | The built JAR runs on a desktop with Java 17 or later, without database or network. Tests pass on Linux (JDK 21). run.bat compiles from relative paths, to support folder names with spaces; it has not been tested on Windows. |
+| NFR03 | Usability | Every action is available from the keyboard, the main controls are shown on screen and the user manual lists all of them, a resized window keeps its aspect ratio, and losing focus pauses play or closes the bag. |
+
 # A2. Actors and vocabulary
 
 A. Analysis
@@ -64,17 +72,17 @@ The Player is the sole functional actor. Toriel, Froggit, Napstablook, Rabbit Ki
 
 <b>Room:</b> a 480 x 240 world-coordinate area. <b>Prop:</b> an interactive NPC, item, sign, puzzle part or passage. <b>Passage:</b> a DOOR prop with a destination room id. <b>Bag:</b> eight fixed visual pockets. <b>Checkpoint:</b> validated progress sufficient to resume exploration. <b>Encounter:</b> a sequence of player choices and SOUL defense phases. <b>Kindness:</b> progress toward peaceful resolution. <b>Journey:</b> puzzle and later collectible progress.
 
-The eight-pocket bag is a fixed presentation of supported item types. There is no general weight system, arbitrary stacking or inventory-full pickup failure. Distinguishing this from a general container prevents requirements that the implementation does not provide.
+The eight-pocket bag is a fixed presentation of supported item types. There is no general weight system, arbitrary stacking or inventory-full pickup failure. It is therefore not a general-purpose container.
 
 # A3. Use-case overview
 
 A. Analysis
 
-The ten use cases describe complete player goals. Movement and confirmation are steps inside these goals, rather than independent use cases. No include/extend relation is added solely to decompose buttons.
+The ten use cases describe complete player goals. Movement and confirmation are steps inside these goals, rather than independent use cases. No include or extend relation is needed between them.
 
 ![Figure 1. Player goals within the Lumen system boundary.](../../docs/uml/01-use-cases.png)
 
-UC09 is the overall completion goal. UC02-UC08 support it, while UC01 and UC10 handle the session. Combat and puzzle use cases enrich the required adventure without changing the main objective.
+UC09 is the overall completion goal. UC02-UC08 support it, while UC01 and UC10 handle the session. Combat and puzzle use cases enrich the adventure without changing its main objective.
 
 # A4. Use cases UC01-UC03
 
@@ -90,7 +98,7 @@ A. Analysis
 
 ## UC03 - Observe or talk
 
-<b>Precondition:</b> exploration and a visible nearby sign or character. The nearest visible prop within 31 world units is selected. Confirm starts dialogue with a speaker and pages of text. Characters appear progressively with typing sounds. Confirm first reveals an unfinished page, then advances a finished page. The final page normally returns to exploration; Froggit instead begins the encounter. <b>Alternative:</b> with no nearby prop, a hint requests closer positioning. Dialogue does not grant unrestricted movement.
+<b>Precondition:</b> exploration and a visible nearby sign or character. The nearest visible prop within 31 world units is selected. Confirm starts dialogue with a speaker and pages of text. Characters appear progressively with typing sounds. Confirm first reveals an unfinished page, then advances a finished page. The final page normally returns to exploration; Froggit instead begins the encounter. <b>Alternative:</b> with no nearby prop, a hint requests closer positioning. The hero cannot move during dialogue.
 
 # A5. Use cases UC04-UC05
 
@@ -98,7 +106,7 @@ A. Analysis
 
 ## UC04 - Collect an object
 
-<b>Actor:</b> Player. <b>Precondition:</b> exploration, object visible and within interaction distance. <b>Main flow:</b> the player confirms at the object; the system changes the possession flag or quantity, emits a pickup event and presents acquisition text. On returning to exploration, the world no longer displays a collected one-time object and the corresponding bag pocket is occupied. <b>Exception:</b> the clockwork gear cannot be collected before the melody is solved. The system explains the musical lock without changing possession. <b>Postcondition:</b> possession and visibility agree. Key, tea, pie, gear and crystal are pickups. The archive book supplies text; the portable journal is given by Napstablook, so the book is not falsely treated as another pickup.
+<b>Actor:</b> Player. <b>Precondition:</b> exploration, object visible and within interaction distance. <b>Main flow:</b> the player confirms at the object; the system changes the possession flag or quantity, emits a pickup event and presents acquisition text. On returning to exploration, the world no longer displays a collected one-time object and the corresponding bag pocket is occupied. <b>Exception:</b> the clockwork gear cannot be collected before the melody is solved. The system explains the musical lock without changing possession. <b>Postcondition:</b> possession and visibility agree. Key, tea, pie, gear and crystal are pickups. The archive book only supplies text; the portable journal is given by Napstablook.
 
 ## UC05 - Inspect or use the bag
 
@@ -122,7 +130,7 @@ ACT offers Check, Talk and Compliment. Check provides information; Talk or Compl
 
 ## Healing and cancellation
 
-ITEM lists carried tea or pie. Consuming one heals and uses the turn. With no healing item, ITEM keeps the main action menu and reports the absence. X or Esc cancels a submenu without using a turn. During combat the implementation permits consuming a supply even at full HP; this differs from exploration bag use and is documented rather than hidden.
+ITEM lists carried tea or pie. Consuming one heals and uses the turn. With no healing item, ITEM keeps the main action menu and reports the absence. X or Esc cancels a submenu without using a turn. During combat, a supply can be consumed even at full HP, unlike in the exploration bag.
 
 ## Defeat and postconditions
 
@@ -186,13 +194,13 @@ This diagram identifies concepts needed to describe the adventure. It deliberate
 
 ![Figure 5. Analysis classes, associations and multiplicities.](../../docs/uml/05-analysis-classes.png)
 
-Item means an item type in the limited demo. A room may offer an object while the bag carries that type; acquisition visibility is progress-dependent. Passage conditions and Puzzle progress are conceptual. They do not claim that the implementation contains Java Passage, Hero or Bag classes.
+Item means an item type in the limited demo. A room may offer an object while the bag carries that type; acquisition visibility is progress-dependent. Passage conditions and Puzzle progress are conceptual. The implementation has no Java class named Passage, Hero, Bag, Treasure or Encounter.
 
 # A12. From domain concepts to implementation
 
 A. Analysis
 
-The domain model is not a promise of one Java class per concept. The following mapping explains deliberate consolidation, ensuring the diagrams and code describe the same behavior.
+The domain model does not have one Java class per concept. The following table shows how each concept is implemented and why.
 
 | Concept | Implementation | Reason |
 | --- | --- | --- |
@@ -203,6 +211,8 @@ The domain model is not a promise of one Java class per concept. The following m
 | Character / hostility | Prop kind + interact; guardian encounter state | NPC dialogue and Froggit hostility are behavior branches rather than inheritance trees. |
 | Puzzle | Journey fields and predicates; ringBell and interact | Small deterministic puzzle state is easy to save and test. |
 | Checkpoint | GameModel.SaveData + SaveStore | Immutable transfer data separates rules from disk operations. |
+| Treasure | TREASURE prop + VICTORY mode | The final chest is one map prop; opening it ends the journey. |
+| Encounter | GameModel bossHp, kindness, turn and combat modes | One guardian needs no separate Java class. |
 
 This implementation is intentionally compact. GameModel has broad responsibility for several related rule systems, which is a maintenance tradeoff. Future growth could introduce Encounter and Inventory objects.
 
@@ -220,11 +230,11 @@ GameModel, World and Journey form the domain model. SaveStore lives in the model
 
 B. Design
 
-The diagram shows actual classes and field relationships. Method parameters are abbreviated where types are evident; selected operations are shown to keep A4 legible.
+The diagram shows actual classes and field relationships. Method parameters are abbreviated where types are evident; only selected operations are shown, for readability.
 
 ![Figure 7. Concrete MVC classes and collaborators.](../../docs/uml/07-software-classes.png)
 
-The controller references externally constructed services; it does not own the model or view through a composition diamond. The view constructs and retains its Assets helper. Timer, held keys and mode-aware press dispatch belong to input orchestration. Rendering and screen-to-logical coordinate conversion remain in the view.
+The controller references externally constructed services; it does not own the model or view through a composition diamond. The view constructs and retains its Assets helper and its Camera. Timer, held keys and mode-aware press dispatch belong to input orchestration. Rendering and screen-to-logical coordinate conversion remain in the view.
 
 # B3. Software classes - session and progress
 
@@ -242,7 +252,7 @@ B. Design
 
 World declares thirteen immutable room descriptions. Each Room contains named Prop records, including DOOR entries with a destination room id.
 
-![Figure 15. World definitions and navigation descriptions.](../../docs/uml/15-world-classes.png)
+![Figure 9. World definitions and navigation descriptions.](../../docs/uml/09-world-classes.png)
 
 Room.walkable evaluates the room bounds, the floor areas, door thresholds and the footprints of solid scenery such as columns and furniture. Room also exposes width, height, floors and decorations, which are omitted from the figure. Prop does not draw, perform IO or mutate itself. GameModel.visible derives collectible availability from progress. GameModel.nearby searches visible descriptions and chooses the closest within 31 units. Travel looks up the opposite return passage and determines entry coordinates and facing.
 
@@ -250,9 +260,9 @@ Room.walkable evaluates the room bounds, the floor areas, door thresholds and th
 
 B. Design
 
-This sequence follows one real E action through view input binding, controller dispatch, model rules, persistence and a refreshed view. It fulfills the required visible MVC traversal.
+This sequence follows one press of the E key through view input binding, controller dispatch, model rules, persistence and a refreshed view.
 
-![Figure 9. Save-star interaction through the implemented MVC structure.](../../docs/uml/09-mvc-save.png)
+![Figure 10. Save-star interaction through the implemented MVC structure.](../../docs/uml/10-mvc-save.png)
 
 Swing InputMap/ActionMap bindings are installed by the controller on the view. interact mutates rules and queues SAVE. At the next timer update the controller drains the queue, obtains SaveData and calls SaveStore. Soundscape receives the event as a parallel output concern. repaint schedules rendering; the view queries state and never calls a rule-mutating method. A write failure becomes a model toast.
 
@@ -262,7 +272,7 @@ B. Design
 
 The controller forwards input and elapsed-time ticks; GameModel determines phase transitions and damage. GameView only reads normalized cursor position and result information.
 
-![Figure 10. Target selection, timing, result and defense.](../../docs/uml/10-mvc-combat.png)
+![Figure 11. Target selection, timing, result and defense.](../../docs/uml/11-mvc-combat.png)
 
 The cursor position is max(0, 1 - strikeTime/2.8). A center offset at most 0.07 yields 35 damage; otherwise damage falls toward the edges with a minimum of 1 for a confirmed hit. Timeout yields zero. RESULT lasts one second, after which a defeated foe resolves or a surviving foe starts DODGE. The renderer does not decide when a hit succeeds.
 
@@ -272,7 +282,7 @@ B. Design
 
 SaveStore loads data during controller construction. A valid file installs a checkpoint; it does not automatically bypass the title screen.
 
-![Figure 11. Validation, checkpoint installation and explicit Continue.](../../docs/uml/11-mvc-resume.png)
+![Figure 12. Validation, checkpoint installation and explicit Continue.](../../docs/uml/12-mvc-resume.png)
 
 SaveStore reports absent files as Optional.empty and malformed/unreadable data as IOException. Validation checks room id, walkable position, finite elapsed time, health, quantities and encoded Journey constraints. Continue calls restore and enters EXPLORE. The default path depends on script/JAR versus packaged Mac launch, as stated in the manual.
 
@@ -282,7 +292,7 @@ B. Design
 
 The state diagram groups active modes to keep the lifecycle readable. Active session and Encounter are explanatory composite states, not additional Mode constants.
 
-![Figure 12. Session modes and completion/recovery transitions.](../../docs/uml/12-session-states.png)
+![Figure 13. Session modes and completion/recovery transitions.](../../docs/uml/13-session-states.png)
 
 PAUSE saves resume and restores that exact mode. Eligible pause requests exclude title, victory and defeat; Esc in a bag closes it, and Esc in a combat submenu cancels the submenu. Focus loss invokes togglePause directly after clearing held keys, so a bag closes while a combat submenu pauses. R from pause calls newGame, including opening DIALOGUE. Journal dialogue returns to EXPLORE when completed.
 
@@ -292,7 +302,7 @@ B. Design
 
 Explicit submenu modes keep cancellation separate from committing an action. The Timed turn grouping is expanded on the next page.
 
-![Figure 13. Action selection, cancellation, Spare and Flee.](../../docs/uml/13-combat-states.png)
+![Figure 14. Action selection, cancellation, Spare and Flee.](../../docs/uml/14-combat-states.png)
 
 CHOICE, TARGET, ACT_MENU, ITEM_MENU and MERCY_MENU are actual Mode values. ITEM is guarded by available supplies; without them CHOICE remains active. Submenu cancellation calls backBattleMenu and does not advance a turn. Check, calming actions, healing and unsuccessful Spare all enter RESULT. Successful Spare bypasses timed defense and produces resolution dialogue.
 
@@ -302,7 +312,7 @@ B. Design
 
 Time-driven transitions are model rules advanced by tick(dt). Pause prevents tick from progressing the active phase.
 
-![Figure 16. STRIKE, RESULT, DODGE and their exit conditions.](../../docs/uml/16-timed-turn-states.png)
+![Figure 15. STRIKE, RESULT, DODGE and their exit conditions.](../../docs/uml/15-timed-turn-states.png)
 
 STRIKE has one sweep. RESULT presents the action response for one second. DODGE lasts six seconds, unless health reaches zero earlier. Defense movement is clamped to the 420 x 140 arena; speed is 135 units/s normally and 70 with Shift. Projectile hits cost 3 HP. Invulnerability starts at 0.8 seconds on defense entry and lasts one second after a hit. Kindness slows spawning and vertical projectile motion.
 
@@ -310,9 +320,9 @@ STRIKE has one sweep. RESULT presents the action response for one second. DODGE 
 
 B. Design
 
-Melody prefixes are state values in Journey, not objects or Java Mode constants. The diagram precisely captures both wrong-note cases and irreversible completion.
+Melody prefixes are state values in Journey, not objects or Java Mode constants. The diagram shows both wrong-note cases and irreversible completion.
 
-![Figure 14. Moon, Star, Sun prefix recognition.](../../docs/uml/14-melody-states.png)
+![Figure 16. Moon, Star, Sun prefix recognition.](../../docs/uml/16-melody-states.png)
 
 ringBell emits the corresponding note even after completion. A wrong Moon preserves melodyStep=1 as a fresh valid prefix; another wrong note resets to zero. Reaching step 3 sets melodySolved=true, emits PEACE and releases both the gallery passage and studio gear. Lanterns and mirrors use simple predicates: lanterns==5 and mirrorA==2, mirrorB==1, mirrorC==3.
 
@@ -328,11 +338,15 @@ A coalescing Swing Timer requests updates every 16 ms. GameController computes r
 
 SaveStore uses Java Properties. It validates SaveData before writing or returning it. save creates a temporary file in the same directory, writes the properties, then tries an atomic replacement and falls back to ordinary replacement if unsupported. Temporary files are cleaned in finally. The optional journey property defaults to an empty string for older saves. Journey.decode validates field counts, numeric ranges, boolean spelling and consistency such as restoration requiring both parts.
 
+## Room transition
+
+Walking into an open passage, or pressing E next to it, starts a 0.32-second fade. The room view darkens for 0.16 s, the model changes room at the darkest point, then the view brightens for 0.16 s. The fade blocks movement, interaction and the bag. It does not block Esc, which pauses and freezes the fade, or M, which toggles sound. A movement key still held takes effect again when the fade ends. Loading, retrying and fleeing do not fade.
+
 ## Visual rules
 
 The logical screen is 960 x 640. Exploration maps a 480 x 240 world to a 2x viewport below an 88-pixel header. Resize handling preserves the full screen aspect ratio and centers it; logicalPoint applies the inverse transform for input. Original art is loaded or extracted once and uses nearest-neighbor interpolation. Backgrounds are cached per room. Props and the hero are ordered by foot position; foreground columns are redrawn when the hero passes behind them.
 
-The original wall interior tile is distinct from its outer edge. Room edges use black negative space with floor passages. Open north exits use the original frame; currently blocked exits overlay the original closed door. Golden flowers and water are original image resources rather than crops containing atlas divider lines. Small carried objects use selected integer enlargement; characters retain coherent native proportions. No procedural replacement sprite art is introduced.
+The original wall interior tile is distinct from its outer edge. Room edges use black negative space with floor passages. Open north exits use the original frame; currently blocked exits overlay the original closed door. Golden flowers and water use standalone original images. Small carried objects use selected integer enlargement; characters retain coherent native proportions.
 
 # C1. Install, compile and launch
 
@@ -404,6 +418,18 @@ The following walkthrough contains puzzle and progression spoilers. You can inst
 
 A passage is taken by walking through its opening or by pressing E/Enter when you are close. The original door graphic indicates a blocked north exit. After satisfying its condition, the open frame replaces it. Side rooms remain reachable for backtracking. Save stars heal as well as recording progress.
 
+![Figure 17. Room 01, Awakening Garden.](../../docs/screenshots/garden.png)
+
+![Figure 18. Room 02, Whispering Hall.](../../docs/screenshots/corridor.png)
+
+![Figure 19. Room 03, Moon Garden.](../../docs/screenshots/moon-garden.png)
+
+![Figure 20. Room 05, Starlit Atrium.](../../docs/screenshots/atrium.png)
+
+![Figure 21. Room 06, Wayfarer's Rest.](../../docs/screenshots/inn.png)
+
+![Figure 22. Room 07, Bell Gallery.](../../docs/screenshots/gallery.png)
+
 # C4. Later rooms and the treasure
 
 C. User manual
@@ -411,7 +437,7 @@ C. User manual
 | Room | What to do |
 | --- | --- |
 | 08 Clockwork Studio | After the melody is complete, take the gear near the bench. Rabbit Kid explains its purpose. Return west. |
-| 09 Lantern Walk | Set left and right lanterns on and the middle off. North opens when the mask equals 5. The east room contains another part. |
+| 09 Lantern Walk | Set left and right lanterns on and the middle off. This pattern opens the north door. The east room contains another part. |
 | 10 Quiet Archive | Speak to Woshua, collect the star crystal and read the notebook. Return west. |
 | 11 Mirror Hall | Set the first mirror Down, the second Right, the third Left. Each E rotates one quarter-turn. |
 | 12 Observatory | Interact with the telescope while both gear and crystal are carried. Restoration uses the parts and opens the north route. |
@@ -419,13 +445,17 @@ C. User manual
 
 ## If you are blocked
 
-Check the nearby inscription or read the journal. Gear collection requires the melody; reaching the observatory requires correctly aligned mirrors; opening the final chamber additionally requires repairing the telescope. You can return to the studio and archive for missed parts. No irreversible incorrect puzzle input exists.
+Check the nearby inscription or read the journal. Gear collection requires the melody; reaching the observatory requires correctly aligned mirrors; opening the final chamber additionally requires repairing the telescope. You can return to the studio and archive for missed parts. No wrong puzzle input is irreversible.
 
 ## Where progress is saved
 
 Script and JAR launches use saves/lumen.properties relative to the working directory. The Mac app uses ~/Library/Application Support/Lumen/lumen.properties. For a custom path, launch with:<br/><font name="Courier">java -Dlumen.save=/full/path/save.properties -jar target/lumen-1.0.0.jar</font>
 
 Disk saves are manual: touch a star before quitting. Starting a new game creates a session retry point but does not replace the disk file until you save. A damaged save displays a warning and a new journey remains available. Keep a backup before removing or replacing an existing save.
+
+![Figure 23. Room 08, Clockwork Studio.](../../docs/screenshots/workshop.png)
+
+![Figure 24. Room 10, Quiet Archive.](../../docs/screenshots/archive.png)
 
 # C5. Encounter, pause and troubleshooting
 
@@ -451,13 +481,15 @@ Esc during timed combat pauses it. X/Esc inside a submenu returns to the action 
 | No sound | Press M and check system output. If the audio device is unavailable, the game remains playable silently. |
 | Run button unavailable | Open the project folder/pom.xml, set the JDK, finish import, then choose Lumen. |
 
+![Figure 25. Timing the FIGHT attack against Froggit.](../../docs/screenshots/battle.png)
+
 # D1. Modeling and design assessment
 
 D. Project review
 
 ## Tools and modeling decisions
 
-PlantUML 1.2025.10 produces the diagrams from editable .puml files. The Smetana layout engine avoids a separate Graphviz requirement for these diagrams. LaTeX typesets the A4 report, with self-contained TikZ vector diagrams; PDF extraction and raster rendering verify text and layout. UML sources and rendered versions are supplied so labels and explanations can be revised together.
+PlantUML 1.2025.10 produces the diagrams from editable .puml files. The Smetana layout engine avoids a separate Graphviz requirement for these diagrams. LaTeX typesets the A4 report, with self-contained TikZ vector diagrams. The UML sources are supplied with their rendered versions.
 
 Analysis follows the course distinction between user goals and conceptual classes without operations. System sequences keep the application as a single participant. Design introduces selected software operations and collaborators, an explicit MVC input-to-output trace, and state models for behaviors where order matters. A domain-to-code mapping explains why Hero, Bag and Passage are concepts rather than extra Java classes.
 
@@ -477,33 +509,33 @@ D. Project review
 | --- | --- |
 | Walking frames changed facing or used shaded variants | Direction-specific atlas columns and dedicated animation regression checks. Facing remains stable when stopping and animation stops against walls. |
 | Small objects and drifting save-star frames | Selected integer prop scales and frame-independent star centers; interaction prompts account for sprite height. |
-| Front-facing sprites placed at side exits | Use original Ruins floor exits bounded by black space; north exits use original open/closed graphics and current gate state. |
-| Wall strips looked like repeated vertical borders | Extract the middle wall tile separately from the wall base; use original floor colors. |
-| Water, flowers and leaves contained atlas grid lines | Use original standalone flowers, water strips and the unmarked original Ruins tileset for leaves. |
-| NPCs overlapped furniture / portraits stretched | Move the inn table away from Napstablook and fit dialogue portraits using proportional integer scaling. |
-| Attack sweep too fast and menu behavior unclear | Use a 2.8-second sweep, separate submenu states, result presentation and meaningful combat cancellation checks. |
-| Partial/corrupt saves or write interruption | Validate checkpoints, preserve old-save defaults and write through a temporary replacement file. |
+| Front-facing sprites placed at side exits | Side exits use original Ruins floor exits bounded by black space; north exits use original open/closed graphics and current gate state. |
+| Wall strips looked like repeated vertical borders | The middle wall tile is extracted separately from the wall base, and the original floor colors are used. |
+| Water, flowers and leaves contained atlas grid lines | Flowers and water strips use standalone original images; leaves use the unmarked original Ruins tileset. |
+| NPCs overlapped furniture / portraits stretched | The inn table was moved away from Napstablook, and dialogue portraits are fitted with proportional integer scaling. |
+| Attack sweep too fast and menu behavior unclear | The sweep lasts 2.8 seconds, submenus have separate states, the result is displayed, and cancellation is covered by the combat checks. |
+| Partial/corrupt saves or write interruption | Checkpoints are validated, older saves receive default values, and files are written through a temporary replacement file. |
 
 # D3. Validation evidence and limitations
 
 D. Project review
 
-The tests are run with ./test.sh (JDK 21, Linux). The script compiles the production code and headless checks, verifies rules and exports snapshots from GameView itself. These are rendered gameplay states, not separate mockups.
+The tests are run with ./test.sh (JDK 21, Linux). The script compiles the production code and headless checks, verifies rules and exports snapshots from GameView itself.
 
 | Validation | Evidence / coverage |
 | --- | --- |
-| ModelChecks | 67 meaningful game-rule checks: both endings, defeat, collisions, possessions, puzzle gates, checkpoints, save compatibility and pause. |
+| ModelChecks | 67 game-rule checks: both endings, defeat, collisions, possessions, puzzle gates, checkpoints, save compatibility and pause. |
 | AnimationChecks | Walking direction, unshaded frame selection, idle facing and blocked movement. |
 | CombatChecks | Submenus, 2.8-second timing, misses, damage results, healing cancellation and fleeing. |
 | RenderPreviews | 19 scenario screens plus all thirteen rooms, including exploration, bag, dialogue, combat and endings. |
 | Mac package | Application image rebuilt with bundled runtime; signing integrity checked with codesign verification. |
-| UML / PDF | PlantUML syntax rendered; report page layout inspected; source names and transition guards checked against Java. |
+| UML / PDF | Diagrams rendered with PlantUML; names and transition guards checked against the Java sources. |
 
 ## Practical limitations
 
 There is one live session and one save slot. Checkpoints resume exploration, not an interrupted encounter. Room collisions cover room bounds, floor areas and the footprints of solid scenery such as columns and furniture; flat decorations such as rugs and flowers are not solid. The map is hand-authored and rendering uses one panel with multiple screens. Assets retain original resource proportions where possible, while a few small pickup icons are enlarged for readability. Music and typing voices are synthesized rather than original game recordings.
 
-Cross-platform Java portability follows the technology choice. The 16 ms timer is a scheduling target; no benchmark or sustained frame-rate result is claimed. Gameplay artwork remains third-party material and its use is credited. There is no external database or account configuration.
+Portability relies on the Java platform. The 16 ms timer is a scheduling target; the frame rate has not been measured. Gameplay artwork remains third-party material and its use is credited. There is no external database or account configuration.
 
 # D4. Requirement-to-code traceability
 
@@ -511,18 +543,18 @@ D. Project review
 
 | Goal | Design / code anchors | Verification |
 | --- | --- | --- |
-| FR01 Start/continue | Figures 11-12; newGame, continueGame, SaveStore.load | Start/reset and checkpoint checks |
-| FR02 Rooms/movement | Figure 15; Room.walkable, move, travel | Collision and return-door checks |
-| FR03 Text/NPCs | Figures 3,12; interact, say, confirm, tick | Dialogue and encounter entry checks |
+| FR01 Start/continue | Figures 12-13; newGame, continueGame, SaveStore.load | Start/reset and checkpoint checks |
+| FR02 Rooms/movement | Figure 9; Room.walkable, move, travel | Collision and return-door checks |
+| FR03 Text/NPCs | Figures 3,13; interact, say, confirm, tick | Dialogue and encounter entry checks |
 | FR04 Pickup/bag | Figure 5; visible, inventoryItem, useSelectedItem | Collection, consumption and bag checks |
 | FR05 Object use | Figures 2,8; travel, ENGINE branch, useTea | Key consumption, repair and healing |
-| FR06 Encounter | Figures 3,10,13,16; chooseBattle, resolveStrike, tick | CombatChecks and both encounter outcomes |
-| FR07 Puzzles | Figure 14; Journey, ringBell, travel guards | Melody, lantern, mirror and repair checks |
-| FR08 Checkpoints | Figures 4,9,11; saveData, validate, SaveStore | Save round trip, invalid and older saves |
-| FR09 Treasure | Figure 12; TREASURE branch, VICTORY | Peaceful and forceful complete journeys |
-| FR10 Session | Figure 12; togglePause, retry; controller press | Pause, resume, defeat and restart checks |
+| FR06 Encounter | Figures 3,11,14,15; chooseBattle, resolveStrike, tick | CombatChecks and both encounter outcomes |
+| FR07 Puzzles | Figure 16; Journey, ringBell, travel guards | Melody, lantern, mirror and repair checks |
+| FR08 Checkpoints | Figures 4,10,12; saveData, validate, SaveStore | Save round trip, invalid and older saves |
+| FR09 Treasure | Figure 13; TREASURE branch, VICTORY | Peaceful and forceful complete journeys |
+| FR10 Session | Figure 13; togglePause, retry; controller press | Pause, resume, defeat and restart checks |
 
-The implementation is the final reference for precise member names and constants. Diagrams omit unhelpful getters and temporary values but do not introduce unsupported behavior. Selected UML grouping states are explained alongside the corresponding mode lists. The assessment boundary is a complete playable adventure with traceable rules, not a reusable Undertale engine.
+The implementation is the final reference for precise member names and constants. Diagrams omit getters and temporary values. Selected UML grouping states are explained alongside the corresponding mode lists. The project is a complete playable adventure, not a reusable Undertale engine.
 
 # D5. Sources and delivery checklist
 
@@ -542,4 +574,4 @@ Undertale was created by Toby Fox, with artwork by Toby Fox, Temmie Chang and cr
 
 <b>rapport.pdf:</b> this single report containing the four required parts.<br/><b>readme.txt:</b> precise build and launch instructions.<br/><b>src/:</b> production Java, image resources and headless validation sources.<br/><b>pom.xml, mvnw, build.sh, test.sh:</b> build and verification entry points.<br/><b>Play.command, run.bat, .run/:</b> launchers and IntelliJ run configuration.<br/><b>docs/uml/:</b> editable diagram sources and rendered diagrams.<br/><b>docs/report/:</b> editable report content and requirements mapping.<br/><b>CREDITS.md and README.md:</b> attribution and repository guide.
 
-The source archive excludes .git, local saves, temporary files, cached tools, IDE personal settings and generated target/dist outputs. No install_bd.sql is supplied because there is no database. Before submission, the actual team should add its member names and apply the course submission rules; no names or contributions are fabricated here.
+The source archive excludes .git, local saves, temporary files, cached tools, IDE personal settings and generated target/dist outputs. No install_bd.sql is supplied because there is no database.

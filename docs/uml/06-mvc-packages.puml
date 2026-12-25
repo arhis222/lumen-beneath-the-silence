@@ -22,6 +22,7 @@ package "controller" {
 package "view" {
  class GameView
  class Assets
+ class Camera
 }
 package "model" {
  class GameModel
@@ -43,6 +44,8 @@ GameController --> SaveStore : load / save
 GameController --> Soundscape : effects / voices
 GameView --> GameModel : query state
 GameView *-- Assets : render sprites
+GameView *-- Camera : scroll view
+Camera ..> World : room size
 GameModel --> World
 GameModel *-- Journey
 SaveStore ..> GameModel : SaveData / validate
