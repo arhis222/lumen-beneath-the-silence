@@ -16,18 +16,25 @@ skinparam Padding 8
 skinparam maxMessageSize 250
 skinparam Padding 2
 actor Player
+participant GameView as V
 participant GameController as C
 participant GameModel as M
-participant GameView as V
-Player -> C : select FIGHT; confirm target
-C -> M : chooseBattle(0); confirm()
-M -> M : TARGET then STRIKE
+Player -> V : select FIGHT
+V -> C : bound action
+C -> M : chooseBattle(0)
+M -> M : TARGET
+Player -> V : confirm target
+V -> C : bound action
+C -> M : confirm()
+M -> M : STRIKE
 loop until confirm or timeout
  C -> M : tick(dt)
  C -> V : repaint()
  V -> M : strikePosition()
 end
 alt player confirms before 2.8 s
+ Player -> V : confirm
+ V -> C : bound action
  C -> M : confirm()
  M -> M : resolveStrike(true)
 else sweep expires

@@ -108,7 +108,13 @@ Functional Requirement 09 · Discover a treasure · Only the repaired observator
 
 Functional Requirement 10 · Control the session · Pause, retry, restart, return to title and mute sound are supported.
 
-This implementation chooses a graphical Swing interface and Java 17.
+Non-functional requirements
+
+Non-functional Requirement 01 · Performance · An update is requested every 16 ms. A late update advances movement and timers by 50 ms at most. No frame rate has been benchmarked.
+
+Non-functional Requirement 02 · Portability · The built JAR runs on a desktop with Java 17 or later, without database or network. Tests passed on macOS. run.bat compiles from relative paths, to support folder names with spaces; it has not been tested on Windows.
+
+Non-functional Requirement 03 · Usability · Every action is available from the keyboard, the main controls are shown on screen and the user manual lists all of them, a resized window keeps its aspect ratio, and losing focus pauses play or closes the bag.
 
 # A2. Actors and vocabulary
 
@@ -267,6 +273,10 @@ Character / hostility · Prop kind + interact; guardian encounter state · NPC d
 Puzzle · Journey fields and predicates; ringBell and interact · Small deterministic puzzle state is easy to save and test.
 
 Checkpoint · GameModel.SaveData + SaveStore · Immutable transfer data separates rules from disk operations.
+
+Treasure · TREASURE prop + VICTORY mode · The final chest is one map prop; opening it ends the journey.
+
+Encounter · GameModel bossHp, kindness, turn and combat modes · One guardian needs no separate Java class.
 
 This implementation is intentionally compact. GameModel has broad responsibility for several related rule systems, which is a maintenance tradeoff. Future growth could introduce Encounter and Inventory objects.
 
@@ -491,6 +501,18 @@ Room · What to do
 
 A passage is taken by walking through its opening or by pressing E/Enter when you are close. The original door graphic indicates a blocked north exit. After satisfying its condition, the open frame replaces it. Side rooms remain reachable for backtracking. Save stars heal as well as recording progress.
 
+![Figure 17. Room 01, Awakening Garden.](../../docs/screenshots/garden.png)
+
+![Figure 18. Room 02, Whispering Hall.](../../docs/screenshots/corridor.png)
+
+![Figure 19. Room 03, Moon Garden.](../../docs/screenshots/moon-garden.png)
+
+![Figure 20. Room 05, Starlit Atrium.](../../docs/screenshots/atrium.png)
+
+![Figure 21. Room 06, Wayfarer's Rest.](../../docs/screenshots/inn.png)
+
+![Figure 22. Room 07, Bell Gallery.](../../docs/screenshots/gallery.png)
+
 # C4. Later rooms and the treasure
 
 C. User manual
@@ -519,6 +541,10 @@ Script and JAR launches use saves/lumen.properties relative to the working direc
 
 Disk saves are manual: touch a star before quitting. Starting a new game creates a session retry point but does not replace the disk file until you save. A damaged save displays a warning and a new journey remains available. Keep a backup before removing or replacing an existing save.
 
+![Figure 23. Room 08, Clockwork Studio.](../../docs/screenshots/workshop.png)
+
+![Figure 24. Room 10, Quiet Archive.](../../docs/screenshots/archive.png)
+
 # C5. Encounter, pause and troubleshooting
 
 C. User manual
@@ -546,6 +572,8 @@ Save warning · Check folder write permissions; use a writable custom lumen.save
 No sound · Press M and check system output. If the audio device is unavailable, the game remains playable silently.
 
 Run button unavailable · Open the project folder/pom.xml, set the JDK, finish import, then choose Lumen.
+
+![Figure 25. Timing the FIGHT attack against Froggit.](../../docs/screenshots/battle.png)
 
 # D1. Modeling and design assessment
 
@@ -655,7 +683,7 @@ Undertale was created by Toby Fox, with artwork by Toby Fox, Temmie Chang and cr
 
 Delivery contents
 
-rapport.pdf: this single report containing the four required parts.  rapport.tex: self-contained LaTeX source with embedded vector UML.  readme.txt: precise build and launch instructions.  src/: production Java, image resources and headless validation sources.  pom.xml, mvnw, build.sh, test.sh: build and verification entry points.  Play.command, run.bat, .run/: launchers and IntelliJ run configuration.  docs/uml/: editable diagram sources and rendered diagrams.  docs/report/: a reading copy and structured outline.  CREDITS.md and README.md: attribution and repository guide.
+rapport.pdf: this single report containing the four required parts.  rapport.tex: LaTeX source with embedded UML and images from docs/screenshots/.  readme.txt: precise build and launch instructions.  src/: production Java, image resources and headless validation sources.  pom.xml, mvnw, build.sh, test.sh: build and verification entry points.  Play.command, run.bat, .run/: launchers and IntelliJ run configuration.  docs/uml/: editable diagram sources and rendered diagrams.  docs/report/: a reading copy and structured outline.  CREDITS.md and README.md: attribution and repository guide.
 
 The game stores a local properties file. No database setup is required.
 

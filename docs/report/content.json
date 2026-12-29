@@ -225,7 +225,19 @@
       },
       {
         "type": "p",
-        "text": "This implementation chooses a graphical Swing interface and Java 17."
+        "text": "Non-functional requirements"
+      },
+      {
+        "type": "p",
+        "text": "Non-functional Requirement 01 · Performance · An update is requested every 16 ms. A late update advances movement and timers by 50 ms at most. No frame rate has been benchmarked."
+      },
+      {
+        "type": "p",
+        "text": "Non-functional Requirement 02 · Portability · The built JAR runs on a desktop with Java 17 or later, without database or network. Tests passed on macOS. run.bat compiles from relative paths, to support folder names with spaces; it has not been tested on Windows."
+      },
+      {
+        "type": "p",
+        "text": "Non-functional Requirement 03 · Usability · Every action is available from the keyboard, the main controls are shown on screen and the user manual lists all of them, a resized window keeps its aspect ratio, and losing focus pauses play or closes the bag."
       }
     ]
   },
@@ -569,6 +581,14 @@
       {
         "type": "p",
         "text": "Checkpoint & GameModel.SaveData + SaveStore & Immutable transfer data separates rules from disk operations."
+      },
+      {
+        "type": "p",
+        "text": "Treasure · TREASURE prop + VICTORY mode · The final chest is one map prop; opening it ends the journey."
+      },
+      {
+        "type": "p",
+        "text": "Encounter · GameModel bossHp, kindness, turn and combat modes · One guardian needs no separate Java class."
       },
       {
         "type": "p",
@@ -1042,6 +1062,36 @@
       {
         "type": "p",
         "text": "A passage is taken by walking through its opening or by pressing E/Enter when you are close. The original door graphic indicates a blocked north exit. After satisfying its condition, the open frame replaces it. Side rooms remain reachable for backtracking. Save stars heal as well as recording progress."
+      },
+      {
+        "type": "figure",
+        "file": "docs/screenshots/garden.png",
+        "caption": "Figure 17. Room 01, Awakening Garden."
+      },
+      {
+        "type": "figure",
+        "file": "docs/screenshots/corridor.png",
+        "caption": "Figure 18. Room 02, Whispering Hall."
+      },
+      {
+        "type": "figure",
+        "file": "docs/screenshots/moon-garden.png",
+        "caption": "Figure 19. Room 03, Moon Garden."
+      },
+      {
+        "type": "figure",
+        "file": "docs/screenshots/atrium.png",
+        "caption": "Figure 20. Room 05, Starlit Atrium."
+      },
+      {
+        "type": "figure",
+        "file": "docs/screenshots/inn.png",
+        "caption": "Figure 21. Room 06, Wayfarer's Rest."
+      },
+      {
+        "type": "figure",
+        "file": "docs/screenshots/gallery.png",
+        "caption": "Figure 22. Room 07, Bell Gallery."
       }
     ]
   },
@@ -1100,6 +1150,16 @@
       {
         "type": "p",
         "text": "Disk saves are manual: touch a star before quitting. Starting a new game creates a session retry point but does not replace the disk file until you save. A damaged save displays a warning and a new journey remains available. Keep a backup before removing or replacing an existing save."
+      },
+      {
+        "type": "figure",
+        "file": "docs/screenshots/workshop.png",
+        "caption": "Figure 23. Room 08, Clockwork Studio."
+      },
+      {
+        "type": "figure",
+        "file": "docs/screenshots/archive.png",
+        "caption": "Figure 24. Room 10, Quiet Archive."
       }
     ]
   },
@@ -1158,6 +1218,11 @@
       {
         "type": "p",
         "text": "Run button unavailable & Open the project folder/pom.xml, set the JDK, finish import, then choose Lumen."
+      },
+      {
+        "type": "figure",
+        "file": "docs/screenshots/battle.png",
+        "caption": "Figure 25. Timing the FIGHT attack against Froggit."
       }
     ]
   },
@@ -1387,7 +1452,7 @@
       },
       {
         "type": "p",
-        "text": "rapport.pdf: this single report containing the four required parts.  rapport.tex: self-contained LaTeX source with embedded vector UML.  readme.txt: precise build and launch instructions.  src/: production Java, image resources and headless validation sources.  pom.xml, mvnw, build.sh, test.sh: build and verification entry points.  Play.command, run.bat, .run/: launchers and IntelliJ run configuration.  docs/uml/: editable diagram sources and rendered diagrams.  docs/report/: a reading copy and structured outline.  CREDITS.md and README.md: attribution and repository guide."
+        "text": "rapport.pdf: this single report containing the four required parts.  rapport.tex: LaTeX source with embedded UML and images from docs/screenshots/.  readme.txt: precise build and launch instructions.  src/: production Java, image resources and headless validation sources.  pom.xml, mvnw, build.sh, test.sh: build and verification entry points.  Play.command, run.bat, .run/: launchers and IntelliJ run configuration.  docs/uml/: editable diagram sources and rendered diagrams.  docs/report/: a reading copy and structured outline.  CREDITS.md and README.md: attribution and repository guide."
       },
       {
         "type": "p",

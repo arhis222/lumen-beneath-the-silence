@@ -1,5 +1,5 @@
 #!/bin/sh
-# Rebuild the PDF from the self-contained LaTeX source. LaTeX is optional for play.
+# Rebuild the PDF from rapport.tex and the images in docs/screenshots/. LaTeX is optional for play.
 set -eu
 cd "$(dirname "$0")/.."
 if ! command -v pdflatex >/dev/null 2>&1; then
