@@ -33,6 +33,11 @@ class GameModel {
  +tick(dt): void
  +pollEvent(): Event
 }
+class Camera {
+ +follow(room,x,y,time): void
+ +x(): int
+ +y(): int
+}
 class Assets {
  +character(name): BufferedImage
  +item(item): BufferedImage
@@ -52,4 +57,5 @@ GameController "1" --> "1" Soundscape : sound
 GameView "1" --> "1" GameModel : model
 GameView "1" *-- "1" Assets : assets
 
+GameView *-- Camera
 @enduml

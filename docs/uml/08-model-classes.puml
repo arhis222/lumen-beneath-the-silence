@@ -20,6 +20,9 @@ class GameModel {
  -room: int
  -hp: int
  -events: Deque<Event>
+ -travel(p): void
+ -arrive(p): void
+ +transitioning(): boolean
  +nearby(): Prop
  +visible(prop): boolean
  +saveData(): SaveData
@@ -27,11 +30,11 @@ class GameModel {
  +continueGame(): void
 }
 class Journey {
- +melodyStep, lanterns: int
- +mirrorA, mirrorB, mirrorC: int
- +melodySolved: boolean
- +gearFound, lensFound: boolean
- +restored: boolean
+ ~melodyStep, lanterns: int
+ ~mirrorA, mirrorB, mirrorC: int
+ ~melodySolved: boolean
+ ~gearFound, lensFound: boolean
+ ~restored: boolean
  +lanternsSolved(): boolean
  +mirrorsSolved(): boolean
  +encode(): String
@@ -49,7 +52,7 @@ GameModel "1" *-- "1" Journey : journey
 GameModel "1" --> "0..1" SaveData : checkpoint
 note bottom of GameModel
 Selected members. Bullet instances are owned
-by GameModel; World is detailed in Figure 15.
+by GameModel; World is detailed in Figure 9.
 end note
 
 @enduml

@@ -226,10 +226,10 @@ public final class GameView extends JPanel {
         return switch (model.room().id()) {
             case 1 -> !model.gate();
             case 3 -> !model.resolved();
-            case 6 -> !j.melodySolved;
+            case 6 -> !j.melodySolved();
             case 8 -> !j.lanternsSolved();
             case 10 -> !j.mirrorsSolved();
-            case 11 -> !j.restored;
+            case 11 -> !j.restored();
             default -> false;
         };
     }
@@ -306,9 +306,9 @@ public final class GameView extends JPanel {
             case LENS -> assets.item(GameModel.Item.LENS);
             case BOOK -> assets.item(GameModel.Item.JOURNAL);
             case BELL_SUN, BELL_MOON, BELL_STAR -> assets.chimes[(int)(model.time()*4) % 4];
-            case LAMP_LEFT, LAMP_MIDDLE, LAMP_RIGHT -> {
-                int bit = p.kind()==World.Kind.LAMP_LEFT?1:p.kind()==World.Kind.LAMP_MIDDLE?2:4;
-                yield (model.journey().lanterns & bit)==0?assets.flames[0]:assets.flames[1+(int)(model.time()*5)%2];
+            case LAMP_TOP, LAMP_MIDDLE, LAMP_BOTTOM -> {
+                int bit = p.kind()==World.Kind.LAMP_TOP?1:p.kind()==World.Kind.LAMP_MIDDLE?2:4;
+                yield (model.journey().lanterns() & bit)==0?assets.flames[0]:assets.flames[1+(int)(model.time()*5)%2];
             }
             case MIRROR_A, MIRROR_B, MIRROR_C -> assets.mirror;
             case ENGINE -> assets.telescope;
@@ -336,7 +336,7 @@ public final class GameView extends JPanel {
             text(g, p.kind()==World.Kind.BELL_SUN?"SUN":p.kind()==World.Kind.BELL_MOON?"MOON":"STAR", x, y+13, 8, INK, true);
         if (p.kind()==World.Kind.MIRROR_A || p.kind()==World.Kind.MIRROR_B || p.kind()==World.Kind.MIRROR_C) {
             Journey j=model.journey();
-            int angle=p.kind()==World.Kind.MIRROR_A?j.mirrorA:p.kind()==World.Kind.MIRROR_B?j.mirrorB:j.mirrorC;
+            int angle=p.kind()==World.Kind.MIRROR_A?j.mirrorA():p.kind()==World.Kind.MIRROR_B?j.mirrorB():j.mirrorC();
             // Threefold sprite scale makes the original arrow readable inside the mirror.
             g.drawImage(assets.arrows[angle],x-9,y-22,18,18,null);
             text(g,new String[]{"UP","RIGHT","DOWN","LEFT"}[angle],x,y+14,9,INK,true);

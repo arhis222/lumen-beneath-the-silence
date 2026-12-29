@@ -50,17 +50,17 @@ progress
 Adventure "1" *-- "1" Hero
 Adventure "1" -- "13" Room
 Hero "1" *-- "1" Bag
-Bag "1" -- "0..6" Item : carries types
+Bag "0..1" -- "0..6" Item : carries types
 Hero "1" --> "1" Room : occupies
 Room "1" -- "0..*" Passage : offers
 Passage "0..*" --> "1" Room : leads to
 Room "1" -- "0..*" Character : contains
-Room "1" -- "0..*" Item : offers
+Room "0..1" -- "0..*" Item : offers
 Room "1" -- "0..*" Puzzle : contains
 Adventure "1" -- "0..1" Checkpoint : remembers
 note bottom of Adventure
-Conceptual classes only: no Java operations.
-Bag entries are item types, not arbitrary stacks.
+An item can be in a room or in a bag.
+Consumed items belong to neither.
 end note
 
 @enduml

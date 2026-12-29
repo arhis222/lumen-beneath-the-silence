@@ -20,19 +20,28 @@ public final class SaveStore {
         Properties p = new Properties();
         try (InputStream in = Files.newInputStream(file)) {
             p.load(in);
+        } catch (IllegalArgumentException ex) {
+            throw new IOException("Malformed save properties", ex);
         }
         try {
             GameModel.SaveData s = new GameModel.SaveData(Integer.parseInt(p.getProperty("room")),
                     Double.parseDouble(p.getProperty("x")), Double.parseDouble(p.getProperty("y")),
-                    Integer.parseInt(p.getProperty("hp")), Integer.parseInt(p.getProperty("tea")), Boolean.parseBoolean(p.getProperty("teaCollected")),
-                    Boolean.parseBoolean(p.getProperty("key")), Boolean.parseBoolean(p.getProperty("gate")),
-                    Boolean.parseBoolean(p.getProperty("resolved")), Boolean.parseBoolean(p.getProperty("peaceful")),
+                    Integer.parseInt(p.getProperty("hp")), Integer.parseInt(p.getProperty("tea")), flag(p, "teaCollected"),
+                    flag(p, "key"), flag(p, "gate"),
+                    flag(p, "resolved"), flag(p, "peaceful"),
                     Integer.parseInt(p.getProperty("kindness")), Double.parseDouble(p.getProperty("elapsed")), p.getProperty("journey", ""));
             GameModel.validate(s);
             return Optional.of(s);
         } catch (RuntimeException e) {
             throw new IOException("Invalid save file", e);
         }
+    }
+
+    private static boolean flag(Properties p, String key) throws IOException {
+        String value = p.getProperty(key);
+        if ("true".equals(value)) return true;
+        if ("false".equals(value)) return false;
+        throw new IOException("Missing or invalid flag: " + key);
     }
 
     public void save(GameModel.SaveData s) throws IOException {

@@ -27,7 +27,7 @@ public final class RenderPreviews {
         capture(out, "03-dialogue", v);
         ModelChecks.dismiss(m);
         ModelChecks.open(m, 240, 28);
-        ModelChecks.open(m, 450, 126);
+        ModelChecks.open(m, 930, 126);
         capture(out, "04-moon-garden", v);
         m = ModelChecks.toGuardian();
         v = new GameView(m);
@@ -58,7 +58,7 @@ public final class RenderPreviews {
         m.installCheckpoint(new GameModel.SaveData(10,240,190,24,0,false,false,false,true,true,2,300));m.continueGame();for(int i=0;i<80;i++)m.tick(.05);capture(out,"13-mirrors",v);
         m.installCheckpoint(new GameModel.SaveData(11,240,190,24,0,false,false,false,true,true,2,300));m.continueGame();for(int i=0;i<80;i++)m.tick(.05);capture(out,"14-observatory",v);
         ModelChecks.open(m,350,170);m.interact();for(int i=0;i<80;i++)m.tick(.05);capture(out,"15-echo-dialogue",v);
-        Journey items=new Journey();items.gearFound=true;items.lensFound=true;items.cookieFound=true;items.cookie=true;items.journal=true;
+        Journey items=Journey.decode("3,0,0,0,0,true,true,true,true,true,true,false");
         m.installCheckpoint(new GameModel.SaveData(9,240,190,16,1,true,false,true,true,true,2,500,items.encode()));m.continueGame();for(int i=0;i<80;i++)m.tick(.05);
         m.inventory();m.selectInventorySlot(3);capture(out,"16-expanded-bag",v);
         // Export original synthesized dialogue samples for an optional listening check.
@@ -79,7 +79,7 @@ public final class RenderPreviews {
             capture(out, String.format("room-%02d", room), v);
         }
         for(int angle=0;angle<4;angle++) {
-            Journey direction=new Journey();direction.mirrorA=angle;direction.mirrorB=angle;direction.mirrorC=angle;
+            Journey direction=Journey.decode("3,5,%d,%d,%d,true,false,false,false,false,false,false".formatted(angle,angle,angle));
             m=new GameModel();m.installCheckpoint(new GameModel.SaveData(10,240,190,24,0,false,false,false,true,true,2,300,direction.encode()));
             m.continueGame();v=new GameView(m);capture(out,"mirror-direction-"+angle,v);
         }

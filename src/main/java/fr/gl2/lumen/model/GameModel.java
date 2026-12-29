@@ -467,7 +467,7 @@ public final class GameModel {
                     case 4 -> "North: Bell Gallery. East: Napstablook's inn. Beyond the gallery lie the lanterns, mirrors, and observatory.";
                     case 6 -> "First comes the MOON. Then a STAR keeps watch. Finally the SUN welcomes the morning.";
                     case 7 -> "Repair sketch: one clockwork gear + one star crystal. Install both in the observatory telescope.";
-                    case 8 -> "Two lights stand guard at the edges. The one between them sleeps. Light LEFT and RIGHT only.";
+                    case 8 -> "Two lights stand guard at the edges. The one between them sleeps. Light the TOP and BOTTOM lanterns only.";
                     case 10 -> "First mirror: DOWN. Second mirror: RIGHT. Third mirror: LEFT. Press E to rotate a mirror.";
                     default -> "To pick something up, first move closer. Sometimes a gift is worth more than a weapon.";
                 };
@@ -487,8 +487,8 @@ public final class GameModel {
             case LENS -> { journey.lensFound=true;emit(Event.PICKUP);say("Star crystal",List.of("The crystal holds a tiny moving constellation. You place it carefully in your bag."),false); }
             case BOOK -> say("Astronomer's notebook",List.of("To carry the light, turn the first mirror DOWN, the second RIGHT, and the third LEFT.","A gear keeps the sky turning. A crystal lets the sky be seen. The telescope requires both."),false);
             case BELL_SUN, BELL_MOON, BELL_STAR -> ringBell(p.kind());
-            case LAMP_LEFT, LAMP_MIDDLE, LAMP_RIGHT -> {
-                int bit=p.kind()==LAMP_LEFT?1:p.kind()==LAMP_MIDDLE?2:4;
+            case LAMP_TOP, LAMP_MIDDLE, LAMP_BOTTOM -> {
+                int bit=p.kind()==LAMP_TOP?1:p.kind()==LAMP_MIDDLE?2:4;
                 journey.lanterns^=bit;emit(Event.SELECT);
                 notify(journey.lanternsSolved()?"The outer lanterns shine. The north door opens.":"The lantern changes. Match the keeper's verse.");
             }

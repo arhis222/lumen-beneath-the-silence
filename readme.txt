@@ -18,7 +18,7 @@ From the project directory:
   ./mvnw test
   ./mvnw package
   ./mvnw exec:java
-mvnw installs official Apache Maven locally in .tools and checks its SHA-512 checksum.
+mvnw needs curl, tar and shasum. It installs Apache Maven 3.9.9 locally in .tools and checks its SHA-512 checksum.
 With an installed Maven, the equivalent commands are:
   mvn test
   mvn package
@@ -68,7 +68,7 @@ A malformed/unreadable save does not prevent a new journey.
 From the project directory:
   ./test.sh
 This compiles the game, runs the headless rule/animation/combat checks, and renders
-19 scenario screenshots plus all 13 rooms into target/previews.
+19 scenarios, 13 rooms, four mirror directions and five scrolling views into target/previews.
   ./mvnw test
 also runs the game-rule test entry point.
 

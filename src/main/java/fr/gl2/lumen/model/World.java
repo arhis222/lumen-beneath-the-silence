@@ -8,7 +8,7 @@ import java.util.List;
 public final class World {
     private static final java.util.Map<Integer,List<Area>> FLOOR_CACHE=new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<Integer,List<Decoration>> SCENERY_CACHE=new java.util.concurrent.ConcurrentHashMap<>();
-    public enum Kind {TORIEL, STAR, SIGN, KEY, TEA, GUARDIAN, TREASURE, DOOR, NORI, ECHO, MILO, IRIS, COOKIE, GEAR, LENS, BOOK, BELL_SUN, BELL_MOON, BELL_STAR, LAMP_LEFT, LAMP_MIDDLE, LAMP_RIGHT, MIRROR_A, MIRROR_B, MIRROR_C, ENGINE}
+    public enum Kind {TORIEL, STAR, SIGN, KEY, TEA, GUARDIAN, TREASURE, DOOR, NORI, ECHO, MILO, IRIS, COOKIE, GEAR, LENS, BOOK, BELL_SUN, BELL_MOON, BELL_STAR, LAMP_TOP, LAMP_MIDDLE, LAMP_BOTTOM, MIRROR_A, MIRROR_B, MIRROR_C, ENGINE}
 
     public record Prop(Kind kind, double x, double y, String name, int destination) {
     }
@@ -39,32 +39,6 @@ public final class World {
     }
 
     public record Room(int id, String name, String subtitle, String objective, List<Prop> props) {
-        public Room {
-            // Long rooms keep their entrance landmarks and extend the route beyond one screen.
-            props = props.stream().map(p -> {
-                if (id == 1 && p.kind() == Kind.DOOR && p.destination() == 2)
-                    return new Prop(p.kind(), 930, 126, p.name(), p.destination());
-                if (id == 8) {
-                    if (p.kind() == Kind.DOOR && p.destination() == 6)
-                        return new Prop(p.kind(), 240, 580, p.name(), p.destination());
-                    if (p.kind() == Kind.DOOR && p.destination() == 9)
-                        return new Prop(p.kind(), 450, 470, p.name(), p.destination());
-                    int y = switch (p.kind()) {
-                        case LAMP_LEFT -> 280; case LAMP_MIDDLE -> 360; case LAMP_RIGHT -> 440;
-                        default -> -1;
-                    };
-                    if (y >= 0) return new Prop(p.kind(), 240, y, p.name(), p.destination());
-                    if (p.kind() == Kind.STAR) return new Prop(p.kind(), 350, 520, p.name(), p.destination());
-                }
-                if (id == 10) {
-                    if (p.kind() == Kind.MIRROR_B) return new Prop(p.kind(), 400, p.y(), p.name(), p.destination());
-                    if (p.kind() == Kind.MIRROR_C || p.kind() == Kind.DOOR && p.destination() == 11)
-                        return new Prop(p.kind(), 656, p.y(), p.name(), p.destination());
-                }
-                return p;
-            }).toList();
-        }
-
         public int width() { return id == 1 ? 960 : id == 10 ? 800 : 480; }
         public int height() { return id == 8 ? 600 : 240; }
 
@@ -225,7 +199,7 @@ public final class World {
                     p(Kind.SIGN, 190, 150, "Old sign"), door(240, 28, "Whispering Hall", 1))),
             new Room(1, "Whispering Hall", "02 / A forgotten path", "Find the brass key in the garden to the east.", List.of(
                     p(Kind.STAR, 110, 142, "Resting star"), p(Kind.SIGN, 310, 156, "Door inscription"),
-                    door(240, 28, "Sealed passage", 3), door(240, 220, "Awakening Garden", 0), door(450, 126, "Moon Garden", 2))),
+                    door(240, 28, "Sealed passage", 3), door(240, 220, "Awakening Garden", 0), door(930, 126, "Moon Garden", 2))),
             new Room(2, "Moon Garden", "03 / Things that grow in silence", "Take the key. Return to the sealed door in the hall.", List.of(
                     p(Kind.KEY, 350, 96, "Brass key"), p(Kind.TEA, 132, 166, "Star tea"),
                     p(Kind.SIGN, 240, 146, "Gardener's note"), door(30, 126, "Whispering Hall", 1))),
@@ -244,14 +218,14 @@ public final class World {
             new Room(7, "Clockwork Studio", "08 / The missing piece", "Help Rabbit Kid and collect the clockwork gear.", List.of(
                     p(Kind.MILO,280,108,"Rabbit Kid"),p(Kind.GEAR,156,142,"Clockwork gear"),p(Kind.SIGN,340,178,"Repair sketch"),door(30,126,"Bell Gallery",6))),
             new Room(8, "Lantern Walk", "09 / A pattern in the dark", "Find the keeper's verse. Match the lantern pattern.", List.of(
-                    p(Kind.LAMP_LEFT,144,108,"Left lantern"),p(Kind.LAMP_MIDDLE,240,108,"Middle lantern"),p(Kind.LAMP_RIGHT,336,108,"Right lantern"),
-                    p(Kind.SIGN,110,182,"Keeper's verse"),p(Kind.STAR,360,184,"Resting star"),
-                    door(240,220,"Bell Gallery",6),door(450,126,"Quiet Archive",9),door(240,28,"Mirror Hall",10))),
+                    p(Kind.LAMP_TOP,240,280,"Top lantern"),p(Kind.LAMP_MIDDLE,240,360,"Middle lantern"),p(Kind.LAMP_BOTTOM,240,440,"Bottom lantern"),
+                    p(Kind.SIGN,110,182,"Keeper's verse"),p(Kind.STAR,350,520,"Resting star"),
+                    door(240,580,"Bell Gallery",6),door(450,470,"Quiet Archive",9),door(240,28,"Mirror Hall",10))),
             new Room(9, "Quiet Archive", "10 / A borrowed piece of sky", "Speak to Woshua. Read the book and collect the star crystal.", List.of(
                     p(Kind.IRIS,310,114,"Woshua"),p(Kind.LENS,164,142,"Star crystal"),p(Kind.BOOK,240,180,"Astronomer's notebook"),door(30,126,"Lantern Walk",8))),
             new Room(10, "Mirror Hall", "11 / Turn toward the light", "Read the diagram or the archive notebook. Align the mirrors.", List.of(
-                    p(Kind.MIRROR_A,144,108,"First mirror"),p(Kind.MIRROR_B,240,108,"Second mirror"),p(Kind.MIRROR_C,336,108,"Third mirror"),
-                    p(Kind.SIGN,110,184,"Mirror diagram"),door(240,220,"Lantern Walk",8),door(240,28,"Observatory",11))),
+                    p(Kind.MIRROR_A,144,108,"First mirror"),p(Kind.MIRROR_B,400,108,"Second mirror"),p(Kind.MIRROR_C,656,108,"Third mirror"),
+                    p(Kind.SIGN,110,184,"Mirror diagram"),door(240,220,"Lantern Walk",8),door(656,28,"Observatory",11))),
             new Room(11, "Observatory", "12 / Repair the sky", "Bring the gear and star crystal to the telescope.", List.of(
                     p(Kind.ENGINE,240,110,"Broken telescope"),p(Kind.STAR,110,180,"Resting star"),p(Kind.ECHO,350,170,"Echo Flower"),
                     door(240,220,"Mirror Hall",10),door(240,28,"Chamber of Light",12))),

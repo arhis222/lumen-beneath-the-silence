@@ -20,8 +20,9 @@ state "Active session" as Active {
  state EXPLORE
  state DIALOGUE
  state INVENTORY
- state "Encounter\nsee Figure 13" as Encounter
- EXPLORE --> DIALOGUE : interact()
+ state "Encounter\nsee Figure 14" as Encounter
+ EXPLORE --> DIALOGUE : interact / blocked exit
+ EXPLORE --> EXPLORE : open exit / travel then arrive
  DIALOGUE --> EXPLORE : last page [no battle]
  DIALOGUE --> Encounter : last page [battle]
  EXPLORE --> INVENTORY : I
@@ -35,7 +36,7 @@ state VICTORY
 state DEFEAT
 [*] --> TITLE
 TITLE --> DIALOGUE : newGame()
-TITLE --> EXPLORE : Continue
+TITLE --> EXPLORE : Continue [checkpoint]
 EXPLORE --> VICTORY : treasure
 Encounter --> DEFEAT : HP = 0
 DEFEAT --> EXPLORE : retry()

@@ -17,14 +17,12 @@ actor Player
 participant "Lumen\n(the game system)" as System
 Player -> System : interact with save star
 System --> Player : full health; session checkpoint; confirmation dialogue
-alt save file writable
- System --> Player : checkpoint also stored on disk
-else disk write fails
+opt disk write fails
  System --> Player : warning; session checkpoint remains available
 end
 ... later application launch ...
-Player -> System : choose Continue
 alt valid file loaded
+ Player -> System : choose Continue
  System --> Player : restore saved room, bag and puzzles
 else absent or invalid save file
  System --> Player : new journey remains available

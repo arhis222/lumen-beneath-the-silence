@@ -22,6 +22,10 @@ class "World.Room" as Room <<record>> {
  +id: int
  +name, subtitle, objective: String
  +props: List<Prop>
+ +width(): int
+ +height(): int
+ +floors(): List<Area>
+ +decorations(): List<Decoration>
  +walkable(x,y): boolean
 }
 class "World.Prop" as Prop <<record>> {
@@ -32,11 +36,15 @@ class "World.Prop" as Prop <<record>> {
 }
 World "1" --> "13" Room : ROOMS
 Room "1" --> "0..*" Prop : props
-note right of Prop
-DOOR props use destination as a room id.
-Other props use -1.
-Records describe objects; mutable progress
-and visibility remain in GameModel.
-end note
-
+class "World.Area" as Area <<record>> {
+ +contains(x,y,margin): boolean
+}
+class "World.Decoration" as Decor <<record>> {
+ +kind: Scenery
+ +blocks(x,y): boolean
+}
+enum "World.Scenery" as Scenery
+Room --> "1..*" Area : floors
+Room --> "0..*" Decor : decorations
+Decor --> Scenery
 @enduml

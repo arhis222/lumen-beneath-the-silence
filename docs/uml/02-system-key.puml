@@ -15,13 +15,17 @@ skinparam usecaseBackgroundColor #F0F4FA
 skinparam Padding 8
 actor Player
 participant "Lumen\n(the game system)" as System
-Player -> System : approach and interact with key
-System --> Player : key acquired; bag and world updated
-Player -> System : approach and interact with sealed passage
-alt key is carried
- System --> Player : key consumed; passage unlocked; enter room
-else no key and passage not previously unlocked
- System --> Player : locked-door explanation; remain in hall
+opt collect key before returning to hall
+ Player -> System : take brass key in Moon Garden
+ System --> Player : add key to bag
 end
-
+Player -> System : use north gate in hall
+alt already unlocked
+ System --> Player : enter next room
+else locked and carrying key
+ System --> Player : consume key and open gate
+ System --> Player : enter next room
+else locked without key
+ System --> Player : explain lock and stay in hall
+end
 @enduml

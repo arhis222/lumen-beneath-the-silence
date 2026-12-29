@@ -20,7 +20,7 @@ state TARGET
 state ACT_MENU
 state ITEM_MENU
 state MERCY_MENU
-state "Timed turn\nsee Figure 16" as Turn
+state "Timed turn\nsee Figure 15" as Turn
 state DIALOGUE
 state EXPLORE
 [*] --> CHOICE

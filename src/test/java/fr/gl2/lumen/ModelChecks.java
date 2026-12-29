@@ -56,19 +56,6 @@ public final class ModelChecks {
     }
 
     public static void open(GameModel m, double x, double y) {
-        // Original scenario landmarks map to their new locations in the expanded levels.
-        if(m.room().id()==1 && x==450 && y==126)x=930;
-        if(m.room().id()==8) {
-            if(x==240&&y==220)y=580;
-            else if(x==450&&y==126)y=470;
-            else if(y==108) {y=x==144?280:x==240?360:440;x=240;}
-            else if(x==360&&y==184){x=350;y=520;}
-        }
-        if(m.room().id()==10) {
-            if(x==240&&y==28)x=656;
-            else if(y==108&&x==240)x=400;
-            else if(y==108&&x==336)x=656;
-        }
         walk(m, x, y);
         m.interact();
         for(int i=0;i<10&&m.transitioning();i++)m.tick(.05);
@@ -80,7 +67,7 @@ public final class ModelChecks {
         m.newGame();
         dismiss(m);
         open(m, 240, 28);
-        open(m, 450, 126);
+        open(m, 930, 126);
         open(m, 350, 96);
         open(m, 132, 166);
         open(m, 30, 126);
@@ -110,39 +97,55 @@ public final class ModelChecks {
     public static void finishJourney(GameModel m) throws Exception {
         open(m,240,28); // Atrium
         open(m,450,126);open(m,290,108);open(m,170,148);
-        check(m.journey().journal && m.journey().cookie, "Napstablook gives a readable journal and the inn has a slice of pie");
+        check(m.journey().journal() && m.journey().cookie(), "Napstablook gives a readable journal and the inn has a slice of pie");
         open(m,30,126);open(m,240,28); // Bell Gallery
         open(m,240,28);check(m.room().id()==6,"Melody lock blocks an unsolved gallery");
-        open(m,144,104);check(m.journey().melodyStep==0,"Wrong first bell resets melody");
+        open(m,144,104);check(m.journey().melodyStep()==0,"Wrong first bell resets melody");
         open(m,240,104);open(m,336,104);open(m,144,104);
-        check(m.journey().melodySolved,"Moon-star-sun completes the melody");
+        check(m.journey().melodySolved(),"Moon-star-sun completes the melody");
         open(m,450,126);open(m,280,108);open(m,156,142);
         check(m.inventoryItem(3)==GameModel.Item.GEAR,"Solved melody releases the gear into the bag");
         open(m,30,126);open(m,240,28); // Lantern Walk
         open(m,240,28);check(m.room().id()==8,"Wrong lantern pattern blocks the mirror hall");
-        open(m,240,108);open(m,144,108);open(m,336,108);
+        open(m,240,360);open(m,240,280);open(m,240,440);
         check(!m.journey().lanternsSolved(),"All three lanterns lit is not the solution");
-        open(m,240,108);check(m.journey().lanternsSolved(),"Outer lanterns unlock the passage");
-        open(m,450,126);open(m,310,114);open(m,240,180);open(m,164,142);
+        open(m,240,360);check(m.journey().lanternsSolved(),"Outer lanterns unlock the passage");
+        open(m,450,470);open(m,310,114);open(m,240,180);open(m,164,142);
         check(m.inventoryItem(4)==GameModel.Item.LENS,"Archive lens enters the bag");
         open(m,30,126);open(m,240,28); // Mirror Hall
-        open(m,240,28);check(m.room().id()==10,"Unaligned mirrors block the observatory");
-        open(m,144,108);open(m,144,108);open(m,240,108);
-        open(m,336,108);open(m,336,108);open(m,336,108);
+        open(m,656,28);check(m.room().id()==10,"Unaligned mirrors block the observatory");
+        open(m,144,108);open(m,144,108);open(m,400,108);
+        open(m,656,108);open(m,656,108);open(m,656,108);
         check(m.journey().mirrorsSolved(),"Down-right-left aligns the mirror beam");
-        open(m,240,28);open(m,240,28);
+        open(m,656,28);open(m,240,28);
         check(m.room().id()==11,"The unlit bridge blocks the treasure chamber");
         open(m,240,110);
-        check(m.journey().restored && m.inventoryItem(3)==GameModel.Item.EMPTY && m.inventoryItem(4)==GameModel.Item.EMPTY,"Telescope consumes gear and lens and opens the bridge");
+        check(m.journey().restored() && m.inventoryItem(3)==GameModel.Item.EMPTY && m.inventoryItem(4)==GameModel.Item.EMPTY,"Telescope consumes gear and lens and opens the bridge");
         open(m,110,180);GameModel.SaveData progress=m.saveData();
         Path file=Files.createTempDirectory("lumen-journey").resolve("save.properties");SaveStore store=new SaveStore(file);store.save(progress);
         check(store.load().orElseThrow().equals(progress),"All new puzzle and item progress survives saving");
         GameModel restored=new GameModel();restored.installCheckpoint(store.load().orElseThrow());restored.continueGame();
-        check(restored.journey().restored && restored.journey().mirrorsSolved() && restored.journey().journal,"Loading restores the expanded journey");
+        check(restored.journey().restored() && restored.journey().mirrorsSolved() && restored.journey().journal(),"Loading restores the expanded journey");
         open(m,240,28);open(m,240,100);
     }
 
     public static void main(String[] args) throws Exception {
+        Path corrupt = Files.createTempFile("lumen-corrupt", ".properties");
+        try {
+            SaveStore store = new SaveStore(corrupt);
+            for (String invalid : new String[]{"key=" + (char)92 + "uZZZZ", "key=maybe", "journey=3,0,0,0,0,false,false,false,false,false,false,false"}) {
+                GameModel session = new GameModel();
+                session.newGame();
+                store.save(session.saveData());
+                Files.writeString(corrupt, "\n" + invalid, StandardOpenOption.APPEND);
+                boolean rejected = false;
+                try { store.load(); }
+                catch (java.io.IOException expected) { rejected = true; }
+                check(rejected, "Invalid save must reach the controller as an IOException");
+            }
+        } finally {
+            Files.deleteIfExists(corrupt);
+        }
         AnimationChecks.verify();
         WorldChecks.verify();
         CombatChecks.verify();
@@ -155,7 +158,7 @@ public final class ModelChecks {
         check(m.room().id() == 1, "North door leads to hallway");
         open(m, 240, 28);
         check(m.room().id() == 1 && !m.gate(), "Locked gate rejects missing key");
-        open(m, 450, 126);
+        open(m, 930, 126);
         check(m.room().id() == 2, "East door leads to garden");
         open(m, 350, 96);
         check(m.key(), "Key enters inventory");
@@ -249,10 +252,10 @@ public final class ModelChecks {
         try(var in=Files.newInputStream(file)){legacy.load(in);}legacy.remove("journey");
         try(var out=Files.newOutputStream(file)){legacy.store(out,"Legacy save");}
         check(store.load().orElseThrow().journey().isEmpty(),"Original save files without expanded progress still load");
-        GameModel snack=new GameModel();Journey snackProgress=new Journey();snackProgress.cookieFound=true;snackProgress.cookie=true;
+        GameModel snack=new GameModel();Journey snackProgress=Journey.decode("0,0,0,0,0,false,false,false,true,true,false,false");
         snack.installCheckpoint(new GameModel.SaveData(5,240,190,10,0,false,false,false,false,false,0,0,snackProgress.encode()));snack.continueGame();snack.inventory();snack.selectInventorySlot(2);snack.confirm();
-        check(snack.hp()==18 && !snack.journey().cookie,"The butterscotch pie heals and cannot be used twice");
+        check(snack.hp()==18 && !snack.journey().cookie(),"The butterscotch pie heals and cannot be used twice");
         snack.confirm();check(snack.hp()==18,"An emptied biscuit pocket cannot heal again");
-        System.out.println("PASS: " + checks + " meaningful game-rule checks (both endings, defeat, collisions, inventory, save, pause)");
+        System.out.println("PASS: " + checks + " game-rule checks (both endings, defeat, collisions, inventory, save, pause)");
     }
 }

@@ -2,7 +2,7 @@
 
 Sixteen editable PlantUML diagrams document the implemented adventure. Analysis uses a single system boundary and conceptual classes without methods; design uses real Java classes, method calls and guarded state transitions.
 
-Sources are `.puml`. PNG files are used by the report; SVG versions are supplied for vector editing and printing. Figures retain the numbers in their source filenames. Figures 15 and 16 extend the world and timed-turn details without renumbering earlier references.
+Sources are `.puml`. PNG and SVG files are standalone previews. The PDF embeds TikZ vectors. Figures retain the numbers in their source filenames. Figure 9 describes room geometry. Figure 10 traces the save action through MVC. Figures 13 to 16 cover session, combat and melody states.
 
 To regenerate with PlantUML 1.2025.10 and Java:
 

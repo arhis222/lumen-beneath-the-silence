@@ -1,8 +1,12 @@
 [
   {
-    "part": "Overview",
+    "page": 1,
     "title": "Lumen - Beneath the Silence",
     "blocks": [
+      {
+        "type": "p",
+        "text": "Overview"
+      },
       {
         "type": "p",
         "text": "Software engineering project | INFO5 | 2026-2027"
@@ -12,141 +16,212 @@
         "text": "Analysis, design, user manual and project review"
       },
       {
-        "type": "figure",
-        "file": "docs/screenshots/garden.png",
-        "caption": "The implemented adventure: original Undertale resources in a Java desktop application.",
-        "maxheight": 240
+        "type": "p",
+        "text": "Arhan UNAY · Adam TAWFIK · Rayyan BACHARI"
       }
     ]
   },
   {
-    "part": "Overview",
-    "title": "Reading guide and delivery scope",
+    "page": 2,
+    "title": "Table of contents",
     "blocks": [
       {
         "type": "p",
-        "text": "The report follows the four sections required by the project brief. Analysis defines what the system does, design explains how it is built, the manual enables use without reading source code, and the review discusses validation and tradeoffs."
-      },
-      {
-        "type": "table",
-        "headers": [
-          "Part",
-          "Contents"
-        ],
-        "rows": [
-          [
-            "A. Analysis",
-            "Scope, actors, ten use cases, three system sequences, conceptual classes and implementation mapping."
-          ],
-          [
-            "B. Design",
-            "MVC architecture, concrete class diagrams, three implementation sequences, session, encounter and melody state models."
-          ],
-          [
-            "C. User manual",
-            "Installation, controls, inventory, navigation, encounter, checkpoints and recovery."
-          ],
-          [
-            "D. Review",
-            "Modeling tools, difficulties and solutions, validation, limitations and requirement traceability."
-          ]
-        ],
-        "widths": null
-      },
-      {
-        "type": "h",
-        "text": "How to read the UML"
+        "text": "3 — A1. Purpose and functional specification"
       },
       {
         "type": "p",
-        "text": "An actor represents something outside the application. Solid association lines connect classes; arrowheads express navigability or dependencies. A filled diamond denotes ownership/composition. Multiplicities describe the number of related instances. Guards are written in brackets. In state diagrams, a slash introduces an effect. Dashed return messages in sequences are responses."
+        "text": "4 — A2. Actors and vocabulary"
       },
       {
         "type": "p",
-        "text": "System sequence diagrams contain no Java calls. Design sequences use the real method names. Conceptual classes deliberately have no operations. Software diagrams select useful members rather than reproducing every getter. A label such as Timed turn or Active session is a diagram grouping, not an additional Java Mode constant."
-      },
-      {
-        "type": "h",
-        "text": "Files to deliver"
+        "text": "5 — A3. Use-case overview"
       },
       {
         "type": "p",
-        "text": "The source archive contains rapport.pdf, readme.txt, all build inputs, the Maven launcher, tests and editable UML sources. There is no database, so install_bd.sql is not applicable."
+        "text": "6 — A4. Use cases UC01-UC03"
+      },
+      {
+        "type": "p",
+        "text": "7 — A5. Use cases UC04-UC05"
+      },
+      {
+        "type": "p",
+        "text": "8 — A6. Use case UC06 - Resolve an encounter"
+      },
+      {
+        "type": "p",
+        "text": "9 — A7. Use cases UC07-UC10"
+      },
+      {
+        "type": "p",
+        "text": "10 — A8. System sequence - key and sealed passage"
+      },
+      {
+        "type": "p",
+        "text": "11 — A9. System sequence - peaceful resolution"
+      },
+      {
+        "type": "p",
+        "text": "12 — A10. System sequence - save and resume"
+      },
+      {
+        "type": "p",
+        "text": "13 — A11. Conceptual domain model"
+      },
+      {
+        "type": "p",
+        "text": "14 — A12. From domain concepts to implementation"
+      },
+      {
+        "type": "p",
+        "text": "15 — B1. Architecture and MVC responsibilities"
+      },
+      {
+        "type": "p",
+        "text": "16 — B2. Software classes - MVC collaborators"
+      },
+      {
+        "type": "p",
+        "text": "17 — B3. Software classes - session and progress"
+      },
+      {
+        "type": "p",
+        "text": "18 — B4. Software classes - static world"
+      },
+      {
+        "type": "p",
+        "text": "19 — B5. Design sequence - input through MVC"
+      },
+      {
+        "type": "p",
+        "text": "20 — B6. Design sequence - timed attack"
+      },
+      {
+        "type": "p",
+        "text": "21 — B7. Design sequence - loading and continuing"
+      },
+      {
+        "type": "p",
+        "text": "22 — B8. Session state model"
+      },
+      {
+        "type": "p",
+        "text": "23 — B9. Encounter menu state model"
+      },
+      {
+        "type": "p",
+        "text": "24 — B10. Encounter timing and damage phases"
+      },
+      {
+        "type": "p",
+        "text": "25 — B11. Melody progression state model"
+      },
+      {
+        "type": "p",
+        "text": "26 — B12. Data, update loop and rendering decisions"
+      },
+      {
+        "type": "p",
+        "text": "27 — C1. Install, compile and launch"
+      },
+      {
+        "type": "p",
+        "text": "28 — C2. Controls and the bag"
+      },
+      {
+        "type": "p",
+        "text": "29 — C3. Route through the first rooms"
+      },
+      {
+        "type": "p",
+        "text": "30 — C4. Later rooms and the treasure"
+      },
+      {
+        "type": "p",
+        "text": "31 — C5. Encounter, pause and troubleshooting"
+      },
+      {
+        "type": "p",
+        "text": "32 — D1. Modeling and design assessment"
+      },
+      {
+        "type": "p",
+        "text": "33 — D2. Difficulties and implemented solutions"
+      },
+      {
+        "type": "p",
+        "text": "34 — D3. Validation evidence and limitations"
+      },
+      {
+        "type": "p",
+        "text": "35 — D4. Requirement-to-code traceability"
+      },
+      {
+        "type": "p",
+        "text": "36 — D5. Sources and delivery checklist"
+      },
+      {
+        "type": "p",
+        "text": "37 — D6. Lessons and next steps"
       }
     ]
   },
   {
-    "part": "A. Analysis",
+    "page": 3,
     "title": "A1. Purpose and functional specification",
     "blocks": [
+      {
+        "type": "p",
+        "text": "A. Analysis"
+      },
       {
         "type": "p",
         "text": "The player controls one character exploring a small underground world. Progress requires observing signs, talking to characters, obtaining and using objects, resolving a hostile encounter and opening the final treasure."
       },
       {
-        "type": "table",
-        "headers": [
-          "ID",
-          "Requirement",
-          "Acceptance condition"
-        ],
-        "rows": [
-          [
-            "FR01",
-            "Start and continue a journey",
-            "New game shows opening dialogue; Continue restores a valid checkpoint."
-          ],
-          [
-            "FR02",
-            "Move and change rooms",
-            "Normalized movement respects room bounds and column obstacles; E activates nearby passages."
-          ],
-          [
-            "FR03",
-            "Observe and interact",
-            "NPCs and signs provide paged English dialogue or contextual clues."
-          ],
-          [
-            "FR04",
-            "Collect and carry objects",
-            "Collected objects disappear and their fixed bag pockets reflect possession."
-          ],
-          [
-            "FR05",
-            "Use objects appropriately",
-            "Tea/pie heal; key opens one gate; gear and crystal repair the telescope; journal supplies clues."
-          ],
-          [
-            "FR06",
-            "Handle hostility",
-            "FIGHT, ACT, ITEM and MERCY support timed attacks, defense, peace or retreat."
-          ],
-          [
-            "FR07",
-            "Solve gates",
-            "Melody, lantern and mirror conditions control northward progression."
-          ],
-          [
-            "FR08",
-            "Save and recover",
-            "Stars restore health and capture progress; restart can load the disk checkpoint."
-          ],
-          [
-            "FR09",
-            "Discover a treasure",
-            "Only the repaired observatory route leads to the final chest and victory."
-          ],
-          [
-            "FR10",
-            "Control the session",
-            "Pause, retry, restart, return to title and mute sound are supported."
-          ]
-        ],
-        "widths": [
-          0.12,
-          0.29,
-          0.59
-        ]
+        "type": "p",
+        "text": "ID & Requirement & Acceptance condition"
+      },
+      {
+        "type": "p",
+        "text": "Functional Requirement 01 & Start and continue a journey & New game shows opening dialogue; Continue restores a valid checkpoint."
+      },
+      {
+        "type": "p",
+        "text": "Functional Requirement 02 & Move and change rooms & Normalized movement respects room bounds and solid scenery; walking through an opening or pressing E at a passage changes room."
+      },
+      {
+        "type": "p",
+        "text": "Functional Requirement 03 & Observe and interact & NPCs and signs provide paged English dialogue or contextual clues."
+      },
+      {
+        "type": "p",
+        "text": "Functional Requirement 04 & Collect and carry objects & Collected objects disappear and their fixed bag pockets reflect possession."
+      },
+      {
+        "type": "p",
+        "text": "Functional Requirement 05 & Use objects appropriately & Tea/pie heal; key opens one gate; gear and crystal repair the telescope; journal supplies clues."
+      },
+      {
+        "type": "p",
+        "text": "Functional Requirement 06 & Handle hostility & FIGHT, ACT, ITEM and MERCY support timed attacks, defense, peace or retreat."
+      },
+      {
+        "type": "p",
+        "text": "Functional Requirement 07 & Solve gates & Melody, lantern and mirror conditions control northward progression."
+      },
+      {
+        "type": "p",
+        "text": "Functional Requirement 08 & Save and recover & Stars restore health and capture progress; restart can load the disk checkpoint."
+      },
+      {
+        "type": "p",
+        "text": "Functional Requirement 09 & Discover a treasure & Only the repaired observatory route leads to the final chest and victory."
+      },
+      {
+        "type": "p",
+        "text": "Functional Requirement 10 & Control the session & Pause, retry, restart, return to title and mute sound are supported."
       },
       {
         "type": "p",
@@ -155,11 +230,15 @@
     ]
   },
   {
-    "part": "A. Analysis",
+    "page": 4,
     "title": "A2. Actors and vocabulary",
     "blocks": [
       {
-        "type": "h",
+        "type": "p",
+        "text": "A. Analysis"
+      },
+      {
+        "type": "p",
         "text": "System boundary"
       },
       {
@@ -167,12 +246,12 @@
         "text": "The Player is the sole functional actor. Toriel, Froggit, Napstablook, Rabbit Kid, Woshua and Echo Flowers are the characters of the game and internal domain elements."
       },
       {
-        "type": "h",
+        "type": "p",
         "text": "Glossary"
       },
       {
         "type": "p",
-        "text": "<b>Room:</b> a 480 x 240 world-coordinate area. <b>Prop:</b> an interactive NPC, item, sign, puzzle part or passage. <b>Passage:</b> a DOOR prop with a destination room id. <b>Bag:</b> eight fixed visual pockets. <b>Checkpoint:</b> validated progress sufficient to resume exploration. <b>Encounter:</b> a sequence of player choices and SOUL defense phases. <b>Kindness:</b> progress toward peaceful resolution. <b>Journey:</b> puzzle and later collectible progress."
+        "text": "Room: a map area of 480 x 240 world units; the Whispering Hall, Lantern Walk and Mirror Hall are larger and scroll. Prop: an interactive NPC, item, sign, puzzle part or passage. Passage: a DOOR prop with a destination room id. Bag: eight fixed visual pockets. Checkpoint: validated progress sufficient to resume exploration. Encounter: a sequence of player choices and SOUL defense phases. Kindness: progress toward peaceful resolution. Journey: puzzle and later collectible progress."
       },
       {
         "type": "p",
@@ -181,17 +260,21 @@
     ]
   },
   {
-    "part": "A. Analysis",
+    "page": 5,
     "title": "A3. Use-case overview",
     "blocks": [
       {
-        "type": "p",
-        "text": "The ten use cases describe complete player goals. Movement and confirmation are steps inside these goals, rather than independent use cases. No include/extend relation is added solely to decompose buttons."
-      },
-      {
         "type": "figure",
         "file": "docs/uml/01-use-cases.png",
-        "caption": "Figure 1. Player goals within the Lumen system boundary."
+        "caption": "Player goals within the Lumen system boundary."
+      },
+      {
+        "type": "p",
+        "text": "A. Analysis"
+      },
+      {
+        "type": "p",
+        "text": "The ten use cases describe complete player goals. Movement and confirmation are steps inside these goals, rather than independent use cases. No include/extend relation is added solely to decompose buttons."
       },
       {
         "type": "p",
@@ -200,61 +283,69 @@
     ]
   },
   {
-    "part": "A. Analysis",
+    "page": 6,
     "title": "A4. Use cases UC01-UC03",
     "blocks": [
       {
-        "type": "h",
+        "type": "p",
+        "text": "A. Analysis"
+      },
+      {
+        "type": "p",
         "text": "UC01 - Start or continue a journey"
       },
       {
         "type": "p",
-        "text": "<b>Actor:</b> Player. <b>Trigger:</b> choose Begin or Continue on the title screen. <b>Precondition:</b> title screen displayed. <b>Main flow:</b> Begin resets room, health, items, encounter and puzzle progress, establishes a session checkpoint and presents the opening pages; completing them enters exploration. Continue restores the installed checkpoint and enters exploration. <b>Alternative:</b> Continue is unavailable when no checkpoint exists. A missing or malformed disk file leaves a new journey available. <b>Postcondition:</b> the hero is at a valid position with coherent progress. New game does not automatically overwrite the disk save; a star is needed for disk persistence."
+        "text": "Actor: Player. Trigger: choose Begin or Continue on the title screen. Precondition: title screen displayed. Main flow: Begin resets room, health, items, encounter and puzzle progress, establishes a session checkpoint and presents the opening pages; completing them enters exploration. Continue restores the installed checkpoint and enters exploration. Alternative: Continue is unavailable when no checkpoint exists. A missing or malformed disk file leaves a new journey available. Postcondition: the hero is at a valid position with coherent progress. New game does not automatically overwrite the disk save; a star is needed for disk persistence."
       },
       {
-        "type": "h",
+        "type": "p",
         "text": "UC02 - Explore and travel"
       },
       {
         "type": "p",
-        "text": "<b>Precondition:</b> exploration. The player presses movement keys; the system normalizes diagonal movement, checks each coordinate axis against Room.walkable and updates facing. The player approaches a passage and confirms. An open passage moves to its destination and places the hero near the matching return passage. <b>Alternatives:</b> walls stop movement; a locked passage explains its prerequisite and keeps the current room. At the moon gate, a carried key is consumed and the gate remains unlocked. <b>Postcondition:</b> the hero remains in a walkable position in the current or destination room."
+        "text": "Precondition: exploration. The player presses movement keys; the system normalizes diagonal movement, checks each coordinate axis against Room.walkable and updates facing. The player walks through the opening of a passage, or approaches it and confirms. An open passage moves to its destination and places the hero near the matching return passage. Alternatives: walls stop movement; a locked passage explains its prerequisite and keeps the current room. At the moon gate, a carried key is consumed and the gate remains unlocked. Postcondition: the hero remains in a walkable position in the current or destination room."
       },
       {
-        "type": "h",
+        "type": "p",
         "text": "UC03 - Observe or talk"
       },
       {
         "type": "p",
-        "text": "<b>Precondition:</b> exploration and a visible nearby sign or character. The nearest visible prop within 31 world units is selected. Confirm starts dialogue with a speaker and pages of text. Characters appear progressively with typing sounds. Confirm first reveals an unfinished page, then advances a finished page. The final page normally returns to exploration; Froggit instead begins the encounter. <b>Alternative:</b> with no nearby prop, a hint requests closer positioning. Dialogue does not grant unrestricted movement."
+        "text": "Precondition: exploration and a visible nearby sign or character. The nearest visible prop within 31 world units is selected. Confirm starts dialogue with a speaker and pages of text. Characters appear progressively with typing sounds. Confirm first reveals an unfinished page, then advances a finished page. The final page normally returns to exploration; Froggit instead begins the encounter. Alternative: with no nearby prop, a hint requests closer positioning. Dialogue does not grant unrestricted movement."
       }
     ]
   },
   {
-    "part": "A. Analysis",
+    "page": 7,
     "title": "A5. Use cases UC04-UC05",
     "blocks": [
       {
-        "type": "h",
+        "type": "p",
+        "text": "A. Analysis"
+      },
+      {
+        "type": "p",
         "text": "UC04 - Collect an object"
       },
       {
         "type": "p",
-        "text": "<b>Actor:</b> Player. <b>Precondition:</b> exploration, object visible and within interaction distance. <b>Main flow:</b> the player confirms at the object; the system changes the possession flag or quantity, emits a pickup event and presents acquisition text. On returning to exploration, the world no longer displays a collected one-time object and the corresponding bag pocket is occupied. <b>Exception:</b> the clockwork gear cannot be collected before the melody is solved. The system explains the musical lock without changing possession. <b>Postcondition:</b> possession and visibility agree. Key, tea, pie, gear and crystal are pickups. The archive book supplies text; the portable journal is given by Napstablook, so the book is not falsely treated as another pickup."
+        "text": "Actor: Player. Precondition: exploration, object visible and within interaction distance. Main flow: the player confirms at the object; the system changes the possession flag or quantity, emits a pickup event and presents acquisition text. On returning to exploration, the world no longer displays a collected one-time object and the corresponding bag pocket is occupied. Exception: the clockwork gear cannot be collected before the melody is solved. The system explains the musical lock without changing possession. Postcondition: possession and visibility agree. Key, tea, pie, gear and crystal are pickups. The archive book supplies text; the portable journal is given by Napstablook, so the book is not falsely treated as another pickup."
       },
       {
-        "type": "h",
+        "type": "p",
         "text": "UC05 - Inspect or use the bag"
       },
       {
         "type": "p",
-        "text": "<b>Precondition:</b> exploration. Press I to open the eight-pocket bag. Arrows/WASD select a pocket, including empty pockets; selection wraps between rows and columns. The selected entry shows its original image, description and available action. Confirm or the Use button performs that item action. Tea restores up to 12 HP, pie up to 8 HP, both capped at 24. At full health they remain unconsumed during exploration. The journal opens clue dialogue. Key, gear and crystal explain their use location. I or Esc closes the bag."
+        "text": "Precondition: exploration. Press I to open the eight-pocket bag. Arrows/WASD select a pocket, including empty pockets; selection wraps between rows and columns. The selected entry shows its original image, description and available action. Confirm or the Use button performs that item action. Tea restores up to 12 HP, pie up to 8 HP, both capped at 24. At full health they remain unconsumed during exploration. The journal opens clue dialogue. Key, gear and crystal explain their use location. I or Esc closes the bag."
       },
       {
         "type": "p",
-        "text": "<b>Alternatives:</b> an empty pocket displays an empty-pocket message; the bag cannot be opened during defense or an action menu, where ITEM offers available healing supplies instead. <b>Postcondition:</b> the hero returns to exploration or journal dialogue; consumed supplies disappear. The key is consumed at its passage and the gear/crystal are used together at the telescope, not by pressing Use in the bag."
+        "text": "Alternatives: an empty pocket displays an empty-pocket message; the bag cannot be opened during defense or an action menu, where ITEM offers available healing supplies instead. Postcondition: the hero returns to exploration or journal dialogue; consumed supplies disappear. The key is consumed at its passage and the gear/crystal are used together at the telescope, not by pressing Use in the bag."
       },
       {
-        "type": "h",
+        "type": "p",
         "text": "Object invariants"
       },
       {
@@ -264,15 +355,19 @@
     ]
   },
   {
-    "part": "A. Analysis",
+    "page": 8,
     "title": "A6. Use case UC06 - Resolve an encounter",
     "blocks": [
       {
         "type": "p",
-        "text": "<b>Trigger:</b> finish Froggit dialogue. <b>Preconditions:</b> guardian unresolved; player has positive health. <b>Main flow:</b> the system displays four action buttons. FIGHT selects a target and starts one right-to-left timing sweep lasting 2.8 seconds. Confirm stops it; proximity to the center determines damage. A missing confirmation causes zero damage. After a one-second result, a surviving foe starts a six-second defense phase. The player moves the SOUL inside the arena; surviving restores the action menu."
+        "text": "A. Analysis"
       },
       {
-        "type": "h",
+        "type": "p",
+        "text": "Trigger: finish Froggit dialogue. Preconditions: guardian unresolved; player has positive health. Main flow: the system displays four action buttons. FIGHT selects a target and starts one right-to-left timing sweep lasting 2.8 seconds. Confirm stops it; proximity to the center determines damage. A missing confirmation causes zero damage. After a one-second result, a surviving foe starts a six-second defense phase. The player moves the SOUL inside the arena; surviving restores the action menu."
+      },
+      {
+        "type": "p",
         "text": "Peaceful alternative"
       },
       {
@@ -280,7 +375,7 @@
         "text": "ACT offers Check, Talk and Compliment. Check provides information; Talk or Compliment increases kindness up to three. Two calming actions make Spare succeed. Each ACT action still consumes a turn and leads through the result and defense phases. MERCY then offers Spare or Flee. Successful Spare resolves the guardian peacefully and opens the path; premature Spare explains that the foe is not ready and begins another defense. Flee returns to exploration without resolving the guardian."
       },
       {
-        "type": "h",
+        "type": "p",
         "text": "Healing and cancellation"
       },
       {
@@ -288,7 +383,7 @@
         "text": "ITEM lists carried tea or pie. Consuming one heals and uses the turn. With no healing item, ITEM keeps the main action menu and reports the absence. X or Esc cancels a submenu without using a turn. During combat the implementation permits consuming a supply even at full HP; this differs from exploration bag use and is documented rather than hidden."
       },
       {
-        "type": "h",
+        "type": "p",
         "text": "Defeat and postconditions"
       },
       {
@@ -298,19 +393,23 @@
     ]
   },
   {
-    "part": "A. Analysis",
+    "page": 9,
     "title": "A7. Use cases UC07-UC10",
     "blocks": [
       {
-        "type": "h",
+        "type": "p",
+        "text": "A. Analysis"
+      },
+      {
+        "type": "p",
         "text": "UC07 - Solve the puzzle gates"
       },
       {
         "type": "p",
-        "text": "<b>Precondition:</b> reach the gallery after the guardian. Read a clue and activate nearby puzzle props. Melody accepts Moon, Star, Sun; a wrong note clears the prefix, except Moon immediately starts a new valid prefix. A solved melody stays solved and releases the gear. Lanterns toggle bits and require only left and right lit. Mirrors rotate cyclically through Up, Right, Down, Left and require Down, Right, Left. Each north passage checks its condition at travel time. These conditions are deterministic and retryable; no puzzle can permanently trap the hero."
+        "text": "Precondition: reach the gallery after the guardian. Read a clue and activate nearby puzzle props. Melody accepts Moon, Star, Sun; a wrong note clears the prefix, except Moon immediately starts a new valid prefix. A solved melody stays solved and releases the gear. Lanterns toggle bits and require only the top and bottom lights on. Mirrors rotate cyclically through Up, Right, Down, Left and require Down, Right, Left. Each north passage checks its condition at travel time. These conditions are deterministic and retryable; no puzzle can permanently trap the hero."
       },
       {
-        "type": "h",
+        "type": "p",
         "text": "UC08 - Save at a star"
       },
       {
@@ -318,7 +417,7 @@
         "text": "In exploration, interact with a star. Health becomes 24; a session checkpoint captures position, inventory and puzzle progress; a SAVE event requests disk persistence through the controller. Confirmation dialogue appears. A failed disk write displays a warning, while the session checkpoint remains usable. A later application launch validates and installs a saved checkpoint; Continue explicitly resumes it. Combat bullets and a partially completed timing sweep are never persisted."
       },
       {
-        "type": "h",
+        "type": "p",
         "text": "UC09 - Open the treasure"
       },
       {
@@ -326,7 +425,7 @@
         "text": "Carry both telescope parts to the observatory and interact with its engine prop. Missing parts cause explanatory text. With both parts found, restoration sets restored=true and opens the route to the Chamber of Light. Interacting with the final chest enters VICTORY and presents an ending according to how the guardian was resolved. Confirm on the ending starts a new journey."
       },
       {
-        "type": "h",
+        "type": "p",
         "text": "UC10 - Control the session"
       },
       {
@@ -336,17 +435,21 @@
     ]
   },
   {
-    "part": "A. Analysis",
+    "page": 10,
     "title": "A8. System sequence - key and sealed passage",
     "blocks": [
       {
-        "type": "p",
-        "text": "The two visible interactions connect possession to room progression. The diagram makes no assumptions about classes or storage."
-      },
-      {
         "type": "figure",
         "file": "docs/uml/02-system-key.png",
-        "caption": "Figure 2. UC04 pickup followed by UC02 passage interaction."
+        "caption": "UC04 pickup followed by UC02 passage interaction."
+      },
+      {
+        "type": "p",
+        "text": "A. Analysis"
+      },
+      {
+        "type": "p",
+        "text": "The two visible interactions connect possession to room progression. The diagram makes no assumptions about classes or storage."
       },
       {
         "type": "p",
@@ -355,17 +458,21 @@
     ]
   },
   {
-    "part": "A. Analysis",
+    "page": 11,
     "title": "A9. System sequence - peaceful resolution",
     "blocks": [
       {
-        "type": "p",
-        "text": "This scenario illustrates one successful branch of UC06. The player alternates social actions and defense before requesting mercy."
-      },
-      {
         "type": "figure",
         "file": "docs/uml/03-system-encounter.png",
-        "caption": "Figure 3. Two calming actions followed by Spare."
+        "caption": "Two calming actions followed by Spare."
+      },
+      {
+        "type": "p",
+        "text": "A. Analysis"
+      },
+      {
+        "type": "p",
+        "text": "This scenario illustrates one successful branch of UC06. The player alternates social actions and defense before requesting mercy."
       },
       {
         "type": "p",
@@ -374,100 +481,94 @@
     ]
   },
   {
-    "part": "A. Analysis",
+    "page": 12,
     "title": "A10. System sequence - save and resume",
     "blocks": [
+      {
+        "type": "figure",
+        "file": "docs/uml/04-system-save.png",
+        "caption": "UC08 persistence success and failure alternatives."
+      },
+      {
+        "type": "p",
+        "text": "A. Analysis"
+      },
       {
         "type": "p",
         "text": "The observable contract separates saving within the running session from a successful file write and a later application restart."
       },
       {
-        "type": "figure",
-        "file": "docs/uml/04-system-save.png",
-        "caption": "Figure 4. UC08 persistence success and failure alternatives."
-      },
-      {
         "type": "p",
-        "text": "A save confirmation reflects the restored health and session checkpoint. Disk success is not a second interactive step; the system records it through the SAVE event. If file loading fails on restart, a new game is still possible."
+        "text": "The star restores health and creates a session checkpoint immediately. A write failure displays a warning. After restart, Continue uses the last valid file on disk."
       }
     ]
   },
   {
-    "part": "A. Analysis",
+    "page": 13,
     "title": "A11. Conceptual domain model",
     "blocks": [
+      {
+        "type": "figure",
+        "file": "docs/uml/05-analysis-classes.png",
+        "caption": "Analysis classes, associations and multiplicities."
+      },
+      {
+        "type": "p",
+        "text": "A. Analysis"
+      },
       {
         "type": "p",
         "text": "This diagram identifies concepts needed to describe the adventure. It deliberately contains no methods or technical GUI classes, following the analysis/design distinction."
       },
       {
-        "type": "figure",
-        "file": "docs/uml/05-analysis-classes.png",
-        "caption": "Figure 5. Analysis classes, associations and multiplicities."
-      },
-      {
         "type": "p",
-        "text": "Item means an item type in the limited demo. A room may offer an object while the bag carries that type; acquisition visibility is progress-dependent. Passage conditions and Puzzle progress are conceptual. They do not claim that the implementation contains Java Passage, Hero or Bag classes."
+        "text": "Each collectible is either available in a room, carried in the bag or consumed. The brass key leaves the bag when the sealed passage opens. An item has at most one room or one bag as its container. The bag has eight pockets and supports six item types."
       }
     ]
   },
   {
-    "part": "A. Analysis",
+    "page": 14,
     "title": "A12. From domain concepts to implementation",
     "blocks": [
       {
         "type": "p",
-        "text": "The domain model is not a promise of one Java class per concept. The following mapping explains deliberate consolidation, ensuring the diagrams and code describe the same behavior."
+        "text": "A. Analysis"
       },
       {
-        "type": "table",
-        "headers": [
-          "Concept",
-          "Implementation",
-          "Reason"
-        ],
-        "rows": [
-          [
-            "Adventure / Hero",
-            "GameModel fields and operations",
-            "One current session stores room id, position, health and outcome."
-          ],
-          [
-            "Bag / Item",
-            "GameModel.Item, inventoryItem(slot), flags and quantity",
-            "Six supported types use fixed pockets; a generic container would add unused machinery."
-          ],
-          [
-            "Room / object description",
-            "World.Room and World.Prop records",
-            "Immutable definitions separate map content from changing progress."
-          ],
-          [
-            "Passage / lock",
-            "DOOR prop destination + GameModel.travel",
-            "One mechanism handles cardinal exits and progression guards."
-          ],
-          [
-            "Character / hostility",
-            "Prop kind + interact; guardian encounter state",
-            "NPC dialogue and Froggit hostility are behavior branches rather than inheritance trees."
-          ],
-          [
-            "Puzzle",
-            "Journey fields and predicates; ringBell and interact",
-            "Small deterministic puzzle state is easy to save and test."
-          ],
-          [
-            "Checkpoint",
-            "GameModel.SaveData + SaveStore",
-            "Immutable transfer data separates rules from disk operations."
-          ]
-        ],
-        "widths": [
-          0.23,
-          0.38,
-          0.39
-        ]
+        "type": "p",
+        "text": "Several domain concepts share one implementation. The table links each concept to the code that stores its state or applies its rules."
+      },
+      {
+        "type": "p",
+        "text": "Concept & Implementation & Reason"
+      },
+      {
+        "type": "p",
+        "text": "Adventure / Hero & GameModel fields and operations & One current session stores room id, position, health and outcome."
+      },
+      {
+        "type": "p",
+        "text": "Bag / Item & GameModel.Item, inventoryItem(slot), flags and quantity & Six supported types use fixed pockets; a generic container would add unused machinery."
+      },
+      {
+        "type": "p",
+        "text": "Room / object description & World.Room and World.Prop records & Immutable definitions separate map content from changing progress."
+      },
+      {
+        "type": "p",
+        "text": "Passage / lock & DOOR prop destination + GameModel.travel & One mechanism handles cardinal exits and progression guards."
+      },
+      {
+        "type": "p",
+        "text": "Character / hostility & Prop kind + interact; guardian encounter state & NPC dialogue and Froggit hostility are behavior branches rather than inheritance trees."
+      },
+      {
+        "type": "p",
+        "text": "Puzzle & Journey fields and predicates; ringBell and interact & Small deterministic puzzle state is easy to save and test."
+      },
+      {
+        "type": "p",
+        "text": "Checkpoint & GameModel.SaveData + SaveStore & Immutable transfer data separates rules from disk operations."
       },
       {
         "type": "p",
@@ -476,36 +577,44 @@
     ]
   },
   {
-    "part": "B. Design",
+    "page": 15,
     "title": "B1. Architecture and MVC responsibilities",
     "blocks": [
+      {
+        "type": "figure",
+        "file": "docs/uml/06-mvc-packages.png",
+        "caption": "Package responsibilities and dependency direction."
+      },
+      {
+        "type": "p",
+        "text": "B. Design"
+      },
       {
         "type": "p",
         "text": "Main is the composition root. It constructs a model, view, audio service, save store and controller on Swing's event-dispatch thread, then displays the window."
       },
       {
-        "type": "figure",
-        "file": "docs/uml/06-mvc-packages.png",
-        "caption": "Figure 6. Package responsibilities and dependency direction."
-      },
-      {
         "type": "p",
-        "text": "GameModel, World and Journey form the domain model. SaveStore lives in the model package but is a persistence adapter; domain rules never invoke it. GameView is one JPanel with several mode-dependent screens; Assets is its image-resource helper. GameController binds keyboard/mouse input, updates rules, consumes events and requests repaint. Soundscape is an output service driven by controller events. There is no registered model observer: the controller triggers repaint and the view reads the model."
+        "text": "GameModel, World and Journey form the domain model. SaveStore lives in the model package but is a persistence adapter; domain rules never invoke it. GameView is one JPanel with several mode-dependent screens; Assets loads images and Camera follows the player within the room bounds. GameController binds keyboard/mouse input, updates rules, consumes events and requests repaint. Soundscape is an output service driven by controller events. The controller requests a repaint after each update. The view then reads the model."
       }
     ]
   },
   {
-    "part": "B. Design",
+    "page": 16,
     "title": "B2. Software classes - MVC collaborators",
     "blocks": [
       {
-        "type": "p",
-        "text": "The diagram shows actual classes and field relationships. Method parameters are abbreviated where types are evident; selected operations are shown to keep A4 legible."
-      },
-      {
         "type": "figure",
         "file": "docs/uml/07-software-classes.png",
-        "caption": "Figure 7. Concrete MVC classes and collaborators."
+        "caption": "Concrete MVC classes and collaborators."
+      },
+      {
+        "type": "p",
+        "text": "B. Design"
+      },
+      {
+        "type": "p",
+        "text": "The diagram shows actual classes and field relationships. Method parameters are abbreviated where types are evident; selected operations are shown to keep A4 legible."
       },
       {
         "type": "p",
@@ -514,17 +623,21 @@
     ]
   },
   {
-    "part": "B. Design",
+    "page": 17,
     "title": "B3. Software classes - session and progress",
     "blocks": [
       {
-        "type": "p",
-        "text": "GameModel owns mutable Journey progress and holds at most one immutable SaveData checkpoint. UI code receives a defensive Journey copy rather than the mutable internal instance."
-      },
-      {
         "type": "figure",
         "file": "docs/uml/08-model-classes.png",
-        "caption": "Figure 8. Selected session and persistence-transfer members."
+        "caption": "Selected session and persistence-transfer members."
+      },
+      {
+        "type": "p",
+        "text": "B. Design"
+      },
+      {
+        "type": "p",
+        "text": "GameModel owns mutable Journey progress and holds at most one immutable SaveData checkpoint. UI code receives a defensive Journey copy rather than the mutable internal instance."
       },
       {
         "type": "p",
@@ -533,36 +646,44 @@
     ]
   },
   {
-    "part": "B. Design",
+    "page": 18,
     "title": "B4. Software classes - static world",
     "blocks": [
+      {
+        "type": "figure",
+        "file": "docs/uml/09-world-classes.png",
+        "caption": "World definitions and navigation descriptions."
+      },
+      {
+        "type": "p",
+        "text": "B. Design"
+      },
       {
         "type": "p",
         "text": "World declares thirteen immutable room descriptions. Each Room contains named Prop records, including DOOR entries with a destination room id."
       },
       {
-        "type": "figure",
-        "file": "docs/uml/15-world-classes.png",
-        "caption": "Figure 15. World definitions and navigation descriptions."
-      },
-      {
         "type": "p",
-        "text": "Room.walkable evaluates the room bounds, the floor areas, door thresholds and the footprints of solid scenery such as columns and furniture. Room also exposes width, height, floors and decorations, which are omitted from the figure. Prop does not draw, perform IO or mutate itself. GameModel.visible derives collectible availability from progress. GameModel.nearby searches visible descriptions and chooses the closest within 31 units. Travel looks up the opposite return passage and determines entry coordinates and facing."
+        "text": "Room.walkable evaluates the room bounds, the floor areas, door thresholds and the footprints of solid scenery such as columns and furniture. The camera uses the room dimensions to stop at its edges. Prop does not draw, perform IO or mutate itself. GameModel.visible derives collectible availability from progress. GameModel.nearby searches visible descriptions and chooses the closest within 31 units. travel checks the gate and starts a 0.32-second fade. At its midpoint, arrive positions the player at the return passage."
       }
     ]
   },
   {
-    "part": "B. Design",
+    "page": 19,
     "title": "B5. Design sequence - input through MVC",
     "blocks": [
       {
-        "type": "p",
-        "text": "This sequence follows one real E action through view input binding, controller dispatch, model rules, persistence and a refreshed view. It fulfills the required visible MVC traversal."
+        "type": "figure",
+        "file": "docs/uml/10-mvc-save.png",
+        "caption": "Save-star interaction through the implemented MVC structure."
       },
       {
-        "type": "figure",
-        "file": "docs/uml/09-mvc-save.png",
-        "caption": "Figure 9. Save-star interaction through the implemented MVC structure."
+        "type": "p",
+        "text": "B. Design"
+      },
+      {
+        "type": "p",
+        "text": "This sequence follows one real E action through view input binding, controller dispatch, model rules, persistence and a refreshed view."
       },
       {
         "type": "p",
@@ -571,17 +692,21 @@
     ]
   },
   {
-    "part": "B. Design",
+    "page": 20,
     "title": "B6. Design sequence - timed attack",
     "blocks": [
       {
-        "type": "p",
-        "text": "The controller forwards input and elapsed-time ticks; GameModel determines phase transitions and damage. GameView only reads normalized cursor position and result information."
+        "type": "figure",
+        "file": "docs/uml/11-mvc-combat.png",
+        "caption": "Target selection, timing, result and defense."
       },
       {
-        "type": "figure",
-        "file": "docs/uml/10-mvc-combat.png",
-        "caption": "Figure 10. Target selection, timing, result and defense."
+        "type": "p",
+        "text": "B. Design"
+      },
+      {
+        "type": "p",
+        "text": "The controller forwards input and elapsed-time ticks; GameModel determines phase transitions and damage. GameView only reads normalized cursor position and result information."
       },
       {
         "type": "p",
@@ -590,17 +715,21 @@
     ]
   },
   {
-    "part": "B. Design",
+    "page": 21,
     "title": "B7. Design sequence - loading and continuing",
     "blocks": [
       {
-        "type": "p",
-        "text": "SaveStore loads data during controller construction. A valid file installs a checkpoint; it does not automatically bypass the title screen."
+        "type": "figure",
+        "file": "docs/uml/12-mvc-resume.png",
+        "caption": "Validation, checkpoint installation and explicit Continue."
       },
       {
-        "type": "figure",
-        "file": "docs/uml/11-mvc-resume.png",
-        "caption": "Figure 11. Validation, checkpoint installation and explicit Continue."
+        "type": "p",
+        "text": "B. Design"
+      },
+      {
+        "type": "p",
+        "text": "SaveStore loads data during controller construction. A valid file installs a checkpoint; it does not automatically bypass the title screen."
       },
       {
         "type": "p",
@@ -609,17 +738,21 @@
     ]
   },
   {
-    "part": "B. Design",
+    "page": 22,
     "title": "B8. Session state model",
     "blocks": [
       {
-        "type": "p",
-        "text": "The state diagram groups active modes to keep the lifecycle readable. Active session and Encounter are explanatory composite states, not additional Mode constants."
+        "type": "figure",
+        "file": "docs/uml/13-session-states.png",
+        "caption": "Session modes and completion/recovery transitions."
       },
       {
-        "type": "figure",
-        "file": "docs/uml/12-session-states.png",
-        "caption": "Figure 12. Session modes and completion/recovery transitions."
+        "type": "p",
+        "text": "B. Design"
+      },
+      {
+        "type": "p",
+        "text": "The state diagram groups active modes to keep the lifecycle readable. Active session and Encounter are explanatory composite states, not additional Mode constants."
       },
       {
         "type": "p",
@@ -628,17 +761,21 @@
     ]
   },
   {
-    "part": "B. Design",
+    "page": 23,
     "title": "B9. Encounter menu state model",
     "blocks": [
       {
-        "type": "p",
-        "text": "Explicit submenu modes keep cancellation separate from committing an action. The Timed turn grouping is expanded on the next page."
+        "type": "figure",
+        "file": "docs/uml/14-combat-states.png",
+        "caption": "Action selection, cancellation, Spare and Flee."
       },
       {
-        "type": "figure",
-        "file": "docs/uml/13-combat-states.png",
-        "caption": "Figure 13. Action selection, cancellation, Spare and Flee."
+        "type": "p",
+        "text": "B. Design"
+      },
+      {
+        "type": "p",
+        "text": "Explicit submenu modes keep cancellation separate from committing an action. The Timed turn grouping is expanded on the next page."
       },
       {
         "type": "p",
@@ -647,17 +784,21 @@
     ]
   },
   {
-    "part": "B. Design",
+    "page": 24,
     "title": "B10. Encounter timing and damage phases",
     "blocks": [
       {
-        "type": "p",
-        "text": "Time-driven transitions are model rules advanced by tick(dt). Pause prevents tick from progressing the active phase."
+        "type": "figure",
+        "file": "docs/uml/15-timed-turn-states.png",
+        "caption": "STRIKE, RESULT, DODGE and their exit conditions."
       },
       {
-        "type": "figure",
-        "file": "docs/uml/16-timed-turn-states.png",
-        "caption": "Figure 16. STRIKE, RESULT, DODGE and their exit conditions."
+        "type": "p",
+        "text": "B. Design"
+      },
+      {
+        "type": "p",
+        "text": "Time-driven transitions are model rules advanced by tick(dt). Pause prevents tick from progressing the active phase."
       },
       {
         "type": "p",
@@ -666,17 +807,21 @@
     ]
   },
   {
-    "part": "B. Design",
+    "page": 25,
     "title": "B11. Melody progression state model",
     "blocks": [
       {
-        "type": "p",
-        "text": "Melody prefixes are state values in Journey, not objects or Java Mode constants. The diagram precisely captures both wrong-note cases and irreversible completion."
+        "type": "figure",
+        "file": "docs/uml/16-melody-states.png",
+        "caption": "Moon, Star, Sun prefix recognition."
       },
       {
-        "type": "figure",
-        "file": "docs/uml/14-melody-states.png",
-        "caption": "Figure 14. Moon, Star, Sun prefix recognition."
+        "type": "p",
+        "text": "B. Design"
+      },
+      {
+        "type": "p",
+        "text": "Melody prefixes are state values in Journey, not objects or Java Mode constants. The diagram precisely captures both wrong-note cases and irreversible completion."
       },
       {
         "type": "p",
@@ -685,11 +830,15 @@
     ]
   },
   {
-    "part": "B. Design",
+    "page": 26,
     "title": "B12. Data, update loop and rendering decisions",
     "blocks": [
       {
-        "type": "h",
+        "type": "p",
+        "text": "B. Design"
+      },
+      {
+        "type": "p",
         "text": "Update and event flow"
       },
       {
@@ -697,7 +846,7 @@
         "text": "A coalescing Swing Timer requests updates every 16 ms. GameController computes real elapsed time, caps dt at 0.05 seconds, forwards held-key movement, calls tick, consumes all queued events and requests repaint. GameModel uses a Deque of Event values rather than referencing audio or storage. SELECT, STEP, PICKUP, SAVE, HIT, BATTLE, PEACE, WIN, VOICE and three bell events are output requests."
       },
       {
-        "type": "h",
+        "type": "p",
         "text": "Checkpoint persistence"
       },
       {
@@ -705,53 +854,57 @@
         "text": "SaveStore uses Java Properties. It validates SaveData before writing or returning it. save creates a temporary file in the same directory, writes the properties, then tries an atomic replacement and falls back to ordinary replacement if unsupported. Temporary files are cleaned in finally. The optional journey property defaults to an empty string for older saves. Journey.decode validates field counts, numeric ranges, boolean spelling and consistency such as restoration requiring both parts."
       },
       {
-        "type": "h",
+        "type": "p",
         "text": "Visual rules"
       },
       {
         "type": "p",
-        "text": "The logical screen is 960 x 640. Exploration maps a 480 x 240 world to a 2x viewport below an 88-pixel header. Resize handling preserves the full screen aspect ratio and centers it; logicalPoint applies the inverse transform for input. Original art is loaded or extracted once and uses nearest-neighbor interpolation. Backgrounds are cached per room. Props and the hero are ordered by foot position; foreground columns are redrawn when the hero passes behind them."
+        "text": "The logical screen is 960 x 640. Exploration shows a 480 x 240 viewport at 2x below an 88-pixel header; a smooth camera follows the hero in the three larger rooms. Resize handling preserves the full screen aspect ratio and centers it; logicalPoint applies the inverse transform for input. Original art is loaded or extracted once and uses nearest-neighbor interpolation. Backgrounds are cached per room. Props and the hero are ordered by foot position; columns and furniture use the same depth ordering."
       },
       {
         "type": "p",
-        "text": "The original wall interior tile is distinct from its outer edge. Room edges use black negative space with floor passages. Open north exits use the original frame; currently blocked exits overlay the original closed door. Golden flowers and water are original image resources rather than crops containing atlas divider lines. Small carried objects use selected integer enlargement; characters retain coherent native proportions. No procedural replacement sprite art is introduced."
+        "text": "Room edges use black negative space with floor passages. Open north exits use the original frame; currently blocked exits overlay the original closed door. The garden uses a separate flower image to avoid atlas borders. Small carried objects use selected integer enlargement; characters retain coherent native proportions."
       }
     ]
   },
   {
-    "part": "C. User manual",
+    "page": 27,
     "title": "C1. Install, compile and launch",
     "blocks": [
+      {
+        "type": "p",
+        "text": "C. User manual"
+      },
       {
         "type": "p",
         "text": "No account, password, database or downloaded save file is required. A desktop environment and a JDK 17 or later are needed to compile. After compilation, the JAR runs with Java 17+ and its bundled resources; no network connection is required for gameplay."
       },
       {
-        "type": "h",
+        "type": "p",
         "text": "Command line - macOS or Linux"
       },
       {
         "type": "p",
-        "text": "<font name=\"Courier\">./build.sh<br/>java -jar target/lumen-1.0.0.jar</font>"
+        "text": "./build.sh\njava -jar target/lumen-1.0.0.jar"
       },
       {
         "type": "p",
         "text": "Run these commands from the project directory. The first command compiles sources, copies resources and creates the executable JAR. The second launches the game."
       },
       {
-        "type": "h",
+        "type": "p",
         "text": "Maven option"
       },
       {
         "type": "p",
-        "text": "<font name=\"Courier\">./mvnw test<br/>./mvnw package<br/>./mvnw exec:java</font>"
+        "text": "./mvnw test\n./mvnw package\n./mvnw exec:java"
       },
       {
         "type": "p",
-        "text": "The launcher downloads the official Maven distribution on first use and checks its SHA-512 checksum. Maven may also download its declared build plugins. A Windows machine can use an installed Maven with the same goals, or run run.bat from the project directory."
+        "text": "The launcher downloads Maven 3.9.9 from Maven Central using curl and tar on first use and checks its SHA-512 checksum with shasum. Maven may also download its declared build plugins. A Windows machine can use an installed Maven with the same goals, or run run.bat from the project directory."
       },
       {
-        "type": "h",
+        "type": "p",
         "text": "IntelliJ IDEA"
       },
       {
@@ -759,7 +912,7 @@
         "text": "Open the project folder or pom.xml. Select a JDK 17+ and wait for the Maven import. Choose the shared Lumen run configuration and press the green Run button. The checked-in configuration is .run/Lumen.run.xml."
       },
       {
-        "type": "h",
+        "type": "p",
         "text": "macOS app"
       },
       {
@@ -769,68 +922,63 @@
     ]
   },
   {
-    "part": "C. User manual",
+    "page": 28,
     "title": "C2. Controls and the bag",
     "blocks": [
       {
-        "type": "table",
-        "headers": [
-          "Input",
-          "Action"
-        ],
-        "rows": [
-          [
-            "Arrows / WASD",
-            "Move in exploration; select menu/bag entries; move the SOUL during defense."
-          ],
-          [
-            "E / Enter / Z / Space",
-            "Interact or confirm; reveal the current dialogue page before advancing it."
-          ],
-          [
-            "I",
-            "Open/close the bag during exploration."
-          ],
-          [
-            "X",
-            "Cancel a battle submenu."
-          ],
-          [
-            "Esc",
-            "Pause, close the bag, or cancel a battle submenu according to the current screen."
-          ],
-          [
-            "Shift",
-            "Slow SOUL movement during defense."
-          ],
-          [
-            "M",
-            "Toggle music and effects."
-          ],
-          [
-            "C on title",
-            "Continue a checkpoint if one is available."
-          ],
-          [
-            "1 / 2 / 3 / 4 in CHOICE",
-            "Select FIGHT / ACT / ITEM / MERCY directly."
-          ],
-          [
-            "R / T while paused",
-            "Start a new journey / return to title."
-          ]
-        ],
-        "widths": [
-          0.3,
-          0.7
-        ]
+        "type": "p",
+        "text": "C. User manual"
+      },
+      {
+        "type": "p",
+        "text": "Input & Action"
+      },
+      {
+        "type": "p",
+        "text": "Arrows / WASD & Move in exploration; select menu/bag entries; move the SOUL during defense."
+      },
+      {
+        "type": "p",
+        "text": "E / Enter / Z / Space & Interact or confirm; reveal the current dialogue page before advancing it."
+      },
+      {
+        "type": "p",
+        "text": "I & Open/close the bag during exploration."
+      },
+      {
+        "type": "p",
+        "text": "X & Cancel a battle submenu."
+      },
+      {
+        "type": "p",
+        "text": "Esc & Pause, close the bag, or cancel a battle submenu according to the current screen."
+      },
+      {
+        "type": "p",
+        "text": "Shift & Slow SOUL movement during defense."
+      },
+      {
+        "type": "p",
+        "text": "M & Toggle music and effects."
+      },
+      {
+        "type": "p",
+        "text": "C on title & Continue a checkpoint if one is available."
+      },
+      {
+        "type": "p",
+        "text": "1 / 2 / 3 / 4 in CHOICE & Select FIGHT / ACT / ITEM / MERCY directly."
+      },
+      {
+        "type": "p",
+        "text": "R / T while paused & Start a new journey / return to title."
       },
       {
         "type": "p",
         "text": "Approach an object until its E marker or bottom context label appears. Dialogue may need one confirmation to reveal a page and another to advance. The objective at the bottom gives the next exploration goal."
       },
       {
-        "type": "h",
+        "type": "p",
         "text": "Bag pockets"
       },
       {
@@ -844,57 +992,52 @@
     ]
   },
   {
-    "part": "C. User manual",
+    "page": 29,
     "title": "C3. Route through the first rooms",
     "blocks": [
+      {
+        "type": "p",
+        "text": "C. User manual"
+      },
       {
         "type": "p",
         "text": "The following walkthrough contains puzzle and progression spoilers. You can instead follow each room objective and read nearby inscriptions."
       },
       {
-        "type": "table",
-        "headers": [
-          "Room",
-          "What to do"
-        ],
-        "rows": [
-          [
-            "01 Awakening Garden",
-            "Read the opening pages, talk to Toriel, touch a save star and use the north exit."
-          ],
-          [
-            "02 Whispering Hall",
-            "The north gate is sealed. Take the east passage to the Moon Garden."
-          ],
-          [
-            "03 Moon Garden",
-            "Collect the brass key and optional star tea. Return west."
-          ],
-          [
-            "02 Whispering Hall",
-            "Use the north gate. The key is consumed and the gate stays open."
-          ],
-          [
-            "04 Guardian's Threshold",
-            "Interact with Froggit, finish its pages, then resolve the encounter peacefully or by attacking."
-          ],
-          [
-            "05 Starlit Atrium",
-            "The east side room is optional for clues and healing; the main route continues north."
-          ],
-          [
-            "06 Wayfarer's Rest",
-            "Talk to Napstablook to receive the journal; collect the pie. Return west."
-          ],
-          [
-            "07 Bell Gallery",
-            "Read the poem. Ring Moon, then Star, then Sun. A wrong note is retryable. Take the east room for a telescope part."
-          ]
-        ],
-        "widths": [
-          0.35,
-          0.65
-        ]
+        "type": "p",
+        "text": "Room & What to do"
+      },
+      {
+        "type": "p",
+        "text": "01 Awakening Garden & Read the opening pages, talk to Toriel, interact with a save star and use the north exit."
+      },
+      {
+        "type": "p",
+        "text": "02 Whispering Hall & The north gate is sealed. Take the east passage to the Moon Garden."
+      },
+      {
+        "type": "p",
+        "text": "03 Moon Garden & Collect the brass key and optional star tea. Return west."
+      },
+      {
+        "type": "p",
+        "text": "02 Whispering Hall & Use the north gate. The key is consumed and the gate stays open."
+      },
+      {
+        "type": "p",
+        "text": "04 Guardian's Threshold & Interact with Froggit, finish its pages, then resolve the encounter peacefully or by attacking."
+      },
+      {
+        "type": "p",
+        "text": "05 Starlit Atrium & The east side room is optional for clues and healing; the main route continues north."
+      },
+      {
+        "type": "p",
+        "text": "06 Wayfarer's Rest & Talk to Napstablook to receive the journal; collect the pie. Return west."
+      },
+      {
+        "type": "p",
+        "text": "07 Bell Gallery & Read the poem. Ring Moon, then Star, then Sun. A wrong note is retryable. Take the east room for a telescope part."
       },
       {
         "type": "p",
@@ -903,48 +1046,43 @@
     ]
   },
   {
-    "part": "C. User manual",
+    "page": 30,
     "title": "C4. Later rooms and the treasure",
     "blocks": [
       {
-        "type": "table",
-        "headers": [
-          "Room",
-          "What to do"
-        ],
-        "rows": [
-          [
-            "08 Clockwork Studio",
-            "After the melody is complete, take the gear near the bench. Rabbit Kid explains its purpose. Return west."
-          ],
-          [
-            "09 Lantern Walk",
-            "Set left and right lanterns on and the middle off. North opens when the mask equals 5. The east room contains another part."
-          ],
-          [
-            "10 Quiet Archive",
-            "Speak to Woshua, collect the star crystal and read the notebook. Return west."
-          ],
-          [
-            "11 Mirror Hall",
-            "Set the first mirror Down, the second Right, the third Left. Each E rotates one quarter-turn."
-          ],
-          [
-            "12 Observatory",
-            "Interact with the telescope while both gear and crystal are carried. Restoration uses the parts and opens the north route."
-          ],
-          [
-            "13 Chamber of Light",
-            "Interact with the chest to finish. Confirm on the ending starts another journey."
-          ]
-        ],
-        "widths": [
-          0.34,
-          0.66
-        ]
+        "type": "p",
+        "text": "C. User manual"
       },
       {
-        "type": "h",
+        "type": "p",
+        "text": "Room & What to do"
+      },
+      {
+        "type": "p",
+        "text": "08 Clockwork Studio & After the melody is complete, take the gear below the computer. Rabbit Kid explains its purpose. Return west."
+      },
+      {
+        "type": "p",
+        "text": "09 Lantern Walk & Light the top and bottom lanterns. Leave the middle one off. The east room contains another part."
+      },
+      {
+        "type": "p",
+        "text": "10 Quiet Archive & Speak to Woshua, collect the star crystal and read the notebook. Return west."
+      },
+      {
+        "type": "p",
+        "text": "11 Mirror Hall & Set the first mirror Down, the second Right, the third Left. Each E rotates one quarter-turn."
+      },
+      {
+        "type": "p",
+        "text": "12 Observatory & Interact with the telescope while both gear and crystal are carried. Restoration uses the parts and opens the north route."
+      },
+      {
+        "type": "p",
+        "text": "13 Chamber of Light & Interact with the chest to finish. Confirm on the ending starts another journey."
+      },
+      {
+        "type": "p",
         "text": "If you are blocked"
       },
       {
@@ -952,12 +1090,12 @@
         "text": "Check the nearby inscription or read the journal. Gear collection requires the melody; reaching the observatory requires correctly aligned mirrors; opening the final chamber additionally requires repairing the telescope. You can return to the studio and archive for missed parts. No irreversible incorrect puzzle input exists."
       },
       {
-        "type": "h",
+        "type": "p",
         "text": "Where progress is saved"
       },
       {
         "type": "p",
-        "text": "Script and JAR launches use saves/lumen.properties relative to the working directory. The Mac app uses ~/Library/Application Support/Lumen/lumen.properties. For a custom path, launch with:<br/><font name=\"Courier\">java -Dlumen.save=/full/path/save.properties -jar target/lumen-1.0.0.jar</font>"
+        "text": "Script and JAR launches use saves/lumen.properties relative to the working directory. The Mac app uses ~/Library/Application Support/Lumen/lumen.properties. For a custom path, launch with:  java -Dlumen.save=/full/path/save.properties -jar target/lumen-1.0.0.jar"
       },
       {
         "type": "p",
@@ -966,11 +1104,15 @@
     ]
   },
   {
-    "part": "C. User manual",
+    "page": 31,
     "title": "C5. Encounter, pause and troubleshooting",
     "blocks": [
       {
-        "type": "h",
+        "type": "p",
+        "text": "C. User manual"
+      },
+      {
+        "type": "p",
         "text": "A peaceful route"
       },
       {
@@ -978,7 +1120,7 @@
         "text": "Choose ACT and Talk or Compliment. Survive the defense phase. Repeat a calming action and survive again. Then choose MERCY and Spare. Two successful calming choices are sufficient. Check supplies information but does not raise kindness. Flee returns to the room and leaves the guardian unresolved."
       },
       {
-        "type": "h",
+        "type": "p",
         "text": "An attack route"
       },
       {
@@ -986,7 +1128,7 @@
         "text": "Choose FIGHT, confirm Froggit as the target, and stop the white cursor near the middle of the original timing board. The sweep lasts 2.8 seconds; missing it does no damage. Strong centered hits do 35 damage against 65 initial boss HP, so two perfect hits can resolve the encounter. After an unsuccessful finishing blow or a social/item action, move the SOUL for six seconds to avoid projectiles. Shift makes precise defense movement slower."
       },
       {
-        "type": "h",
+        "type": "p",
         "text": "Pause and recovery"
       },
       {
@@ -994,46 +1136,41 @@
         "text": "Esc during timed combat pauses it. X/Esc inside a submenu returns to the action buttons without spending a turn. At defeat, confirm to retry the session checkpoint; health and collected progress revert to that checkpoint. At pause, Enter resumes, R resets the journey, and T opens the title screen. Losing focus clears held movement and applies pause behavior. Use M to silence audio at any time."
       },
       {
-        "type": "table",
-        "headers": [
-          "Problem",
-          "Resolution"
-        ],
-        "rows": [
-          [
-            "Java missing / version error",
-            "Install or select JDK 17+; verify java -version and javac -version."
-          ],
-          [
-            "Maven initial download fails",
-            "Check internet access or use build.sh, which needs no Maven download."
-          ],
-          [
-            "Save warning",
-            "Check folder write permissions; use a writable custom lumen.save path. Session retry can still work."
-          ],
-          [
-            "No sound",
-            "Press M and check system output. If the audio device is unavailable, the game remains playable silently."
-          ],
-          [
-            "Run button unavailable",
-            "Open the project folder/pom.xml, set the JDK, finish import, then choose Lumen."
-          ]
-        ],
-        "widths": [
-          0.35,
-          0.65
-        ]
+        "type": "p",
+        "text": "Problem & Resolution"
+      },
+      {
+        "type": "p",
+        "text": "Java missing / version error & Install or select JDK 17+; verify java -version and javac -version."
+      },
+      {
+        "type": "p",
+        "text": "Maven initial download fails & Check internet access or use build.sh, which needs no Maven download."
+      },
+      {
+        "type": "p",
+        "text": "Save warning & Check folder write permissions; use a writable custom lumen.save path. Session retry can still work."
+      },
+      {
+        "type": "p",
+        "text": "No sound & Press M and check system output. If the audio device is unavailable, the game remains playable silently."
+      },
+      {
+        "type": "p",
+        "text": "Run button unavailable & Open the project folder/pom.xml, set the JDK, finish import, then choose Lumen."
       }
     ]
   },
   {
-    "part": "D. Project review",
+    "page": 32,
     "title": "D1. Modeling and design assessment",
     "blocks": [
       {
-        "type": "h",
+        "type": "p",
+        "text": "D. Project review"
+      },
+      {
+        "type": "p",
         "text": "Tools and modeling decisions"
       },
       {
@@ -1045,121 +1182,111 @@
         "text": "Analysis follows the course distinction between user goals and conceptual classes without operations. System sequences keep the application as a single participant. Design introduces selected software operations and collaborators, an explicit MVC input-to-output trace, and state models for behaviors where order matters. A domain-to-code mapping explains why Hero, Bag and Passage are concepts rather than extra Java classes."
       },
       {
-        "type": "h",
+        "type": "p",
         "text": "Responsibility and coupling"
       },
       {
         "type": "p",
-        "text": "GameModel is the rule expert because it owns health, possessions and progression. World is the stable content description. SaveStore owns file encoding and replacement. GameController coordinates user events and output requests. Assets isolates resource extraction; GameView renders state. Main creates collaborators and closes controller/audio resources with the window. The model dependency boundary permits headless tests and another presentation without moving game rules."
+        "text": "GameModel manages health, possessions and progression. World is the stable content description. SaveStore owns file encoding and replacement. GameController coordinates user events and output requests. Assets isolates resource extraction; GameView renders state. Main creates collaborators and closes controller/audio resources with the window. The model dependency boundary permits headless tests and another presentation without moving game rules."
       },
       {
-        "type": "h",
+        "type": "p",
         "text": "Tradeoffs"
       },
       {
         "type": "p",
-        "text": "A switch-based Mode state machine is appropriate for the finite demo. It is not a polymorphic State-pattern implementation. An event queue decouples rules from audio and persistence. Fixed bag pockets simplify consistency but limit extensibility. GameModel combines inventory, dialogue, puzzles and combat, so adding many future features would justify separating these responsibilities."
+        "text": "GameModel dispatches actions through a switch on Mode. An event queue decouples rules from audio and persistence. Fixed bag pockets simplify consistency but limit extensibility. GameModel combines inventory, dialogue, puzzles and combat, so adding many future features would justify separating these responsibilities."
       }
     ]
   },
   {
-    "part": "D. Project review",
+    "page": 33,
     "title": "D2. Difficulties and implemented solutions",
     "blocks": [
       {
-        "type": "table",
-        "headers": [
-          "Observed problem",
-          "Implemented solution"
-        ],
-        "rows": [
-          [
-            "Walking frames changed facing or used shaded variants",
-            "Direction-specific atlas columns and dedicated animation regression checks. Facing remains stable when stopping and animation stops against walls."
-          ],
-          [
-            "Small objects and drifting save-star frames",
-            "Selected integer prop scales and frame-independent star centers; interaction prompts account for sprite height."
-          ],
-          [
-            "Front-facing sprites placed at side exits",
-            "Use original Ruins floor exits bounded by black space; north exits use original open/closed graphics and current gate state."
-          ],
-          [
-            "Wall strips looked like repeated vertical borders",
-            "Extract the middle wall tile separately from the wall base; use original floor colors."
-          ],
-          [
-            "Water, flowers and leaves contained atlas grid lines",
-            "Use original standalone flowers, water strips and the unmarked original Ruins tileset for leaves."
-          ],
-          [
-            "NPCs overlapped furniture / portraits stretched",
-            "Move the inn table away from Napstablook and fit dialogue portraits using proportional integer scaling."
-          ],
-          [
-            "Attack sweep too fast and menu behavior unclear",
-            "Use a 2.8-second sweep, separate submenu states, result presentation and meaningful combat cancellation checks."
-          ],
-          [
-            "Partial/corrupt saves or write interruption",
-            "Validate checkpoints, preserve old-save defaults and write through a temporary replacement file."
-          ]
-        ],
-        "widths": [
-          0.43,
-          0.57
-        ]
+        "type": "p",
+        "text": "D. Project review"
+      },
+      {
+        "type": "p",
+        "text": "Observed problem & Implemented solution"
+      },
+      {
+        "type": "p",
+        "text": "Walking frames changed facing or used shaded variants & Direction-specific atlas columns and dedicated animation regression checks. Facing remains stable when stopping and animation stops against walls."
+      },
+      {
+        "type": "p",
+        "text": "Small objects and drifting save-star frames & Selected integer prop scales and frame-independent star centers; interaction prompts account for sprite height."
+      },
+      {
+        "type": "p",
+        "text": "Front-facing sprites placed at side exits & Use original Ruins floor exits bounded by black space; north exits use original open/closed graphics and current gate state."
+      },
+      {
+        "type": "p",
+        "text": "Wall strips looked like repeated vertical borders & Extract the middle wall tile separately from the wall base; use original floor colors."
+      },
+      {
+        "type": "p",
+        "text": "Flower and leaf crops showed grid lines & Load the flower image separately and crop leaves inside the tile boundaries."
+      },
+      {
+        "type": "p",
+        "text": "NPCs overlapped furniture / portraits stretched & Move the inn table away from Napstablook and fit dialogue portraits using proportional integer scaling."
+      },
+      {
+        "type": "p",
+        "text": "Attack sweep too fast and menu behavior unclear & Use a 2.8-second sweep, separate submenu states, result presentation and submenu cancellation tests."
+      },
+      {
+        "type": "p",
+        "text": "Partial/corrupt saves or write interruption & Validate checkpoints, preserve old-save defaults and write through a temporary replacement file."
       }
     ]
   },
   {
-    "part": "D. Project review",
+    "page": 34,
     "title": "D3. Validation evidence and limitations",
     "blocks": [
       {
         "type": "p",
-        "text": "The tests are run with ./test.sh (JDK 21, Linux). The script compiles the production code and headless checks, verifies rules and exports snapshots from GameView itself. These are rendered gameplay states, not separate mockups."
+        "text": "D. Project review"
       },
       {
-        "type": "table",
-        "headers": [
-          "Validation",
-          "Evidence / coverage"
-        ],
-        "rows": [
-          [
-            "ModelChecks",
-            "67 meaningful game-rule checks: both endings, defeat, collisions, possessions, puzzle gates, checkpoints, save compatibility and pause."
-          ],
-          [
-            "AnimationChecks",
-            "Walking direction, unshaded frame selection, idle facing and blocked movement."
-          ],
-          [
-            "CombatChecks",
-            "Submenus, 2.8-second timing, misses, damage results, healing cancellation and fleeing."
-          ],
-          [
-            "RenderPreviews",
-            "19 scenario screens plus all thirteen rooms, including exploration, bag, dialogue, combat and endings."
-          ],
-          [
-            "Mac package",
-            "Application image rebuilt with bundled runtime; signing integrity checked with codesign verification."
-          ],
-          [
-            "UML / PDF",
-            "PlantUML syntax rendered; report page layout inspected; source names and transition guards checked against Java."
-          ]
-        ],
-        "widths": [
-          0.29,
-          0.71
-        ]
+        "type": "p",
+        "text": "The checks ran on macOS with JDK 25 targeting Java 17. Run ./test.sh to compile the game, exercise both routes and capture the screens drawn by GameView."
       },
       {
-        "type": "h",
+        "type": "p",
+        "text": "Validation & Evidence / coverage"
+      },
+      {
+        "type": "p",
+        "text": "ModelChecks & 70 game-rule checks: both endings, defeat, collisions, possessions, puzzle gates, checkpoints, save compatibility and pause."
+      },
+      {
+        "type": "p",
+        "text": "AnimationChecks & Walking direction, unshaded frame selection, idle facing and blocked movement."
+      },
+      {
+        "type": "p",
+        "text": "CombatChecks & Submenus, 2.8-second timing, misses, damage results, healing cancellation and fleeing."
+      },
+      {
+        "type": "p",
+        "text": "RenderPreviews & 19 scenarios, 13 rooms, 4 mirror directions and 5 camera positions."
+      },
+      {
+        "type": "p",
+        "text": "WorldChecks & Tests camera limits, furniture collisions, entrance positions and transitions in all four directions."
+      },
+      {
+        "type": "p",
+        "text": "UML / PDF & PlantUML syntax rendered; report page layout inspected; source names and transition guards checked against Java."
+      },
+      {
+        "type": "p",
         "text": "Practical limitations"
       },
       {
@@ -1168,91 +1295,74 @@
       },
       {
         "type": "p",
-        "text": "Cross-platform Java portability follows the technology choice. The 16 ms timer is a scheduling target; no benchmark or sustained frame-rate result is claimed. Gameplay artwork remains third-party material and its use is credited. There is no external database or account configuration."
+        "text": "The Swing timer requests a refresh every 16 ms. If a frame is delayed, the controller limits the simulation step to 50 ms."
       }
     ]
   },
   {
-    "part": "D. Project review",
+    "page": 35,
     "title": "D4. Requirement-to-code traceability",
     "blocks": [
       {
-        "type": "table",
-        "headers": [
-          "Goal",
-          "Design / code anchors",
-          "Verification"
-        ],
-        "rows": [
-          [
-            "FR01 Start/continue",
-            "Figures 11-12; newGame, continueGame, SaveStore.load",
-            "Start/reset and checkpoint checks"
-          ],
-          [
-            "FR02 Rooms/movement",
-            "Figure 15; Room.walkable, move, travel",
-            "Collision and return-door checks"
-          ],
-          [
-            "FR03 Text/NPCs",
-            "Figures 3,12; interact, say, confirm, tick",
-            "Dialogue and encounter entry checks"
-          ],
-          [
-            "FR04 Pickup/bag",
-            "Figure 5; visible, inventoryItem, useSelectedItem",
-            "Collection, consumption and bag checks"
-          ],
-          [
-            "FR05 Object use",
-            "Figures 2,8; travel, ENGINE branch, useTea",
-            "Key consumption, repair and healing"
-          ],
-          [
-            "FR06 Encounter",
-            "Figures 3,10,13,16; chooseBattle, resolveStrike, tick",
-            "CombatChecks and both encounter outcomes"
-          ],
-          [
-            "FR07 Puzzles",
-            "Figure 14; Journey, ringBell, travel guards",
-            "Melody, lantern, mirror and repair checks"
-          ],
-          [
-            "FR08 Checkpoints",
-            "Figures 4,9,11; saveData, validate, SaveStore",
-            "Save round trip, invalid and older saves"
-          ],
-          [
-            "FR09 Treasure",
-            "Figure 12; TREASURE branch, VICTORY",
-            "Peaceful and forceful complete journeys"
-          ],
-          [
-            "FR10 Session",
-            "Figure 12; togglePause, retry; controller press",
-            "Pause, resume, defeat and restart checks"
-          ]
-        ],
-        "widths": [
-          0.22,
-          0.49,
-          0.29
-        ]
+        "type": "p",
+        "text": "D. Project review"
       },
       {
         "type": "p",
-        "text": "The implementation is the final reference for precise member names and constants. Diagrams omit unhelpful getters and temporary values but do not introduce unsupported behavior. Selected UML grouping states are explained alongside the corresponding mode lists. The assessment boundary is a complete playable adventure with traceable rules, not a reusable Undertale engine."
+        "text": "Goal & Design / code anchors & Verification"
+      },
+      {
+        "type": "p",
+        "text": "Functional Requirement 01: Start/continue & Figures 12-13; newGame, continueGame, SaveStore.load & Start/reset and checkpoint checks"
+      },
+      {
+        "type": "p",
+        "text": "Functional Requirement 02: Rooms/movement & Figure 9; Room.walkable, move, travel & Collision and return-door checks"
+      },
+      {
+        "type": "p",
+        "text": "Functional Requirement 03: Text/NPCs & Figures 3,13; interact, say, confirm, tick & Dialogue and encounter entry checks"
+      },
+      {
+        "type": "p",
+        "text": "Functional Requirement 04: Pickup/bag & Figure 5; visible, inventoryItem, useSelectedItem & Collection, consumption and bag checks"
+      },
+      {
+        "type": "p",
+        "text": "Functional Requirement 05: Object use & Figures 2,8; travel, ENGINE branch, useTea & Key consumption, repair and healing"
+      },
+      {
+        "type": "p",
+        "text": "Functional Requirement 06: Encounter & Figures 3,11,14,15; chooseBattle, resolveStrike, tick & CombatChecks and both encounter outcomes"
+      },
+      {
+        "type": "p",
+        "text": "Functional Requirement 07: Puzzles & Figure 16; Journey, ringBell, travel guards & Melody, lantern, mirror and repair checks"
+      },
+      {
+        "type": "p",
+        "text": "Functional Requirement 08: Checkpoints & Figures 4,10,12; saveData, validate, SaveStore & Save round trip, invalid and older saves"
+      },
+      {
+        "type": "p",
+        "text": "Functional Requirement 09: Treasure & Figure 13; TREASURE branch, VICTORY & Peaceful and forceful complete journeys"
+      },
+      {
+        "type": "p",
+        "text": "Functional Requirement 10: Session & Figure 13; togglePause, retry; controller press & Pause, resume, defeat and restart checks"
       }
     ]
   },
   {
-    "part": "D. Project review",
+    "page": 36,
     "title": "D5. Sources and delivery checklist",
     "blocks": [
       {
-        "type": "h",
+        "type": "p",
+        "text": "D. Project review"
+      },
+      {
+        "type": "p",
         "text": "Project and modeling references"
       },
       {
@@ -1261,27 +1371,65 @@
       },
       {
         "type": "p",
-        "text": "PlantUML syntax documentation: https://plantuml.com/use-case-diagram ; https://plantuml.com/sequence-diagram ; https://plantuml.com/class-diagram ; https://plantuml.com/state-diagram . PlantUML is used as an authoring tool, not as a game dependency."
+        "text": "PlantUML syntax documentation:  https://plantuml.com/use-case-diagram  https://plantuml.com/sequence-diagram  https://plantuml.com/class-diagram  https://plantuml.com/state-diagram. PlantUML is used as an authoring tool, not as a game dependency."
       },
       {
-        "type": "h",
+        "type": "p",
         "text": "Artwork and other material"
       },
       {
         "type": "p",
-        "text": "Undertale was created by Toby Fox, with artwork by Toby Fox, Temmie Chang and credited contributors. Original images come from The Spriters Resource Undertale collection and fachinformatiker/undertale resource archive. Per-sheet credits and per-file URLs are preserved in CREDITS.md and assets/original/game/sources.json. Wiki Undertale FR Ressources supplies additional reference links. No decompiled GameMaker gameplay code is included. Artwork remains the property of its rights holders."
+        "text": "Undertale was created by Toby Fox, with artwork by Toby Fox, Temmie Chang and credited contributors. Original images come from The Spriters Resource Undertale collection and fachinformatiker/undertale resource archive. Per-sheet credits and per-file URLs are preserved in CREDITS.md and assets/original/game/sources.json. Wiki Undertale FR Ressources supplies additional reference links. No decompiled GameMaker gameplay code is included. The source links document attribution. No explicit redistribution licence for the original sprites was verified."
       },
       {
-        "type": "h",
+        "type": "p",
         "text": "Delivery contents"
       },
       {
         "type": "p",
-        "text": "<b>rapport.pdf:</b> this single report containing the four required parts.<br/><b>readme.txt:</b> precise build and launch instructions.<br/><b>src/:</b> production Java, image resources and headless validation sources.<br/><b>pom.xml, mvnw, build.sh, test.sh:</b> build and verification entry points.<br/><b>Play.command, run.bat, .run/:</b> launchers and IntelliJ run configuration.<br/><b>docs/uml/:</b> editable diagram sources and rendered diagrams.<br/><b>docs/report/:</b> editable report content and requirements mapping.<br/><b>CREDITS.md and README.md:</b> attribution and repository guide."
+        "text": "rapport.pdf: this single report containing the four required parts.  rapport.tex: self-contained LaTeX source with embedded vector UML.  readme.txt: precise build and launch instructions.  src/: production Java, image resources and headless validation sources.  pom.xml, mvnw, build.sh, test.sh: build and verification entry points.  Play.command, run.bat, .run/: launchers and IntelliJ run configuration.  docs/uml/: editable diagram sources and rendered diagrams.  docs/report/: a reading copy and structured outline.  CREDITS.md and README.md: attribution and repository guide."
       },
       {
         "type": "p",
-        "text": "The source archive excludes .git, local saves, temporary files, cached tools, IDE personal settings and generated target/dist outputs. No install_bd.sql is supplied because there is no database. Before submission, the actual team should add its member names and apply the course submission rules; no names or contributions are fabricated here."
+        "text": "The game stores a local properties file. No database setup is required."
+      }
+    ]
+  },
+  {
+    "page": 37,
+    "title": "D6. Lessons and next steps",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "D. Project review"
+      },
+      {
+        "type": "p",
+        "text": "Both routes cross the same thirteen rooms. At the guardian, the player can end the encounter by calming the opponent or by attacking. The ending reflects this choice."
+      },
+      {
+        "type": "p",
+        "text": "Technical difficulties"
+      },
+      {
+        "type": "p",
+        "text": "Reusing original sprite sheets was the first obstacle: walking frames were mixed with shaded variants, some flower images included atlas grid lines, and small objects were hard to read, so frames had to be extracted individually and scaled by whole numbers. The world then grew from single-screen rooms into larger scrolling rooms, which forced a rework of collisions, door thresholds and exit detection, including the case where a long frame overshoots a doorway. Combat needed careful timing: the attack sweep was too fast at first, and cancelling a submenu had to be kept separate from committing a turn. Finally, persistence had to survive missing, partial or corrupt files, which led to validation before writing and loading and to writing through a temporary file."
+      },
+      {
+        "type": "p",
+        "text": "Organization and consistency"
+      },
+      {
+        "type": "p",
+        "text": "Moving the lanterns into a vertical corridor exposed a mismatch between the map and its clues. The sign, interaction labels and manual now refer to the top, middle and bottom positions. The save format still uses the same three bits."
+      },
+      {
+        "type": "p",
+        "text": "Lessons and next steps"
+      },
+      {
+        "type": "p",
+        "text": "A future revision could separate combat and inventory from GameModel and move each screen into a dedicated renderer. This would let a change to combat timing be tested independently of inventory rules."
       }
     ]
   }

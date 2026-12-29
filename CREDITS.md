@@ -35,3 +35,7 @@ Only image resources are used from that archive. Its decompiled GameMaker gamepl
 Music, effects, and dialogue typing voices are synthesized by the demo. No original Undertale music or audio recordings are included.
 
 The optional build launcher uses [Apache Maven](https://maven.apache.org/), distributed under Apache License 2.0. Its distribution retains its LICENSE and NOTICE files.
+
+## Sprite usage
+
+[The Spriters Resource help page](https://www.spriters-resource.com/page/help/) discusses free fan projects. The site does not hold the rights to the original sprites. The [official Undertale FAQ](https://undertale.com/help/) discusses fan merchandise. Neither it nor the linked GitHub archive supplies a verified licence to redistribute these extracted game images in this project.
