@@ -107,7 +107,7 @@ The checks cover room geometry, automatic exits, fade timing, camera bounds, fur
 
 [Project report](rapport.pdf) contains analysis, design, a user manual, and a project review in one A4 document. [Build and run instructions](readme.txt) provide the exact commands to build and run the game.
 
-Sixteen editable [UML models](docs/uml/README.md) cover use cases, system sequences, conceptual and software classes, MVC interactions, and state transitions. The editable LaTeX source is `rapport.tex`, with all UML diagrams embedded as TikZ vectors. Rebuild the PDF with `tools/build-report.sh`; the game does not require LaTeX.
+Sixteen editable [UML models](docs/uml/README.md) cover use cases, system sequences, conceptual and software classes, MVC interactions, and state transitions. The editable LaTeX source is `rapport.tex`, with numbered diagram images in `docs/uml/`. Rebuild the PDF with `tools/build-report.sh`; the game does not require LaTeX.
 
 ## Credits
 

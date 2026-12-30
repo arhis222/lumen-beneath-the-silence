@@ -5,7 +5,6 @@ import fr.gl2.lumen.view.GameView;
 import fr.gl2.lumen.audio.Soundscape;
 
 import javax.swing.*;
-import java.awt.*;
 import java.awt.event.*;
 import java.io.IOException;
 import java.util.HashSet;
@@ -44,25 +43,23 @@ public final class GameController implements AutoCloseable {
         view.addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
-                Point p = view.logicalPoint(e.getX(), e.getY());
-                if (model.mode() == GameModel.Mode.TITLE) {
-                    if (new Rectangle(310, 446, 340, 50).contains(p)) model.newGame();
-                    else if (model.canContinue() && new Rectangle(310, 510, 340, 36).contains(p)) model.continueGame();
-                } else if (model.mode() == GameModel.Mode.CHOICE && p.y >= 565 && p.y <= 631) {
-                    int action = (p.x - 60) / 226;
-                    if (p.x >= 60 && action < 4 && p.x < 60 + action * 226 + 166) model.chooseBattle(action);
-                } else if(model.battleSubmenu()) {
-                    for(int i=0;i<model.battleOptions().size();i++)if(new Rectangle(200,360+i*40,560,36).contains(p)){model.selectSubmenu(i);model.confirm();break;}
-                } else if (model.mode() == GameModel.Mode.INVENTORY) {
-                    int slot = view.inventorySlotAt(p);
-                    if (slot >= 0) {
-                        model.selectInventorySlot(slot);
+                GameView.Hit hit = view.hitTest(view.logicalPoint(e.getX(), e.getY()));
+                switch (hit.action()) {
+                    case BEGIN -> model.newGame();
+                    case CONTINUE -> model.continueGame();
+                    case BATTLE -> model.chooseBattle(hit.index());
+                    case OPTION -> {
+                        model.selectSubmenu(hit.index());
+                        model.confirm();
+                    }
+                    case SLOT -> {
+                        model.selectInventorySlot(hit.index());
                         if (e.getClickCount() >= 2) model.useSelectedItem();
-                    } else if (new Rectangle(548, 446, 256, 42).contains(p)) model.useSelectedItem();
-                } else if (model.mode() == GameModel.Mode.PAUSE && new Rectangle(330, 310, 300, 42).contains(p))
-                    model.togglePause();
-                else if (model.mode() == GameModel.Mode.VICTORY || model.mode() == GameModel.Mode.DEFEAT) {
-                    if (new Rectangle(300, 478, 360, 48).contains(p)) model.confirm();
+                    }
+                    case USE -> model.useSelectedItem();
+                    case RESUME -> model.togglePause();
+                    case RETRY -> model.confirm();
+                    case NONE -> { }
                 }
                 view.requestFocusInWindow();
                 view.repaint();

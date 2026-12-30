@@ -15,6 +15,53 @@ public final class GameView extends JPanel {
     private static final Color BG = new Color(13, 14, 24), INK = new Color(240, 234, 248),
             MUTED = new Color(162, 151, 182), GOLD = new Color(246, 203, 112), TEAL = new Color(112, 218, 191),
             PURPLE = new Color(164, 125, 201), PANEL = new Color(22, 21, 35);
+    private static final Rectangle BEGIN = new Rectangle(310, 446, 340, 50);
+    private static final Rectangle CONTINUE = new Rectangle(310, 510, 340, 36);
+    private static final Rectangle USE = new Rectangle(548, 446, 256, 42);
+    private static final Rectangle RESUME = new Rectangle(330, 310, 300, 42);
+    private static final Rectangle RETRY = new Rectangle(300, 478, 360, 48);
+
+    public enum Action { NONE, BEGIN, CONTINUE, BATTLE, OPTION, SLOT, USE, RESUME, RETRY }
+    public record Hit(Action action, int index) {
+        Hit(Action action) { this(action, -1); }
+    }
+
+    private static Rectangle battleButton(int i) {
+        return new Rectangle(60 + i * 226, 565, 166, 66);
+    }
+
+    private static Rectangle optionRow(int i) {
+        return new Rectangle(200, 360 + i * 40, 560, 36);
+    }
+
+    public Hit hitTest(Point point) {
+        switch (model.mode()) {
+            case TITLE -> {
+                if (BEGIN.contains(point)) return new Hit(Action.BEGIN);
+                if (model.canContinue() && CONTINUE.contains(point)) return new Hit(Action.CONTINUE);
+            }
+            case CHOICE -> {
+                for (int i = 0; i < 4; i++)
+                    if (battleButton(i).contains(point)) return new Hit(Action.BATTLE, i);
+            }
+            case INVENTORY -> {
+                int slot = inventorySlotAt(point);
+                if (slot >= 0) return new Hit(Action.SLOT, slot);
+                if (USE.contains(point)) return new Hit(Action.USE);
+            }
+            case PAUSE -> { if (RESUME.contains(point)) return new Hit(Action.RESUME); }
+            case VICTORY, DEFEAT -> { if (RETRY.contains(point)) return new Hit(Action.RETRY); }
+            default -> {
+                if (model.battleSubmenu()) {
+                    int count = model.battleOptions().size();
+                    for (int i = 0; i < count; i++)
+                        if (optionRow(i).contains(point)) return new Hit(Action.OPTION, i);
+                }
+            }
+        }
+        return new Hit(Action.NONE);
+    }
+
     private final GameModel model;
     private final Assets assets = new Assets();
     private final BufferedImage[] backgrounds = new BufferedImage[World.ROOMS.size()];
@@ -103,8 +150,8 @@ public final class GameView extends JPanel {
         g.drawImage(assets.player[0][0], 460, 290, 40, 60, null);
         text(g, "There is a light in the darkness.", 480, 382, 18, INK, true);
         text(g, "How you reach it is up to you.", 480, 410, 14, MUTED, true);
-        button(g, 310, 446, 340, 50, "BEGIN YOUR JOURNEY", true, GOLD);
-        if (model.canContinue()) button(g, 310, 510, 340, 36, "CONTINUE SAVED GAME", false, TEAL);
+        button(g, BEGIN, "BEGIN YOUR JOURNEY", true, GOLD);
+        if (model.canContinue()) button(g, CONTINUE, "CONTINUE SAVED GAME", false, TEAL);
         text(g, "ENTER  begin     •     M  sound: " + (sound ? "on" : "off"), 480, 577, 12, MUTED, true);
         text(g, "Arhan UNAY - Adam TAWFIK - Rayyan BACHARI", 480, 616, 11, new Color(111, 102, 132), true);
         g.setColor(GOLD);
@@ -221,19 +268,6 @@ public final class GameView extends JPanel {
         }
     }
 
-    private boolean northLocked() {
-        Journey j = model.journey();
-        return switch (model.room().id()) {
-            case 1 -> !model.gate();
-            case 3 -> !model.resolved();
-            case 6 -> !j.melodySolved();
-            case 8 -> !j.lanternsSolved();
-            case 10 -> !j.mirrorsSolved();
-            case 11 -> !j.restored();
-            default -> false;
-        };
-    }
-
     private void explore(Graphics2D g) {
         header(g, model.room().name(), model.room().subtitle());
         camera.follow(model.room(),model.x(),model.y(),model.time());
@@ -243,10 +277,8 @@ public final class GameView extends JPanel {
         world.scale(2,2);
         world.translate(-camera.x(),-camera.y());
         world.drawImage(backgrounds[model.room().id()],0,0,null);
-        if(northLocked()) {
-            model.room().props().stream().filter(p -> p.kind()==World.Kind.DOOR && p.y()<40)
-                    .forEach(p -> world.drawImage(assets.door,(int)p.x()-20,0,null));
-        }
+        model.room().props().stream().filter(model::doorLocked)
+                .forEach(p -> world.drawImage(assets.door, (int) p.x() - 20, 0, null));
         record Layer(double feet,Runnable draw) { }
         var layers=new java.util.ArrayList<Layer>();
         for(World.Decoration d:model.room().decorations())
@@ -279,10 +311,7 @@ public final class GameView extends JPanel {
         if (near != null && !model.transitioning()) context(g, near.kind()==World.Kind.DOOR ? "Walk through · " + near.name() : near.name());
         footer(g, "WASD / ARROWS  move", "E  interact", "I  bag", "ESC  pause");
         if (model.mode() == GameModel.Mode.EXPLORE) {
-            String goal = model.room().objective();
-            if (model.room().id() == 1 && model.key()) goal = "You have the key. Open the sealed door to the north.";
-            if (model.room().id() == 3 && model.resolved()) goal = "Head north into the Starlit Atrium.";
-            text(g, goal, 28, 612, 13, MUTED, false);
+            text(g, model.objective(), 28, 612, 13, MUTED, false);
         }
     }
 
@@ -307,8 +336,7 @@ public final class GameView extends JPanel {
             case BOOK -> assets.item(GameModel.Item.JOURNAL);
             case BELL_SUN, BELL_MOON, BELL_STAR -> assets.chimes[(int)(model.time()*4) % 4];
             case LAMP_TOP, LAMP_MIDDLE, LAMP_BOTTOM -> {
-                int bit = p.kind()==World.Kind.LAMP_TOP?1:p.kind()==World.Kind.LAMP_MIDDLE?2:4;
-                yield (model.journey().lanterns() & bit)==0?assets.flames[0]:assets.flames[1+(int)(model.time()*5)%2];
+                yield !model.journey().lit(p.kind()) ? assets.flames[0]:assets.flames[1+(int)(model.time()*5)%2];
             }
             case MIRROR_A, MIRROR_B, MIRROR_C -> assets.mirror;
             case ENGINE -> assets.telescope;
@@ -446,11 +474,12 @@ public final class GameView extends JPanel {
         }else if(mode==GameModel.Mode.TARGET||mode==GameModel.Mode.ACT_MENU||mode==GameModel.Mode.ITEM_MENU||mode==GameModel.Mode.MERCY_MENU) {
             java.util.List<String> options=model.battleOptions();
             for(int i=0;i<options.size();i++){
-                int y=383+i*40;
+                Rectangle row = optionRow(i);
+                int y = row.y + 23;
                 boolean selected=i==model.submenuSelection();
-                if(selected)heart(g,205,y-6,6,red);
+                if(selected)heart(g,row.x+5,y-6,6,red);
                 Color color=(mode==GameModel.Mode.MERCY_MENU||mode==GameModel.Mode.TARGET)&&i==0&&model.kindness()>=2?GOLD:white;
-                text(g,"* "+options.get(i),232,y,20,color,false);
+                text(g,"* "+options.get(i),row.x+32,y,20,color,false);
             }
         }else {
             wrap(g,"* "+(mode==GameModel.Mode.RESULT?model.battleMessage():"Froggit watches you. What will you do?"),188,378,580,19,30,white);
@@ -459,10 +488,10 @@ public final class GameView extends JPanel {
         g.setColor(new Color(157,32,40));g.fillRect(379,527,120,18);g.setColor(new Color(255,230,52));g.fillRect(379,527,120*model.hp()/GameModel.MAX_HP,18);
         text(g,model.hp()+" / "+GameModel.MAX_HP,518,543,18,white,false);
         for(int i=0;i<4;i++) {
-            int x=60+i*226;
+            Rectangle r = battleButton(i);
             boolean selected=model.selection()==i && mode==GameModel.Mode.CHOICE;
-            g.drawImage(selected?assets.selectedBattleButtons[i]:assets.battleButtons[i],x,565,166,66,null);
-            if(selected) heart(g,x+24,596,8,red);
+            g.drawImage(selected?assets.selectedBattleButtons[i]:assets.battleButtons[i],r.x,r.y,r.width,r.height,null);
+            if(selected) heart(g,r.x+24,r.y+31,8,red);
         }
     }
 
@@ -529,7 +558,7 @@ public final class GameView extends JPanel {
         wrap(g, description, 548, 377, 256, 12, 19, MUTED);
         g.setColor(new Color(66, 53, 82)); g.drawLine(154, 429, 804, 429);
         text(g, "HP  " + model.hp() + " / " + GameModel.MAX_HP, 154, 464, 15, GOLD, false);
-        button(g, 548, 446, 256, 42, action, item == GameModel.Item.STAR_TEA || item == GameModel.Item.BISCUIT || item == GameModel.Item.JOURNAL, TEAL);
+        button(g, USE, action, item == GameModel.Item.STAR_TEA || item == GameModel.Item.BISCUIT || item == GameModel.Item.JOURNAL, TEAL);
         text(g, "ARROWS / WASD  select", 154, 493, 11, MUTED, false);
         text(g, "CLICK  preview · DOUBLE-CLICK  use", 154, 516, 11, MUTED, false);
         text(g, "I / ESC  close", 728, 523, 12, MUTED, true);
@@ -548,7 +577,7 @@ public final class GameView extends JPanel {
         panel(g, 285, 189, 390, 252);
         text(g, "TAKE A BREATH.", 480, 249, 25, INK, true);
         text(g, "The light will wait for you.", 480, 285, 14, MUTED, true);
-        button(g, 330, 310, 300, 42, "ESC / ENTER  RESUME", true, GOLD);
+        button(g, RESUME, "ESC / ENTER  RESUME", true, GOLD);
         text(g, "R  new journey     T  title", 480, 389, 12, MUTED, true);
         text(g, "M  sound: " + (sound ? "on" : "off"), 480, 416, 12, MUTED, true);
     }
@@ -567,7 +596,7 @@ public final class GameView extends JPanel {
             text(g, "YOUR PATH: " + (model.peaceful() ? "COMPASSION" : "STRUGGLE") + "    ·    TIME: " + (int) (model.elapsed() / 60) + " min " + (int) (model.elapsed() % 60) + " s", 480, 390, 13, accent, true);
             text(g, "LUMEN / END OF DEMO", 480, 435, 12, MUTED, true);
         }
-        button(g, 300, 478, 360, 48, win ? "ENTER  PLAY AGAIN" : "ENTER  TRY AGAIN", true, accent);
+        button(g, RETRY, win ? "ENTER  PLAY AGAIN" : "ENTER  TRY AGAIN", true, accent);
         text(g, "Original demo code • Undertale artwork: Toby Fox / The Spriters Resource", 480, 604, 11, MUTED, true);
     }
 
@@ -587,7 +616,8 @@ public final class GameView extends JPanel {
         g.drawRect(x + 4, y + 4, w - 9, h - 9);
     }
 
-    private void button(Graphics2D g, int x, int y, int w, int h, String label, boolean active, Color accent) {
+    private void button(Graphics2D g, Rectangle r, String label, boolean active, Color accent) {
+        int x = r.x, y = r.y, w = r.width, h = r.height;
         g.setColor(active ? new Color(accent.getRed(), accent.getGreen(), accent.getBlue(), 24) : new Color(16, 16, 26));
         g.fillRect(x, y, w, h);
         g.setColor(active ? accent : new Color(72, 57, 90));

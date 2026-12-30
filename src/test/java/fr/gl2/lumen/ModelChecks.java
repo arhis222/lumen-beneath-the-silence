@@ -3,6 +3,9 @@ package fr.gl2.lumen;
 import fr.gl2.lumen.model.*;
 
 import java.nio.file.*;
+import java.awt.Point;
+import fr.gl2.lumen.view.GameView;
+import fr.gl2.lumen.view.GameView.Action;
 
 import static fr.gl2.lumen.model.GameModel.Mode.*;
 
@@ -149,6 +152,26 @@ public final class ModelChecks {
         AnimationChecks.verify();
         WorldChecks.verify();
         CombatChecks.verify();
+        GameModel ui = new GameModel();
+        GameView view = new GameView(ui);
+        check(view.hitTest(new Point(480, 470)).action() == Action.BEGIN, "Begin button");
+        check(view.hitTest(new Point(480, 525)).action() == Action.NONE, "Hidden Continue is inactive");
+        ui.newGame();
+        ui.confirm();
+        check(ui.page() == 0 && ui.dialogueComplete(), "First confirm reveals the current page");
+        ui.confirm();
+        check(ui.page() == 1 && ui.revealedCharacters() == 0, "New page starts hidden");
+        dismiss(ui);
+        ui.inventory();
+        check(view.hitTest(new Point(155, 219)).index() == 0, "First inventory slot");
+        check(view.hitTest(new Point(230, 219)).action() == Action.NONE, "Inventory gap");
+        check(view.hitTest(new Point(700, 460)).action() == Action.USE, "Use button");
+        GameModel encounter = toGuardian();
+        GameView battle = new GameView(encounter);
+        check(battle.hitTest(new Point(760, 580)).index() == 3, "Mercy button");
+        check(battle.hitTest(new Point(250, 580)).action() == Action.NONE, "Battle button gap");
+        encounter.chooseBattle(1);
+        check(battle.hitTest(new Point(250, 410)).index() == 1, "Second action row");
         GameModel m = new GameModel();
         m.newGame();
         dismiss(m);
@@ -156,6 +179,10 @@ public final class ModelChecks {
         check(m.x() >= 26, "Cannot cross room wall");
         open(m, 240, 28);
         check(m.room().id() == 1, "North door leads to hallway");
+        World.Prop sealed = m.room().props().stream()
+                .filter(p -> p.kind() == World.Kind.DOOR && p.destination() == 3).findFirst().orElseThrow();
+        check(m.doorLocked(sealed), "Gate appears locked before the key is found");
+        check(m.room().props().stream().filter(m::doorLocked).count() == 1, "Side passages remain open");
         open(m, 240, 28);
         check(m.room().id() == 1 && !m.gate(), "Locked gate rejects missing key");
         open(m, 930, 126);

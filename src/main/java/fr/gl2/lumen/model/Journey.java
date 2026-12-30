@@ -2,8 +2,9 @@ package fr.gl2.lumen.model;
 
 /** Puzzle and collectible progress beyond the original ruins. */
 public final class Journey {
-    int melodyStep, lanterns, mirrorA, mirrorB, mirrorC;
-    boolean melodySolved, gearFound, lensFound, cookieFound, cookie, journal, restored;
+    private int melodyStep, lanterns, mirrorA, mirrorB, mirrorC;
+    private boolean melodySolved;
+    boolean gearFound, lensFound, cookieFound, cookie, journal, restored;
     public int melodyStep() { return melodyStep; }
     public int lanterns() { return lanterns; }
     public int mirrorA() { return mirrorA; }
@@ -15,6 +16,44 @@ public final class Journey {
     public boolean cookie() { return cookie; }
     public boolean lanternsSolved() { return lanterns == 5; }
     public boolean mirrorsSolved() { return mirrorA == 2 && mirrorB == 1 && mirrorC == 3; }
+    enum Note { WRONG, ADVANCED, SOLVED, COMPLETE }
+
+    Note playNote(int note) {
+        if (melodySolved) return Note.COMPLETE;
+        if (note != melodyStep) {
+            melodyStep = note == 0 ? 1 : 0;
+            return Note.WRONG;
+        }
+        melodySolved = ++melodyStep == 3;
+        return melodySolved ? Note.SOLVED : Note.ADVANCED;
+    }
+
+    void toggleLantern(World.Kind lamp) {
+        lanterns ^= lampBit(lamp);
+    }
+
+    public boolean lit(World.Kind lamp) {
+        return (lanterns & lampBit(lamp)) != 0;
+    }
+
+    private static int lampBit(World.Kind lamp) {
+        return switch (lamp) {
+            case LAMP_TOP -> 1;
+            case LAMP_MIDDLE -> 2;
+            case LAMP_BOTTOM -> 4;
+            default -> throw new IllegalArgumentException("Expected a lantern");
+        };
+    }
+
+    void rotateMirror(World.Kind mirror) {
+        switch (mirror) {
+            case MIRROR_A -> mirrorA = (mirrorA + 1) % 4;
+            case MIRROR_B -> mirrorB = (mirrorB + 1) % 4;
+            case MIRROR_C -> mirrorC = (mirrorC + 1) % 4;
+            default -> throw new IllegalArgumentException("Expected a mirror");
+        }
+    }
+
     public String encode() {
         return melodyStep+","+lanterns+","+mirrorA+","+mirrorB+","+mirrorC+","+melodySolved+","+gearFound+","+lensFound+","+cookieFound+","+cookie+","+journal+","+restored;
     }

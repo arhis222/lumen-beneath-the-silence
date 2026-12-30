@@ -260,25 +260,25 @@ Several domain concepts share one implementation. The table links each concept t
 
 Concept · Implementation · Reason
 
-Adventure / Hero · GameModel fields and operations · One current session stores room id, position, health and outcome.
+Adventure / Hero · GameModel and Hero · GameModel tracks the room and outcome. Hero owns movement, facing and health.
 
-Bag / Item · GameModel.Item, inventoryItem(slot), flags and quantity · Six supported types use fixed pockets; a generic container would add unused machinery.
+Bag / Item · Inventory and GameModel.Item · Inventory maps six item types to pockets and applies healing in both exploration and combat.
 
 Room / object description · World.Room and World.Prop records · Immutable definitions separate map content from changing progress.
 
 Passage / lock · DOOR prop destination + GameModel.travel · One mechanism handles cardinal exits and progression guards.
 
-Character / hostility · Prop kind + interact; guardian encounter state · NPC dialogue and Froggit hostility are behavior branches rather than inheritance trees.
+Character / hostility · World.Prop, Npc and Dialogue · Npc selects lines and hostility. Dialogue signals when the last page starts a battle.
 
-Puzzle · Journey fields and predicates; ringBell and interact · Small deterministic puzzle state is easy to save and test.
+Puzzle · Journey.playNote, toggleLantern and rotateMirror · Small deterministic puzzle state is easy to save and test.
 
 Checkpoint · GameModel.SaveData + SaveStore · Immutable transfer data separates rules from disk operations.
 
 Treasure · TREASURE prop + VICTORY mode · The final chest is one map prop; opening it ends the journey.
 
-Encounter · GameModel bossHp, kindness, turn and combat modes · One guardian needs no separate Java class.
+Encounter · GameModel and DodgeRound · GameModel handles choices and damage results. DodgeRound moves the heart and checks hits.
 
-This implementation is intentionally compact. GameModel has broad responsibility for several related rule systems, which is a maintenance tradeoff. Future growth could introduce Encounter and Inventory objects.
+The same Hero survives room changes. On loading, GameModel rebuilds Inventory with the decoded Journey so the bag and puzzle gates share the same progress.
 
 # B1. Architecture and MVC responsibilities
 
@@ -288,7 +288,7 @@ B. Design
 
 Main is the composition root. It constructs a model, view, audio service, save store and controller on Swing's event-dispatch thread, then displays the window.
 
-GameModel, World and Journey form the domain model. SaveStore lives in the model package but is a persistence adapter; domain rules never invoke it. GameView is one JPanel with several mode-dependent screens; Assets loads images and Camera follows the player within the room bounds. GameController binds keyboard/mouse input, updates rules, consumes events and requests repaint. Soundscape is an output service driven by controller events. The controller requests a repaint after each update. The view then reads the model.
+Figure 6 shows the package dependencies. Figure 8 details the objects inside the model. SaveStore lives in the model package but is a persistence adapter; domain rules never invoke it. GameView is one JPanel with several mode-dependent screens; Assets loads images and Camera follows the player within the room bounds. GameController binds keyboard/mouse input, updates rules, consumes events and requests repaint. Soundscape is an output service driven by controller events. The controller requests a repaint after each update. The view then reads the model.
 
 # B2. Software classes - MVC collaborators
 
@@ -298,7 +298,7 @@ B. Design
 
 The diagram shows actual classes and field relationships. Method parameters are abbreviated where types are evident; selected operations are shown to keep A4 legible.
 
-The controller references externally constructed services; it does not own the model or view through a composition diamond. The view constructs and retains its Assets helper. Timer, held keys and mode-aware press dispatch belong to input orchestration. Rendering and screen-to-logical coordinate conversion remain in the view.
+The controller references externally constructed services; it does not own the model or view through a composition diamond. The view constructs and retains its Assets helper. Timer, held keys and mode-aware press dispatch belong to input orchestration. GameView.hitTest uses the same bounds as rendering and returns an action and index. GameController dispatches that action without storing pixel coordinates.
 
 # B3. Software classes - session and progress
 
@@ -308,7 +308,7 @@ B. Design
 
 GameModel owns mutable Journey progress and holds at most one immutable SaveData checkpoint. UI code receives a defensive Journey copy rather than the mutable internal instance.
 
-Mode, Event and Item are nested GameModel enums. The model also owns a list of Bullet instances with mutable x/y, final vx/vy and radius. SaveData contains full validated exploration progress; its journey field is encoded text. Journey also records cookie collection/possession and journal acquisition, omitted here for visual clarity. SaveData is not the live session and does not include bullets or transient combat timing.
+Mode, Event and Item are nested GameModel enums. DodgeRound owns the bullets and checks collisions. GameModel applies a hit to Hero and selects the next mode. SaveData contains full validated exploration progress; its journey field is encoded text. Journey also records cookie collection/possession and journal acquisition, omitted here for visual clarity. SaveData is not the live session and does not include bullets or transient combat timing.
 
 # B4. Software classes - static world
 
@@ -581,17 +581,17 @@ D. Project review
 
 Tools and modeling decisions
 
-PlantUML 1.2025.10 produces the diagrams from editable .puml files. The Smetana layout engine avoids a separate Graphviz requirement for these diagrams. LaTeX typesets the A4 report, with self-contained TikZ vector diagrams; PDF extraction and raster rendering verify text and layout. UML sources and rendered versions are supplied so labels and explanations can be revised together.
+PlantUML 1.2025.10 produces the diagrams from editable .puml files. The Smetana layout engine avoids a separate Graphviz requirement for these diagrams. LaTeX typesets the A4 report, using numbered PNG exports from docs/uml. Each figure uses the same file as the reading copy. UML sources and rendered versions are supplied so labels and explanations can be revised together.
 
-Analysis follows the course distinction between user goals and conceptual classes without operations. System sequences keep the application as a single participant. Design introduces selected software operations and collaborators, an explicit MVC input-to-output trace, and state models for behaviors where order matters. A domain-to-code mapping explains why Hero, Bag and Passage are concepts rather than extra Java classes.
+Analysis follows the course distinction between user goals and conceptual classes without operations. System sequences keep the application as a single participant. Design introduces selected software operations and collaborators, an explicit MVC input-to-output trace, and state models for behaviors where order matters. The mapping links Hero to movement, Bag to Inventory and Passage to a door prop with a destination.
 
 Responsibility and coupling
 
-GameModel manages health, possessions and progression. World is the stable content description. SaveStore owns file encoding and replacement. GameController coordinates user events and output requests. Assets isolates resource extraction; GameView renders state. Main creates collaborators and closes controller/audio resources with the window. The model dependency boundary permits headless tests and another presentation without moving game rules.
+GameModel coordinates Hero, Inventory, Journey, Dialogue and DodgeRound. The door drawing and the travel action consult the same lock rule. World is the stable content description. SaveStore owns file encoding and replacement. GameController coordinates user events and output requests. Assets isolates resource extraction; GameView renders state. Main creates collaborators and closes controller/audio resources with the window. The model dependency boundary permits headless tests and another presentation without moving game rules.
 
 Tradeoffs
 
-GameModel dispatches actions through a switch on Mode. An event queue decouples rules from audio and persistence. Fixed bag pockets simplify consistency but limit extensibility. GameModel combines inventory, dialogue, puzzles and combat, so adding many future features would justify separating these responsibilities.
+GameModel dispatches actions through a switch on Mode. An event queue decouples rules from audio and persistence. Fixed bag pockets simplify consistency but limit extensibility. GameModel still coordinates attack timing and encounter menus. A second opponent would justify extracting those rules into an encounter object.
 
 # D2. Difficulties and implemented solutions
 
@@ -623,7 +623,7 @@ The checks ran on macOS with JDK 25 targeting Java 17. Run ./test.sh to compile 
 
 Validation · Evidence / coverage
 
-ModelChecks · 70 game-rule checks: both endings, defeat, collisions, possessions, puzzle gates, checkpoints, save compatibility and pause.
+ModelChecks · 82 checks covering both endings, defeat, collisions, items, gates, saves, pause, dialogue and mouse targets.
 
 AnimationChecks · Walking direction, unshaded frame selection, idle facing and blocked movement.
 
@@ -683,7 +683,7 @@ Undertale was created by Toby Fox, with artwork by Toby Fox, Temmie Chang and cr
 
 Delivery contents
 
-rapport.pdf: this single report containing the four required parts.  rapport.tex: LaTeX source with embedded UML and images from docs/screenshots/.  readme.txt: precise build and launch instructions.  src/: production Java, image resources and headless validation sources.  pom.xml, mvnw, build.sh, test.sh: build and verification entry points.  Play.command, run.bat, .run/: launchers and IntelliJ run configuration.  docs/uml/: editable diagram sources and rendered diagrams.  docs/report/: a reading copy and structured outline.  CREDITS.md and README.md: attribution and repository guide.
+rapport.pdf: this single report containing the four required parts.  rapport.tex: LaTeX source using docs/uml/ and docs/screenshots/.  readme.txt: precise build and launch instructions.  src/: production Java, image resources and headless validation sources.  pom.xml, mvnw, build.sh, test.sh: build and verification entry points.  Play.command, run.bat, .run/: launchers and IntelliJ run configuration.  docs/uml/: editable diagram sources and rendered diagrams.  docs/report/: a reading copy and structured outline.  CREDITS.md and README.md: attribution and repository guide.
 
 The game stores a local properties file. No database setup is required.
 
@@ -703,4 +703,4 @@ Moving the lanterns into a vertical corridor exposed a mismatch between the map 
 
 Lessons and next steps
 
-A future revision could separate combat and inventory from GameModel and move each screen into a dedicated renderer. This would let a change to combat timing be tested independently of inventory rules.
+DodgeRound isolates projectile movement and hit detection. Attack timing and menu choices still share GameModel with session transitions. A second opponent would provide a concrete test for which combat rules can be shared.

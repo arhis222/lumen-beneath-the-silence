@@ -5,7 +5,7 @@ import java.util.*;
 import static fr.gl2.lumen.model.World.Kind.*;
 
 /**
- * All game rules live here. No Swing, drawing, sound, or filesystem dependencies.
+ * Coordinates transitions between exploration, conversations and encounters. No Swing, drawing, sound, or filesystem dependencies.
  */
 public final class GameModel {
     public enum Mode {TITLE, EXPLORE, DIALOGUE, INVENTORY, PAUSE, CHOICE, TARGET, ACT_MENU, ITEM_MENU, MERCY_MENU, STRIKE, RESULT, DODGE, VICTORY, DEFEAT}
@@ -34,50 +34,50 @@ public final class GameModel {
     public java.util.List<String> battleOptions(){return switch(underlyingMode()){
         case TARGET->List.of("Froggit");
         case ACT_MENU->List.of("Check", "Talk", "Compliment");
-        case ITEM_MENU->{List<String> options=new ArrayList<>();if(tea>0)options.add("Star tea  (+12 HP)");if(journey.cookie)options.add("Butterscotch pie  (+8 HP)");yield options;}
+        case ITEM_MENU -> bag.consumables().stream().map(Item::battleLabel).toList();
         case MERCY_MENU->List.of("Spare", "Flee");
         default->List.of();};}
     public void selectSubmenu(int index){if(battleSubmenu()&&index>=0&&index<battleOptions().size()){submenuSelection=index;emit(Event.SELECT);}}
     public void backBattleMenu(){if(battleSubmenu()){mode=Mode.CHOICE;emit(Event.SELECT);}}
     public static final int BAG_COLUMNS = 4, BAG_SLOTS = 8;
-    public enum Item { EMPTY, BRASS_KEY, STAR_TEA, BISCUIT, GEAR, LENS, JOURNAL }
-    private int bagSelection = 0;
-    private Journey journey = new Journey();
-    private double revealTime;
-    private int revealedCharacters;
-    public Journey journey() { return Journey.decode(journey.encode()); }
-    public int revealedCharacters() { return revealedCharacters; }
-    public boolean dialogueComplete() { return revealedCharacters >= dialogue().length(); }
-    public int occupiedPockets() { int n=0;for(int i=0;i<BAG_SLOTS;i++)if(inventoryItem(i)!=Item.EMPTY)n++;return n; }
+    public enum Item {
+        EMPTY, BRASS_KEY, STAR_TEA(12), BISCUIT(8), GEAR, LENS, JOURNAL;
+        final int healing;
+        Item() { this(0); }
+        Item(int healing) { this.healing = healing; }
 
-    public int bagSelection() { return bagSelection; }
-    public Item inventoryItem(int slot) {
-        if (slot == 0 && key) return Item.BRASS_KEY;
-        if (slot == 1 && tea > 0) return Item.STAR_TEA;
-        if (slot == 2 && journey.cookie) return Item.BISCUIT;
-        if (slot == 3 && journey.gearFound && !journey.restored) return Item.GEAR;
-        if (slot == 4 && journey.lensFound && !journey.restored) return Item.LENS;
-        if (slot == 5 && journey.journal) return Item.JOURNAL;
-        return Item.EMPTY;
+        String battleLabel() {
+            String name = this == STAR_TEA ? "Star tea" : "Butterscotch pie";
+            return name + "  (+" + healing + " HP)";
+        }
     }
+
+    private Journey journey = new Journey();
+    private Inventory bag = new Inventory(journey);
+    public Journey journey() { return Journey.decode(journey.encode()); }
+    public int revealedCharacters() { return conversation.revealed(); }
+    public boolean dialogueComplete() { return conversation.complete(); }
+    public int occupiedPockets() { return bag.occupied(); }
+    public int bagSelection() { return bag.selected(); }
+    public Item inventoryItem(int slot) { return bag.item(slot); }
+
     public void selectInventorySlot(int slot) {
         if (mode == Mode.INVENTORY && slot >= 0 && slot < BAG_SLOTS) {
-            bagSelection = slot;
+            bag.select(slot);
             emit(Event.SELECT);
         }
     }
     public void moveInventory(int dx, int dy) {
         if (mode != Mode.INVENTORY) return;
-        int column = Math.floorMod(bagSelection % BAG_COLUMNS + dx, BAG_COLUMNS);
-        int row = Math.floorMod(bagSelection / BAG_COLUMNS + dy, BAG_SLOTS / BAG_COLUMNS);
-        selectInventorySlot(row * BAG_COLUMNS + column);
+        selectInventorySlot(bag.neighbor(dx, dy));
     }
+
     public void useSelectedItem() {
         if (mode != Mode.INVENTORY) return;
-        switch (inventoryItem(bagSelection)) {
+        switch (inventoryItem(bagSelection())) {
             case STAR_TEA -> useTea();
             case BRASS_KEY -> notify("Use this key at the sealed door in the Whispering Hall.");
-            case BISCUIT -> { if(hp==MAX_HP)notify("Your health is full. Save the pie for later.");else{journey.cookie=false;hp=Math.min(MAX_HP,hp+8);emit(Event.PICKUP);notify("You ate the butterscotch pie. Restored 8 HP.");} }
+            case BISCUIT -> { if(hp()==MAX_HP)notify("Your health is full. Save the pie for later.");else{bag.consume(Item.BISCUIT, hero);emit(Event.PICKUP);notify("You ate the butterscotch pie. Restored 8 HP.");} }
             case GEAR -> notify("The clockwork gear belongs in the observatory telescope.");
             case LENS -> notify("The star crystal belongs in the observatory telescope.");
             case JOURNAL -> say("Travel journal",List.of("Bell poem: moon, then star, then sun. Lanterns: the two edges shine; the middle sleeps.","Mirrors point down, right, left. Find a gear in Rabbit Kid's studio and a crystal in Woshua's archive.","Bring both pieces to the observatory. The restored telescope opens the final chamber."),false);
@@ -100,16 +100,15 @@ public final class GameModel {
     }
 
     private Mode mode = Mode.TITLE, resume = Mode.EXPLORE;
-    private int room = 0, hp = MAX_HP, tea = 0, kindness = 0, bossHp = 65, turn = 0, selection = 0, direction = 0;
-    private double x = 240, y = 195, elapsed = 0, time = 0, walkTime = 0, heartX = 210, heartY = 104,
-            dodgeTime = 0, spawnTime = 0, invincible = 0, strikeTime = 0, toastTime = 0;
-    private boolean key = false, gate = false, resolved = false, peaceful = false, walking = false, teaCollected = false;
-    private final List<Bullet> bullets = new ArrayList<>();
+    private final Hero hero = new Hero();
+    private final DodgeRound dodge = new DodgeRound();
+    private final Dialogue conversation = new Dialogue();
+    private int room, kindness, turn, selection;
+    private int bossHp = 65;
+    private double elapsed, time, strikeTime, toastTime;
+    private boolean gate, resolved, peaceful;
     private final Deque<Event> events = new ArrayDeque<>();
-    private List<String> dialogue = List.of();
-    private int page = 0;
-    private String speaker = "", toast = "", battleMessage = "Froggit blocks the path. Perhaps it is simply afraid.";
-    private boolean battleAfterDialogue = false;
+    private String toast = "", battleMessage = "Froggit blocks the path. Perhaps it is simply afraid.";
     private SaveData checkpoint = null;
     private World.Prop pendingExit;
     private double transitionTime;
@@ -123,133 +122,71 @@ public final class GameModel {
 
     private void resetTransition() { pendingExit=null;transitionTime=0;transitionArrived=false; }
 
-    public Mode mode() {
-        return mode;
-    }
+    public Mode mode() { return mode; }
 
     public World.Room room() {
         return World.ROOMS.get(room);
     }
 
-    public double x() {
-        return x;
-    }
+    public double x() { return hero.x(); }
 
-    public double y() {
-        return y;
-    }
+    public double y() { return hero.y(); }
 
-    public int hp() {
-        return hp;
-    }
+    public int hp() { return hero.hp(); }
 
-    public int tea() {
-        return tea;
-    }
+    public int tea() { return bag.tea(); }
 
-    public boolean key() {
-        return key;
-    }
+    public boolean key() { return bag.key(); }
 
-    public boolean gate() {
-        return gate;
-    }
+    public boolean gate() { return gate; }
 
-    public boolean resolved() {
-        return resolved;
-    }
+    public boolean resolved() { return resolved; }
 
-    public boolean peaceful() {
-        return peaceful;
-    }
+    public boolean peaceful() { return peaceful; }
 
-    public int kindness() {
-        return kindness;
-    }
+    public int kindness() { return kindness; }
 
-    public int bossHp() {
-        return bossHp;
-    }
+    public int bossHp() { return bossHp; }
 
-    public int turn() {
-        return turn;
-    }
+    public int turn() { return turn; }
 
-    public int selection() {
-        return selection;
-    }
+    public int selection() { return selection; }
 
-    public int direction() {
-        return direction;
-    }
+    public int direction() { return hero.direction(); }
 
-    public double time() {
-        return time;
-    }
+    public double time() { return time; }
 
-    public double elapsed() {
-        return elapsed;
-    }
+    public double elapsed() { return elapsed; }
 
-    public double walkTime() {
-        return walkTime;
-    }
+    public double walkTime() { return hero.walkTime(); }
 
-    public boolean walking() {
-        return walking;
-    }
+    public boolean walking() { return hero.walking(); }
 
-    public double heartX() {
-        return heartX;
-    }
+    public double heartX() { return dodge.heartX(); }
 
-    public double heartY() {
-        return heartY;
-    }
+    public double heartY() { return dodge.heartY(); }
 
-    public double dodgeRemaining() {
-        return Math.max(0, 6 - dodgeTime);
-    }
+    public double dodgeRemaining() { return dodge.remaining(); }
 
-    public double invincible() {
-        return invincible;
-    }
+    public double invincible() { return dodge.invincible(); }
 
-    public double strikePosition() {
-        return Math.max(0, 1 - strikeTime / STRIKE_DURATION);
-    }
+    public double strikePosition() { return Math.max(0, 1 - strikeTime / STRIKE_DURATION); }
 
-    public List<Bullet> bullets() {
-        return Collections.unmodifiableList(bullets);
-    }
+    public List<Bullet> bullets() { return dodge.bullets(); }
 
-    public String speaker() {
-        return speaker;
-    }
+    public String speaker() { return conversation.speaker(); }
 
-    public String dialogue() {
-        return dialogue.isEmpty() ? "" : dialogue.get(page);
-    }
+    public String dialogue() { return conversation.line(); }
 
-    public int page() {
-        return page;
-    }
+    public int page() { return conversation.page(); }
 
-    public int pageCount() {
-        return dialogue.size();
-    }
+    public int pageCount() { return conversation.size(); }
 
-    public String toast() {
-        return toastTime > 0 ? toast : "";
-    }
+    public String toast() { return toastTime > 0 ? toast : ""; }
 
-    public String battleMessage() {
-        return battleMessage;
-    }
+    public String battleMessage() { return battleMessage; }
 
-    public boolean canContinue() {
-        return checkpoint != null;
-    }
+    public boolean canContinue() { return checkpoint != null; }
 
     public boolean inBattle() {
         return switch (mode) {
@@ -258,13 +195,9 @@ public final class GameModel {
         };
     }
 
-    public Mode underlyingMode() {
-        return mode == Mode.PAUSE ? resume : mode;
-    }
+    public Mode underlyingMode() { return mode == Mode.PAUSE ? resume : mode; }
 
-    public Event pollEvent() {
-        return events.poll();
-    }
+    public Event pollEvent() { return events.poll(); }
 
     private void emit(Event e) {
         events.add(e);
@@ -279,23 +212,18 @@ public final class GameModel {
         resetTransition();
         journey = new Journey();
         room = 0;
-        x = 240;
-        y = 195;
-        hp = MAX_HP;
-        tea = 0;
-        key = false;
+        hero.restore(240, 195, MAX_HP);
+        bag = new Inventory(journey);
         gate = false;
         resolved = false;
         peaceful = false;
-        teaCollected = false;
         kindness = 0;
         bossHp = 65;
         turn = 0;
         selection = 0;
         elapsed = 0;
-        walking = false;
-        bullets.clear();
-        battleAfterDialogue = false;
+        hero.stop();
+        dodge.clear();
         events.clear();
         mode = Mode.EXPLORE;
         checkpoint = saveData();
@@ -309,9 +237,7 @@ public final class GameModel {
         checkpoint = s;
     }
 
-    public SaveData saveData() {
-        return new SaveData(room, x, y, hp, tea, teaCollected, key, gate, resolved, peaceful, kindness, elapsed, journey.encode());
-    }
+    public SaveData saveData() { return new SaveData(room, x(), y(), hp(), tea(), bag.teaCollected(), key(), gate, resolved, peaceful, kindness, elapsed, journey.encode()); }
 
     public void continueGame() {
         if (checkpoint != null) {
@@ -324,15 +250,13 @@ public final class GameModel {
         if (checkpoint != null) restore(checkpoint);
         else {
             room = 3;
-            x = 240;
-            y = 195;
-            hp = MAX_HP;
+            hero.restore(240, 195, MAX_HP);
             mode = Mode.EXPLORE;
         }
         bossHp = 65;
         kindness = 0;
         turn = 0;
-        bullets.clear();
+        dodge.clear();
         notify("You can try again.");
     }
 
@@ -340,22 +264,19 @@ public final class GameModel {
         resetTransition();
         validate(s);
         room = s.room;
-        x = s.x;
-        y = s.y;
-        hp = s.hp;
-        tea = s.tea;
-        key = s.key;
+        hero.restore(s.x, s.y, s.hp);
         gate = s.gate;
         resolved = s.resolved;
         peaceful = s.peaceful;
         kindness = s.kindness;
         elapsed = s.elapsed;
-        teaCollected = s.teaCollected;
         journey = Journey.decode(s.journey);
+        bag = new Inventory(journey);
+        bag.restore(s);
         mode = Mode.EXPLORE;
         selection = 0;
-        bullets.clear();
-        walking = false;
+        dodge.clear();
+        hero.stop();
     }
 
     public static void validate(SaveData s) {
@@ -368,8 +289,8 @@ public final class GameModel {
 
     public boolean visible(World.Prop p) {
         return switch (p.kind()) {
-            case KEY -> !key && !gate;
-            case TEA -> !teaCollected;
+            case KEY -> !key() && !gate;
+            case TEA -> !bag.teaCollected();
             case GUARDIAN -> !resolved;
             case COOKIE -> !journey.cookieFound;
             case GEAR -> !journey.gearFound;
@@ -383,7 +304,7 @@ public final class GameModel {
         double distance = 31;
         for (World.Prop p : room().props())
             if (visible(p)) {
-                double d = Math.hypot(x - p.x(), y - p.y());
+                double d = Math.hypot(x() - p.x(), y() - p.y());
                 if (d < distance) {
                     best = p;
                     distance = d;
@@ -393,36 +314,18 @@ public final class GameModel {
     }
 
     public void move(double dx, double dy, double dt, boolean slow) {
-        walking = false;
+        hero.stop();
         if (transitioning() || mode != Mode.EXPLORE && mode != Mode.DODGE) return;
         double length = Math.hypot(dx, dy);
         if (length == 0) return;
         dx /= length;
         dy /= length;
         if (mode == Mode.DODGE) {
-            double speed = slow ? 70 : 135;
-            heartX = clamp(heartX + dx * speed * dt, 9, ARENA_W - 9);
-            heartY = clamp(heartY + dy * speed * dt, 9, ARENA_H - 9);
+            dodge.move(dx, dy, dt, slow);
             return;
         }
-        int facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 1 : 2) : (dy < 0 ? 3 : 0);
-        if (direction != facing) walkTime = 0;
-        direction = facing;
-        double nx = x + dx * 76 * dt, ny = y + dy * 76 * dt;
-        double oldX = x, oldY = y;
-        if (room().walkable(nx, y)) x = nx;
-        if (room().walkable(x, ny)) y = ny;
-        walking = x != oldX || y != oldY;
-        if (walking) walkTime += dt;
-        else walkTime = 0;
-        // Check the attempted step too: a slow frame may overshoot the solid boundary.
-        for(World.Prop exit:room().props())if(exit.kind()==DOOR) {
-            boolean crossed=exit.y()<40 ? dy<0&&ny<=26&&Math.abs(x-exit.x())<18
-                    : exit.y()>room().height()-40 ? dy>0&&ny>=room().height()-16&&Math.abs(x-exit.x())<18
-                    : exit.x()<50 ? dx<0&&nx<=26&&Math.abs(y-exit.y())<18
-                    : dx>0&&nx>=room().width()-26&&Math.abs(y-exit.y())<18;
-            if(crossed){travel(exit);break;}
-        }
+        World.Prop exit = hero.step(room(), dx, dy, dt);
+        if (exit != null) travel(exit);
     }
 
     public void interact() {
@@ -439,24 +342,27 @@ public final class GameModel {
         }
         emit(Event.SELECT);
         switch (p.kind()) {
-            case TORIEL -> say("Toriel", List.of("Hello, little traveler. This is the home of forgotten lights.",
-                    "You will find a key in the Moon Garden. It opens the door in the Whispering Hall.",
-                    "Froggit guards the first passage. It may look fierce, but it understands kindness. Listen, then speak once more.",
-                    "Remember to touch the stars. Their light heals you and saves your journey."), false);
+            case TORIEL, GUARDIAN, NORI, ECHO, MILO, IRIS -> {
+                Npc npc = Npc.meet(p.kind(), room, journey);
+                if (p.kind() == NORI && !journey.journal) {
+                    journey.journal = true;
+                    emit(Event.PICKUP);
+                }
+                say(npc.name(), npc.lines(), npc.hostile());
+            }
             case STAR -> {
-                hp = MAX_HP;
+                hero.heal(MAX_HP);
                 checkpoint = saveData();
                 emit(Event.SAVE);
                 say("Determination", List.of("This little light holds back the darkness. Your health is restored. Your journey is saved."), false);
             }
             case KEY -> {
-                key = true;
+                bag.takeKey();
                 emit(Event.PICKUP);
                 say("Brass key", List.of("You pick up a key among the leaves. A tiny moon is engraved on it."), false);
             }
             case TEA -> {
-                tea = 1;
-                teaCollected = true;
+                bag.takeTea();
                 emit(Event.PICKUP);
                 say("Star tea", List.of("You found a cup of star tea. Use it from your bag or during an encounter to restore 12 HP."), false);
             }
@@ -473,29 +379,18 @@ public final class GameModel {
                 };
                 say("Inscription", List.of(text), false);
             }
-            case GUARDIAN ->
-                    say("Froggit", List.of("* Ribbit... Another stranger!", "Froggit guards the passage. You can talk to it or fight."), true);
-            case NORI -> {
-                journey.journal=true;emit(Event.PICKUP);
-                say("Napstablook",List.of("Oh! A traveler with actual feet. Mine have been missing for years. Welcome to my inn.","Take a slice of pie for the road. I wrote the old puzzle clues in this journal; it is yours now.","The bells remember the night: moon first, then star, then sun. You can read your journal from the bag anytime."),false);
-            }
-            case ECHO -> say("Echo Flower",journey.restored?List.of("You brought back the sky. I had forgotten how many colors silence could hold.","The north door is open now. Thank you for listening."):room==11?List.of("The telescope needs a gear and a crystal. Rabbit Kid tends the clockwork studio; Woshua keeps the archive.","You can go back for anything you missed. The stars will remember your progress."):List.of("I keep the gallery's sounds. Each bell has its own voice.","The poem tells you the order. A wrong note resets the melody, but you can always try again."),false);
-            case MILO -> say("Rabbit Kid",List.of("I can fix a clock, but I cannot persuade it to enjoy Mondays.",journey.melodySolved?"You woke the bells! That means the old gear is safe to remove. Take it from my bench.":"The gear on my bench is held by the gallery's melody lock. Solve the bells first.","The observatory has been waiting for this gear. It also needs a star crystal from the archive."),false);
-            case IRIS -> say("Woshua",List.of("Please walk softly. The books are dreaming.","You may borrow the star crystal. Read the astronomer's notebook for the mirror directions.","A crystal is only useful when someone chooses to look through it. The observatory is north of the Mirror Hall."),false);
             case COOKIE -> { journey.cookieFound=true;journey.cookie=true;emit(Event.PICKUP);say("Butterscotch pie",List.of("A slice of butterscotch pie goes into your bag. Restores 8 HP when eaten."),false); }
-            case GEAR -> { if(!journey.melodySolved)say("Clockwork gear",List.of("A musical lock holds the gear. Finish the Bell Gallery's melody first."),false);else{journey.gearFound=true;emit(Event.PICKUP);say("Clockwork gear",List.of("You take the brass gear. It will fit the observatory's telescope."),false);} }
+            case GEAR -> { if(!journey.melodySolved())say("Clockwork gear",List.of("A musical lock holds the gear. Finish the Bell Gallery's melody first."),false);else{journey.gearFound=true;emit(Event.PICKUP);say("Clockwork gear",List.of("You take the brass gear. It will fit the observatory's telescope."),false);} }
             case LENS -> { journey.lensFound=true;emit(Event.PICKUP);say("Star crystal",List.of("The crystal holds a tiny moving constellation. You place it carefully in your bag."),false); }
             case BOOK -> say("Astronomer's notebook",List.of("To carry the light, turn the first mirror DOWN, the second RIGHT, and the third LEFT.","A gear keeps the sky turning. A crystal lets the sky be seen. The telescope requires both."),false);
             case BELL_SUN, BELL_MOON, BELL_STAR -> ringBell(p.kind());
             case LAMP_TOP, LAMP_MIDDLE, LAMP_BOTTOM -> {
-                int bit=p.kind()==LAMP_TOP?1:p.kind()==LAMP_MIDDLE?2:4;
-                journey.lanterns^=bit;emit(Event.SELECT);
+                journey.toggleLantern(p.kind());
+                emit(Event.SELECT);
                 notify(journey.lanternsSolved()?"The outer lanterns shine. The north door opens.":"The lantern changes. Match the keeper's verse.");
             }
             case MIRROR_A, MIRROR_B, MIRROR_C -> {
-                if(p.kind()==MIRROR_A)journey.mirrorA=(journey.mirrorA+1)%4;
-                if(p.kind()==MIRROR_B)journey.mirrorB=(journey.mirrorB+1)%4;
-                if(p.kind()==MIRROR_C)journey.mirrorC=(journey.mirrorC+1)%4;
+                journey.rotateMirror(p.kind());
                 emit(Event.SELECT);notify(journey.mirrorsSolved()?"The beam reaches the receiver. The north door opens.":"The mirror turns a quarter circle.");
             }
             case ENGINE -> {
@@ -514,31 +409,61 @@ public final class GameModel {
     private void ringBell(World.Kind kind) {
         int note=kind==BELL_MOON?0:kind==BELL_STAR?1:2;
         emit(note==0?Event.BELL_LOW:note==1?Event.BELL_MIDDLE:Event.BELL_HIGH);
-        if(journey.melodySolved){notify("The completed melody still rings through the gallery.");return;}
-        if(note==journey.melodyStep){journey.melodyStep++;if(journey.melodyStep==3){journey.melodySolved=true;emit(Event.PEACE);notify("Moon, star, sun. The melody lock opens!");}else notify("A clear note. Melody: "+journey.melodyStep+" / 3");}
-        else{journey.melodyStep=note==0?1:0;notify("The melody fades. Begin with the moon bell.");}
+        switch (journey.playNote(note)) {
+            case COMPLETE -> notify("The completed melody still rings through the gallery.");
+            case SOLVED -> {
+                emit(Event.PEACE);
+                notify("Moon, star, sun. The melody lock opens!");
+            }
+            case ADVANCED -> notify("A clear note. Melody: " + journey.melodyStep() + " / 3");
+            case WRONG -> notify("The melody fades. Begin with the moon bell.");
+        }
+    }
+
+    private enum Lock { OPEN, BRASS, GUARDIAN, MELODY, LANTERNS, MIRRORS, BRIDGE }
+
+    private Lock lock(World.Prop exit) {
+        if (exit.kind() != DOOR) return Lock.OPEN;
+        int to = exit.destination();
+        if (room == 1 && to == 3 && !gate) return Lock.BRASS;
+        if (room == 3 && to == 4 && !resolved) return Lock.GUARDIAN;
+        if (room == 6 && to == 8 && !journey.melodySolved()) return Lock.MELODY;
+        if (room == 8 && to == 10 && !journey.lanternsSolved()) return Lock.LANTERNS;
+        if (room == 10 && to == 11 && !journey.mirrorsSolved()) return Lock.MIRRORS;
+        if (room == 11 && to == 12 && !journey.restored()) return Lock.BRIDGE;
+        return Lock.OPEN;
+    }
+
+    public String objective() {
+        if (room == 1 && key()) return "You have the key. Open the sealed door to the north.";
+        if (room == 3 && resolved) return "Head north into the Starlit Atrium.";
+        return room().objective();
+    }
+
+    public boolean doorLocked(World.Prop exit) {
+        return lock(exit) != Lock.OPEN;
     }
 
     private void travel(World.Prop p) {
-        if (room == 1 && p.destination() == 3 && !gate) {
-            if (!key) {
-                say("Sealed passage", List.of("The door is locked. Its moon symbol reminds you of the garden to the east."), false);
-                return;
-            }
-            key = false;
+        Lock barrier = lock(p);
+        if (barrier == Lock.BRASS && bag.key()) {
+            bag.useKey();
             gate = true;
             notify("The brass key turns. The sealed door opens.");
             emit(Event.PICKUP);
-        }
-        if (room == 3 && p.destination() == 4 && !resolved) {
-            say("Guardian's Threshold", List.of("Froggit still guards the passage. You must face it first."), false);
+        } else if (barrier != Lock.OPEN) {
+            switch (barrier) {
+                case BRASS -> say("Sealed passage", List.of("The door is locked. Its moon symbol reminds you of the garden to the east."), false);
+                case GUARDIAN -> say("Guardian's Threshold", List.of("Froggit still guards the passage. You must face it first."), false);
+                case MELODY -> say("Melody lock",List.of("The north door waits for three notes. Read the bell poem and ring the melody."), false);
+                case LANTERNS -> say("Lantern gate",List.of("The north door waits for the lantern pattern. The keeper's verse is nearby."), false);
+                case MIRRORS -> say("Light receiver",List.of("The beam is not aligned. Turn the mirrors using the diagram or the archive's notebook."), false);
+                case BRIDGE -> say("Dark bridge",List.of("The bridge is unlit. Repair the telescope with the gear and star crystal first."), false);
+                case OPEN -> throw new IllegalStateException();
+            }
             return;
         }
-        if(room==6&&p.destination()==8&&!journey.melodySolved){say("Melody lock",List.of("The north door waits for three notes. Read the bell poem and ring the melody."),false);return;}
-        if(room==8&&p.destination()==10&&!journey.lanternsSolved()){say("Lantern gate",List.of("The north door waits for the lantern pattern. The keeper's verse is nearby."),false);return;}
-        if(room==10&&p.destination()==11&&!journey.mirrorsSolved()){say("Light receiver",List.of("The beam is not aligned. Turn the mirrors using the diagram or the archive's notebook."),false);return;}
-        if(room==11&&p.destination()==12&&!journey.restored){say("Dark bridge",List.of("The bridge is unlit. Repair the telescope with the gear and star crystal first."),false);return;}
-        pendingExit=p;transitionTime=0;transitionArrived=false;walking=false;
+        pendingExit=p;transitionTime=0;transitionArrived=false;hero.stop();
     }
 
     private void arrive(World.Prop p) {
@@ -546,22 +471,14 @@ public final class GameModel {
         room = p.destination();
         // Enter opposite the matching return door, including side rooms.
         World.Prop back=room().props().stream().filter(q->q.kind()==DOOR&&q.destination()==old).findFirst().orElseThrow();
-        if(back.x()<50){x=52;y=back.y();direction=2;}
-        else if(back.x()>room().width()-50){x=room().width()-55;y=back.y();direction=1;}
-        else if(back.y()<40){x=back.x();y=52;direction=0;}
-        else{x=back.x();y=room().height()-43;direction=3;}
-        walking = false;
+        hero.arrive(room(), back);
         emit(Event.STEP);
     }
 
     private void say(String who, List<String> text, boolean battle) {
-        speaker = who;
-        dialogue = text;
-        page = 0;
-        revealedCharacters=0;revealTime=0;
-        battleAfterDialogue = battle;
+        conversation.start(who, text, battle);
         mode = Mode.DIALOGUE;
-        walking = false;
+        hero.stop();
     }
 
     public void confirm() {
@@ -569,21 +486,15 @@ public final class GameModel {
         switch (mode) {
             case TITLE -> newGame();
             case DIALOGUE -> {
-                if(!dialogueComplete()){revealedCharacters=dialogue().length();return;}
-                revealedCharacters=0;revealTime=0;
-                if (++page >= dialogue.size()) {
-                    page = 0;
-                    mode = battleAfterDialogue ? Mode.CHOICE : Mode.EXPLORE;
-                    if (battleAfterDialogue) {
-                        bossHp = 65;
-                        toastTime = 0;
-                        kindness = 0;
-                        turn = 0;
-                        selection = 0;
-                        battleMessage = "Froggit blocks the path. Perhaps it is simply afraid.";
-                        emit(Event.BATTLE);
-                    }
-                    battleAfterDialogue = false;
+                Dialogue.Next next = conversation.advance();
+                if (next == Dialogue.Next.READING) return;
+                mode = next == Dialogue.Next.BATTLE ? Mode.CHOICE : Mode.EXPLORE;
+                if (mode == Mode.CHOICE) {
+                    bossHp = 65;
+                    toastTime = 0;
+                    kindness = turn = selection = 0;
+                    battleMessage = "Froggit blocks the path. Perhaps it is simply afraid.";
+                    emit(Event.BATTLE);
                 }
             }
             case CHOICE -> chooseBattle(selection);
@@ -593,13 +504,14 @@ public final class GameModel {
                 else{kindness=Math.min(3,kindness+1);beginResult(submenuSelection==2?"You compliment Froggit. It blushes behind its paws.":kindness==1?"You listen to Froggit. It begins to calm down.":"You speak gently. Froggit no longer wants to fight.",false);}
             }
             case ITEM_MENU -> {
-                List<String> items=battleOptions();if(items.isEmpty()){backBattleMenu();return;}
-                if(items.get(submenuSelection).startsWith("Star")){tea--;hp=Math.min(MAX_HP,hp+12);beginResult("You drink star tea. Restored 12 HP.",false);}
-                else{journey.cookie=false;hp=Math.min(MAX_HP,hp+8);beginResult("You eat the butterscotch pie. Restored 8 HP.",false);}
+                Item item = bag.consumables().get(submenuSelection);
+                bag.consume(item, hero);
+                beginResult(item == Item.STAR_TEA ? "You drink star tea. Restored 12 HP."
+                        : "You eat the butterscotch pie. Restored 8 HP.", false);
                 emit(Event.PICKUP);
             }
             case MERCY_MENU -> {
-                if(submenuSelection==1){mode=Mode.EXPLORE;x=240;y=188;bullets.clear();notify("You retreat. Froggit still guards the passage.");}
+                if(submenuSelection==1){mode=Mode.EXPLORE;hero.restore(240, 188, hp());dodge.clear();notify("You retreat. Froggit still guards the passage.");}
                 else if(kindness>=2)finishEncounter(true);
                 else beginResult("You offer mercy. Froggit is not ready yet.",false);
             }
@@ -627,7 +539,7 @@ public final class GameModel {
         switch(action){
             case 0->mode=Mode.TARGET;
             case 1->mode=Mode.ACT_MENU;
-            case 2->{if(tea==0&&!journey.cookie){battleMessage="You have no usable items.";return;}mode=Mode.ITEM_MENU;}
+            case 2->{if(bag.consumables().isEmpty()){battleMessage="You have no usable items.";return;}mode=Mode.ITEM_MENU;}
             case 3->mode=Mode.MERCY_MENU;
         }
         emit(Event.SELECT);
@@ -642,24 +554,19 @@ public final class GameModel {
         beginResult(lastDamage==0?"MISS — Froggit waits for your next move.":"You strike Froggit for "+lastDamage+" damage.",true);
     }
     private void beginResult(String message,boolean attack){
-        battleMessage=message;mode=Mode.RESULT;resultTime=0;strikeResult=attack;bullets.clear();
+        battleMessage=message;mode=Mode.RESULT;resultTime=0;strikeResult=attack;dodge.clear();
     }
 
     private void startDodge() {
         mode = Mode.DODGE;
-        dodgeTime = 0;
-        spawnTime = .7;
-        invincible = .8;
-        heartX = 210;
-        heartY = ARENA_H / 2.0;
-        bullets.clear();
+        dodge.start();
         turn++;
     }
 
     private void finishEncounter(boolean peaceful) {
         this.peaceful = peaceful;
         resolved = true;
-        bullets.clear();
+        dodge.clear();
         emit(peaceful ? Event.PEACE : Event.HIT);
         say("Froggit", List.of(peaceful ? "* Ribbit... You listened to me. I misunderstood you. The path is yours, friend." : "Froggit is defeated and steps aside. The passage is open.",
                 "The Starlit Atrium to the north is open. Your journey continues beyond the bells and lanterns."), false);
@@ -669,24 +576,22 @@ public final class GameModel {
         if(transitioning())return;
         if (mode == Mode.EXPLORE) {
             mode = Mode.INVENTORY;
-            bagSelection = 0;
-            for(int i=0;i<BAG_SLOTS;i++)if(inventoryItem(i)!=Item.EMPTY){bagSelection=i;break;}
-            walking = false;
+            bag.open();
+            hero.stop();
         } else if (mode == Mode.INVENTORY) mode = Mode.EXPLORE;
     }
 
     public void useTea() {
         if (mode != Mode.INVENTORY) return;
-        if (tea == 0) {
+        if (tea() == 0) {
             notify("You have no tea to drink.");
             return;
         }
-        if (hp == MAX_HP) {
+        if (hp() == MAX_HP) {
             notify("Your health is already full. Save the tea for later.");
             return;
         }
-        tea--;
-        hp = Math.min(MAX_HP, hp + 12);
+        bag.consume(Item.STAR_TEA, hero);
         emit(Event.PICKUP);
         notify("You drank star tea. Restored 12 HP.");
     }
@@ -703,13 +608,13 @@ public final class GameModel {
         if (mode == Mode.TITLE || mode == Mode.VICTORY || mode == Mode.DEFEAT) return;
         resume = mode;
         mode = Mode.PAUSE;
-        walking = false;
+        hero.stop();
     }
 
     public void title() {
         resetTransition();
         mode = Mode.TITLE;
-        walking = false;
+        hero.stop();
     }
 
     public void tick(double dt) {
@@ -722,12 +627,7 @@ public final class GameModel {
             if(transitionTime>=.32)resetTransition();
             return;
         }
-        if(mode==Mode.DIALOGUE&&!dialogueComplete()){
-            revealTime+=dt;int before=revealedCharacters;
-            revealedCharacters=Math.min(dialogue().length(),(int)(revealTime*42));
-            if(revealedCharacters>before&&revealedCharacters%3<before%3)
-                if(dialogue().substring(before,revealedCharacters).chars().anyMatch(Character::isLetterOrDigit))emit(Event.VOICE);
-        }
+        if (mode == Mode.DIALOGUE && conversation.tick(dt)) emit(Event.VOICE);
         toastTime = Math.max(0, toastTime - dt);
         if (mode != Mode.TITLE && mode != Mode.VICTORY && mode != Mode.DEFEAT) elapsed += dt;
         if (mode == Mode.STRIKE) {
@@ -740,37 +640,17 @@ public final class GameModel {
             return;
         }
         if (mode != Mode.DODGE) return;
-        dodgeTime += dt;
-        invincible = Math.max(0, invincible - dt);
-        spawnTime -= dt;
-        if (spawnTime <= 0) {
-            spawnTime = kindness >= 2 ? .75 : .52;
-            int n = (int) (dodgeTime * 10);
-            double px = 18 + Math.floorMod(n * 61 + turn * 37, ARENA_W - 36);
-            if(turn%2==1)bullets.add(new Bullet(px,-10,Math.sin(n)*12,kindness>=2?58:76,4));
-            else bullets.add(new Bullet(turn%4==0?ARENA_W+8:-8,18+Math.floorMod(n*19,ARENA_H-36),turn%4==0?-72:72,Math.sin(n)*12,4));
-        }
-        for (Iterator<Bullet> it = bullets.iterator(); it.hasNext(); ) {
-            Bullet b = it.next();
-            b.x += b.vx * dt;
-            b.y += b.vy * dt;
-            if (b.x < -20 || b.x > ARENA_W + 20 || b.y > ARENA_H + 20) {
-                it.remove();
-                continue;
-            }
-            if (invincible == 0 && Math.hypot(b.x - heartX, b.y - heartY) < b.radius + 5) {
-                hp = Math.max(0, hp - 3);
-                invincible = 1;
-                emit(Event.HIT);
-                if (hp == 0) {
-                    mode = Mode.DEFEAT;
-                    return;
-                }
+        if (dodge.tick(dt, turn, kindness)) {
+            hero.hit();
+            emit(Event.HIT);
+            if (hp() == 0) {
+                mode = Mode.DEFEAT;
+                return;
             }
         }
-        if (dodgeTime >= 6) {
+        if (dodge.remaining() == 0) {
             mode = Mode.CHOICE;
-            bullets.clear();
+            dodge.clear();
             battleMessage=kindness>=2?"Froggit is ready to be spared.":turn%2==0?"Froggit hops closer, watching you carefully.":"Froggit does not seem sure why it is fighting.";
         }
     }

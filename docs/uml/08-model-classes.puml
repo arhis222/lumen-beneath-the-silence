@@ -18,41 +18,62 @@ hide empty members
 class GameModel {
  -mode: Mode
  -room: int
- -hp: int
- -events: Deque<Event>
+ +doorLocked(exit): boolean
  -travel(p): void
  -arrive(p): void
- +transitioning(): boolean
- +nearby(): Prop
- +visible(prop): boolean
  +saveData(): SaveData
- +installCheckpoint(data): void
  +continueGame(): void
 }
+class Hero {
+ -hp: int
+ -x, y: double
+ ~step(room,dx,dy,dt): Prop
+ ~hit(): void
+ ~heal(amount): void
+}
+class Inventory {
+ -selected, tea: int
+ -key: boolean
+ ~item(slot): Item
+ ~consume(item,hero): void
+}
 class Journey {
- ~melodyStep, lanterns: int
- ~mirrorA, mirrorB, mirrorC: int
- ~melodySolved: boolean
- ~gearFound, lensFound: boolean
- ~restored: boolean
- +lanternsSolved(): boolean
- +mirrorsSolved(): boolean
+ -melodyStep, lanterns: int
+ ~playNote(note): Note
+ ~toggleLantern(lamp): void
+ ~rotateMirror(mirror): void
  +encode(): String
- +{static} decode(text): Journey
+}
+class Dialogue {
+ ~start(name,lines,battle): void
+ ~advance(): Next
+ ~tick(dt): boolean
+}
+class DodgeRound {
+ ~start(): void
+ ~move(dx,dy,dt,slow): void
+ ~tick(dt,turn,kindness): boolean
+}
+class Npc <<record>> {
+ name: String
+ hostile: boolean
+ lines: List<String>
 }
 class "GameModel.SaveData" as SaveData <<record>> {
- +room, hp, tea, kindness: int
- +x, y, elapsed: double
- +key, gate: boolean
- +resolved, peaceful: boolean
- +teaCollected: boolean
+ +room, hp, tea: int
  +journey: String
 }
-GameModel "1" *-- "1" Journey : journey
-GameModel "1" --> "0..1" SaveData : checkpoint
-note bottom of GameModel
-Selected members. Bullet instances are owned
-by GameModel; World is detailed in Figure 9.
-end note
-
+enum "GameModel.Item" as Item {
+ ~healing: int
+}
+GameModel *-- Hero
+GameModel *-- Inventory
+GameModel *-- Journey
+GameModel *-- Dialogue
+GameModel *-- DodgeRound
+GameModel ..> Npc : meet
+GameModel --> "0..1" SaveData : checkpoint
+Inventory --> Journey
+Inventory ..> Item
+Inventory ..> Hero : heal
 @enduml

@@ -23,11 +23,13 @@ class GameController {
  +close(): void
 }
 class GameView <<JPanel>> {
+ +hitTest(point): Hit
  +snapshot(): BufferedImage
  +logicalPoint(px,py): Point
  #paintComponent(g): void
 }
 class GameModel {
+ +doorLocked(exit): boolean
  +interact(): void
  +confirm(): void
  +tick(dt): void
